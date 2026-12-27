@@ -2,5 +2,6 @@ _build/
 target/
 .mooncakes/
 .moonagent/
+node_modules/
 .DS_Store
 *.log
