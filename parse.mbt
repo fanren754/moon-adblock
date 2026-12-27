@@ -38,13 +38,21 @@ fn parse_list(text : String) -> (Array[Rule], Array[Diagnostic]) {
       continue
     }
     let trimmed = body.trim(chars=" \t")
-    if trimmed.is_empty() || trimmed.has_prefix("!") {
+    if trimmed.is_empty() {
       continue
     }
     let column = start +
       1 +
       body.length() -
       body.trim_start(chars=" \t").length()
+    // Ignoring a conditional directive would activate both branches.
+    // Reserve the whole directive prefix, including unknown extensions.
+    if trimmed.has_prefix("!") {
+      if trimmed.has_prefix("!#") {
+        diagnostics.push(fatal(UnsupportedRule, line, column))
+      }
+      continue
+    }
     let key = trimmed.to_owned()
     if seen.contains(key) {
       diagnostics.push({ severity: Warning, code: DuplicateRule, line, column, })

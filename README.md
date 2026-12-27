@@ -63,7 +63,7 @@ assert_eq(evidence.block_line, Some(1))
 - `||example.net^` 匹配目标主机及其子域，不匹配 `badexample.net`。`||example.net/login.js` 还要求路径以该字面串开头，因而也匹配 `/login.js.bak`。前置 `@@` 表示例外。单独命中例外也返回 `Allow`，拦截行号为空。删除这条例外会报告 `Allow → NoMatch`，即使两种情况下调用方都允许下载。
 - `$` 仅作选项分隔符，路径里不能含字面 `$`。选项用逗号分隔，选项名只接受规范小写，域名值允许大小写混用。类型有 `script`、`image`、`stylesheet`、`xmlhttprequest`、`subdocument`，多个类型取并集。无类型限制时也匹配 `Other`。可用 `third-party` 或 `~third-party` 限定请求方。
 - `domain=example.org|~shop.example.org` 匹配来源主机。最长匹配域名优先，仅有排除项时其他来源默认通过。类型、请求方、来源条件必须同时满足。
-- 忽略空行和以 `!` 开头的注释。只忽略文件开头的一个 BOM。支持 LF 和 CRLF，裸回车与列表头会报错。去掉行首尾空格和制表符后，文本完全相同才算重复，大小写不同的行单独计数。单行最多 4,096 个 UTF-16 单元。未知选项、冲突、通配符、正则、元素隐藏及 `$document` 等超出范围的语法会使编译失败。
+- 忽略空行和普通 `!` 注释。保留 `!#` 前缀，遇到 `!#if`、`!#include` 等[预处理指令](https://github.com/gorhill/uBlock/wiki/Static-filter-syntax#pre-parsing-directives)会在 `!` 处报告 `UnsupportedRule`，拒绝整表，避免把条件分支当作无条件规则。注释标题可写成 `! # 标题`。只忽略文件开头的一个 BOM。支持 LF 和 CRLF，裸回车与列表头会报错。去掉行首尾空格和制表符后，文本完全相同才算重复，大小写不同的行单独计数。单行最多 4,096 个 UTF-16 单元。未知选项、冲突、通配符、正则、元素隐藏及 `$document` 等超出范围的语法会使编译失败。
 
 规则集使用 [Adblock Plus 文档](https://help.adblockplus.org/adblock-plus-help-center/how-to-write-filters) 所述语法的受限子集，适用于自己维护的列表。请勿直接加载整份 EasyList。库不提供浏览器拦截、网络下载、公共后缀计算或抓取许可检查。
 

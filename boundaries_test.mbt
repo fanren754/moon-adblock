@@ -120,3 +120,41 @@ test "removing an isolated exception reports Allow to NoMatch" {
     ],
   )
 }
+
+///|
+test "conditional blocks and exceptions never become unconditional" {
+  let blocked = "!#if false\n||example.net^\n!#endif"
+  let allowed = "||example.net^\n!#if false\n@@||cdn.example.net/login\n!#endif"
+  for text in [blocked, allowed] {
+    let diagnostics = @moon_adblock.compile(text).unwrap_err()
+    assert_eq(diagnostics, @moon_adblock.inspect(text))
+    assert_eq(diagnostics.length(), 2)
+    for d in diagnostics {
+      assert_true(
+        d is { severity: Fatal, code: UnsupportedRule, column: 1, .. },
+      )
+    }
+  }
+}
+
+///|
+test "reserved directives report original columns and preserve other diagnostics" {
+  let text = "\u{feff} \t!#if env_firefox\r\n||example.net^\r\n  !#else\r\n||example.net^\r\n!#endif\r\n\t!#include allow.txt\r\n!#unknown"
+  let diagnostics = @moon_adblock.compile(text).unwrap_err()
+  assert_true(
+    diagnostics
+    is [
+      { code: UnsupportedRule, line: 1, column: 4, .. },
+      { code: UnsupportedRule, line: 3, column: 3, .. },
+      { code: DuplicateRule, severity: Warning, line: 4, column: 1, },
+      { code: UnsupportedRule, line: 5, column: 1, .. },
+      { code: UnsupportedRule, line: 6, column: 2, .. },
+      { code: UnsupportedRule, line: 7, column: 1, .. },
+    ],
+  )
+  let ok = @moon_adblock.compile(
+    "! # title\n  ! note about !#if\n||example.net^",
+  ).unwrap()
+  assert_eq(@moon_adblock.rule_count(ok), 1)
+  assert_eq(@moon_adblock.explain(ok, sample()).block_line, Some(3))
+}
