@@ -1,6 +1,20 @@
 ///|
 fn domain_matches(host : String, domain : String) -> Bool {
-  host == domain || host.has_suffix("." + domain)
+  // DNS names are validated ASCII. Compare in place without constructing
+  // a dot-prefixed string or slicing either operand.
+  let start = host.length() - domain.length()
+  if start == 0 {
+    return host == domain
+  }
+  if start < 0 || host[start - 1] != 0x2e {
+    return false
+  }
+  for i in 0..<domain.length() {
+    if host[start + i] != domain[i] {
+      return false
+    }
+  }
+  true
 }
 
 ///|
