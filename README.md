@@ -193,6 +193,31 @@ assert_eq(evidence.block_line, Some(1))
 
 规则集使用 [Adblock Plus 文档](https://help.adblockplus.org/adblock-plus-help-center/how-to-write-filters) 所述语法的受限子集，适用于自己维护的列表。请勿直接加载整份 EasyList。库不提供浏览器拦截、网络下载、公共后缀计算或抓取许可检查。
 
+## 与 Ghostery 的对照
+
+[自编用例](tools/ghostery/cases.mjs) 使用固定的 [@ghostery/adblocker 2.20.3](https://github.com/ghostery/adblocker/tree/6f0610bf5eec1f31c4975ce0e707cdf47023e5b5/packages/adblocker)（MPL-2.0）离线核对。Ghostery 仅作测试参照，主库不包含它的代码或订阅列表。输入使用合成域名和固定请求，先核对第一方或第三方分类，再将 Ghostery 的 `match` 与本库的 `decision == Block` 比较。34 例拦截判断一致。其余 4 例展示同一项差异，单独断言，不能计入一致数。
+
+例如用 `||cdn.example.net^$domain=example.org|~shop.example.org|a.shop.example.org` 筛选访问 `cdn.example.net/login.js?v=2` 的脚本。对于 `shop.example.org`，双方都会跳过这条规则。对于更深的来源，本库遵循已声明的最长域名优先，允许子域覆盖父域。Ghostery 2.20.3 的实测结果中，命中否定项会让更深的正项失效。
+
+| 来源和规则 | moon-adblock | Ghostery 是否拦截 |
+| --- | --- | --- |
+| `a.shop.example.org`，上面的规则 | Block | 否 |
+| `b.a.shop.example.org`，上面的规则 | Block | 否 |
+| 同上一行，来源列表逆序 | Block | 否 |
+| 同一来源，列表首行拦截第三方脚本，第二行用 `@@` 将上述规则改为例外 | Allow | 是 |
+
+最后一例说明复制此类例外时可能意外放行。跨引擎使用时应避免在排除域下再写正项，并对受保护请求做重放。Ghostery 的布尔结果也无法单独区分 `Allow` 与 `NoMatch`。本库的三态和行号由独立单测负责。
+
+`moon test` 直接运行[已提交的用例](ghostery_test.mbt)，不需要 npm 安装或访问参考服务。要复核真实 Ghostery 输出，在仓库根目录执行以下命令。第一次准备依赖需要 npm 仓库或已缓存的包，之后对照本身可离线运行。
+
+```sh
+npm ci --prefix tools/ghostery --ignore-scripts --no-audit --no-fund
+node tools/ghostery/verify.mjs
+moon test --deny-warn --target all
+```
+
+修改用例后，手工核对两端预期，再执行 `node tools/ghostery/verify.mjs --write` 重建测试并审阅差异。默认校验模式不写文件，参考结果改变、输入分类不符或生成文件过期均会失败。生成测试不计入手写库代码规模。
+
 ## 开发与验证
 
 本地验证使用 Windows x64，`moon` 和 `moonrun` 为 `0.1.20261218 (6ec65ea)`，`moonc` 为 `v1.0.0-rc3+59b6157b9`。全后端测试需要 Node.js 和原生编译环境。[CI](.github/workflows/ci.yml) 在 Ubuntu 上使用 MoonBit 的稳定发布通道，记录每次实际版本。
@@ -208,7 +233,7 @@ moon info
 moon package --list
 ```
 
-接口变动时请检查并一并提交生成的 `.mbti` 文件。当前测试使用自编规则和合成请求。大批量差分、独立引擎对照与性能基准尚待完成。
+接口变动时请检查并一并提交生成的 `.mbti` 文件。当前测试使用自编规则和合成请求。白盒差分测试使用固定种子 `0x20261227`，逐组比较 10,000 个原始用例与各自的乱序副本。
 
 ## 许可证
 

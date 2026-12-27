@@ -1,0 +1,8 @@
+{
+  "name": "moon-adblock-oracle",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ghostery/adblocker": "2.20.3"
+  }
+}

@@ -39,3 +39,8 @@ jobs:
           git diff --exit-code
           test -z "$(git ls-files --others --exclude-standard -- '*.mbti')"
           moon package --list
+      - name: Recheck the locked Ghostery oracle on manual runs
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          npm ci --prefix tools/ghostery --ignore-scripts --no-audit --no-fund
+          node tools/ghostery/verify.mjs
