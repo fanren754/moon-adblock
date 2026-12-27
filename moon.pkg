@@ -5,3 +5,7 @@ import {
 import {
   "moonbitlang/core/builtin",
 } for "test"
+
+import {
+  "moonbitlang/core/bench",
+} for "wbtest"
