@@ -9,7 +9,7 @@ pub fn compile(text : String) -> Result[Engine, Array[Diagnostic]] {
   for rule in rules {
     buckets.get_or_init(rule.host, () => []).push(rule)
   }
-  Ok({ buckets, })
+  Ok({ buckets, count: rules.length(), })
 }
 
 ///|
@@ -28,4 +28,10 @@ fn candidates(engine : Engine, host : String, visit : (Rule) -> Unit) -> Unit {
       None => break
     }
   }
+}
+
+///|
+/// Number of active rules, including exceptions, after exact deduplication.
+pub fn rule_count(engine : Engine) -> Int32 {
+  engine.count
 }

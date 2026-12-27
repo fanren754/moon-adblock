@@ -1,6 +1,6 @@
 ///|
 /// Network resource kind, supplied by the caller.
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum ResourceType {
   Script
   Image
@@ -12,14 +12,14 @@ pub(all) enum ResourceType {
 
 ///|
 /// Party is explicit. The library does not infer registrable domains.
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum Party {
   FirstParty
   ThirdParty
 }
 
 ///|
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum Decision {
   Block
   Allow
@@ -27,7 +27,7 @@ pub(all) enum Decision {
 }
 
 ///|
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum RequestError {
   EmptyId
   InvalidHost
@@ -37,6 +37,7 @@ pub(all) enum RequestError {
 
 ///|
 /// Validated request. Path includes any query string and is case-folded.
+#derive(Eq, @debug.Debug)
 pub struct Request {
   id : String
   host : String
@@ -110,7 +111,7 @@ fn valid_path(path : String) -> Bool {
 }
 
 ///|
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum DiagnosticCode {
   UnsupportedRule
   UnsupportedOption
@@ -122,7 +123,7 @@ pub(all) enum DiagnosticCode {
 }
 
 ///|
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum Severity {
   Warning
   Fatal
@@ -130,7 +131,7 @@ pub(all) enum Severity {
 
 ///|
 /// Locations are one-based UTF-16 code units in the input list.
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub struct Diagnostic {
   severity : Severity
   code : DiagnosticCode
@@ -141,7 +142,7 @@ pub struct Diagnostic {
 ///|
 /// A matching exception takes precedence. Each line is the earliest match
 /// of its own kind in the original text, including blank and comment lines.
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub struct Evidence {
   decision : Decision
   block_line : Int32?
@@ -149,7 +150,7 @@ pub struct Evidence {
 }
 
 ///|
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub struct Change {
   id : String
   before : Evidence
@@ -176,5 +177,6 @@ priv struct Rule {
 ///|
 /// Opaque compiled rule set. Construct with `compile`.
 struct Engine {
+  count : Int32
   buckets : Map[String, Array[Rule]]
 }

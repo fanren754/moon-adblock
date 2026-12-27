@@ -1,0 +1,52 @@
+// Show derivation is deprecated in rc3. Reuse the standard Debug renderer
+// so printed values and assertion failures use the same representation.
+
+///|
+pub impl Show for ResourceType with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
+pub impl Show for Party with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
+pub impl Show for Decision with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
+pub impl Show for RequestError with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
+pub impl Show for Request with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
+pub impl Show for DiagnosticCode with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
+pub impl Show for Severity with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
+pub impl Show for Diagnostic with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
+pub impl Show for Evidence with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
+pub impl Show for Change with fn to_string(self) {
+  @debug.to_string(self)
+}

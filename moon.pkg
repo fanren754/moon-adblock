@@ -1,1 +1,7 @@
-// The library only needs MoonBit builtins.
+import {
+  "moonbitlang/core/debug",
+}
+
+import {
+  "moonbitlang/core/builtin",
+} for "test"

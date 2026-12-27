@@ -1,6 +1,10 @@
 // Generated file, DON'T EDIT IT
 package "fanren754/moon_adblock"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
 pub fn compare(Engine, Engine, Array[Request]) -> Array[Change]
 
@@ -14,32 +18,37 @@ pub fn inspect(String) -> Array[Diagnostic]
 
 pub fn request(id~ : String, host~ : String, path~ : String, source~ : String, resource~ : ResourceType, party~ : Party) -> Result[Request, RequestError]
 
+pub fn rule_count(Engine) -> Int32
+
 // Errors
 
 // Types and methods
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub struct Change {
   id : String
   before : Evidence
   after : Evidence
 }
+pub impl Show for Change
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum Decision {
   Block
   Allow
   NoMatch
 }
+pub impl Show for Decision
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub struct Diagnostic {
   severity : Severity
   code : DiagnosticCode
   line : Int32
   column : Int32
 }
+pub impl Show for Diagnostic
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum DiagnosticCode {
   UnsupportedRule
   UnsupportedOption
@@ -49,22 +58,26 @@ pub(all) enum DiagnosticCode {
   LineTooLong
   DuplicateRule
 }
+pub impl Show for DiagnosticCode
 
 type Engine
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub struct Evidence {
   decision : Decision
   block_line : Int32?
   allow_line : Int32?
 }
+pub impl Show for Evidence
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum Party {
   FirstParty
   ThirdParty
 }
+pub impl Show for Party
 
+#derive(Eq, @debug.Debug)
 pub struct Request {
   id : String
   host : String
@@ -73,16 +86,18 @@ pub struct Request {
   resource : ResourceType
   party : Party
 }
+pub impl Show for Request
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum RequestError {
   EmptyId
   InvalidHost
   InvalidSource
   InvalidPath
 }
+pub impl Show for RequestError
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum ResourceType {
   Script
   Image
@@ -91,12 +106,14 @@ pub(all) enum ResourceType {
   Subdocument
   Other
 }
+pub impl Show for ResourceType
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum Severity {
   Warning
   Fatal
 }
+pub impl Show for Severity
 
 // Type aliases
 
