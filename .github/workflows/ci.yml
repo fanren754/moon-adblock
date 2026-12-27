@@ -1,0 +1,41 @@
+name: MoonBit CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+        with:
+          version: latest
+      - name: Show tool versions
+        run: |
+          moon version --all
+          node --version
+      - name: Format and type-check
+        run: |
+          moon fmt --check
+          moon check --deny-warn --target all
+      - name: Build and test
+        run: |
+          moon build
+          moon test --deny-warn --target all
+          moon run cmd/demo
+      - name: Verify public interfaces
+        run: |
+          moon info
+          git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard -- '*.mbti')"
+          moon package --list

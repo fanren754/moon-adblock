@@ -1,0 +1,103 @@
+// Generated file, DON'T EDIT IT
+package "fanren754/moon_adblock"
+
+// Values
+pub fn compare(Engine, Engine, Array[Request]) -> Array[Change]
+
+pub fn compile(String) -> Result[Engine, Array[Diagnostic]]
+
+pub fn decide(Engine, Request) -> Decision
+
+pub fn explain(Engine, Request) -> Evidence
+
+pub fn inspect(String) -> Array[Diagnostic]
+
+pub fn request(id~ : String, host~ : String, path~ : String, source~ : String, resource~ : ResourceType, party~ : Party) -> Result[Request, RequestError]
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub struct Change {
+  id : String
+  before : Evidence
+  after : Evidence
+}
+
+#derive(Eq)
+pub(all) enum Decision {
+  Block
+  Allow
+  NoMatch
+}
+
+#derive(Eq)
+pub struct Diagnostic {
+  severity : Severity
+  code : DiagnosticCode
+  line : Int32
+  column : Int32
+}
+
+#derive(Eq)
+pub(all) enum DiagnosticCode {
+  UnsupportedRule
+  UnsupportedOption
+  InvalidTarget
+  InvalidDomain
+  ConflictingOption
+  LineTooLong
+  DuplicateRule
+}
+
+type Engine
+
+#derive(Eq)
+pub struct Evidence {
+  decision : Decision
+  block_line : Int32?
+  allow_line : Int32?
+}
+
+#derive(Eq)
+pub(all) enum Party {
+  FirstParty
+  ThirdParty
+}
+
+pub struct Request {
+  id : String
+  host : String
+  path : String
+  source : String
+  resource : ResourceType
+  party : Party
+}
+
+#derive(Eq)
+pub(all) enum RequestError {
+  EmptyId
+  InvalidHost
+  InvalidSource
+  InvalidPath
+}
+
+#derive(Eq)
+pub(all) enum ResourceType {
+  Script
+  Image
+  Stylesheet
+  XmlHttpRequest
+  Subdocument
+  Other
+}
+
+#derive(Eq)
+pub(all) enum Severity {
+  Warning
+  Fatal
+}
+
+// Type aliases
+
+// Traits

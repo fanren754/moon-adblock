@@ -1,0 +1,5 @@
+import {
+  "fanren754/moon_adblock" @adblock,
+}
+
+pkgtype(kind: "executable")
