@@ -182,5 +182,5 @@ priv struct Rule {
 /// Opaque compiled rule set. Construct with `compile`.
 struct Engine {
   count : Int32
-  buckets : Map[String, Array[Rule]]
+  buckets : Map[String, Bucket]
 }

@@ -11,7 +11,7 @@ fn earlier(previous : Int32?, line : Int32) -> Int32? {
 pub fn explain(engine : Engine, req : Request) -> Evidence {
   let mut block_line = None
   let mut allow_line = None
-  candidates(engine, req.host, rule => {
+  candidates(engine, req, rule => {
     if applies(rule, req) {
       if rule.exception {
         allow_line = earlier(allow_line, rule.line)

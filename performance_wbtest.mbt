@@ -76,12 +76,11 @@ fn measure_batch(
   rules : Array[Rule],
   engine : Engine,
   batch : Array[Request],
-  expected_candidates : Int32,
+  expected_candidates : Array[Int32],
 ) -> Unit {
-  let mut total = 0
   for i, req in batch {
     let truth = reference_scan(rules, req)
-    let expected : Decision = if expected_candidates == 0 {
+    let expected : Decision = if expected_candidates[0] == 0 {
       NoMatch
     } else {
       match i % 3 {
@@ -95,10 +94,11 @@ fn measure_batch(
       explain(engine, req) == truth else {
       abort("invalid benchmark: \{label} request \{i}")
     }
-    candidates(engine, req.host, _ => total += 1)
-  }
-  guard total == expected_candidates * batch.length() else {
-    abort("candidate count mismatch")
+    let mut count = 0
+    candidates(engine, req, _ => count += 1)
+    guard count == expected_candidates[i % 3] else {
+      abort("candidate count mismatch: \{label} request \{i} saw \{count}")
+    }
   }
   it.bench(name=label + " linear /120", count=5U, () => {
     for req in batch {
@@ -133,9 +133,9 @@ test "bench anchored network filters" (it : @bench.T) {
         engine,
         bench_batch(n, hot, false),
         if hot {
-          n
+          [1, 2, 0]
         } else {
-          2
+          [2, 2, 2]
         },
       )
       if !hot {
@@ -145,7 +145,7 @@ test "bench anchored network filters" (it : @bench.T) {
           rules,
           engine,
           bench_batch(n, false, true),
-          0,
+          [0, 0, 0],
         )
       }
     }
