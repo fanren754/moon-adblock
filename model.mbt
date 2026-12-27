@@ -30,6 +30,7 @@ pub(all) enum Decision {
 #derive(Eq, @debug.Debug)
 pub(all) enum RequestError {
   EmptyId
+  InvalidId
   InvalidHost
   InvalidSource
   InvalidPath
@@ -57,8 +58,11 @@ pub fn request(
   resource~ : ResourceType,
   party~ : Party,
 ) -> Result[Request, RequestError] {
-  if id.is_empty() {
+  if id.iter().all(c => c.is_whitespace()) {
     return Err(EmptyId)
+  }
+  if id.iter().any(c => c.is_control()) {
+    return Err(InvalidId)
   }
   if !valid_host(host) {
     return Err(InvalidHost)

@@ -15,22 +15,36 @@ fn parse_list(text : String) -> (Array[Rule], Array[Diagnostic]) {
   let rules = []
   let diagnostics : Array[Diagnostic] = []
   let seen : Map[String, Bool] = Map([])
+  let mut offset = 0
   let mut line = 0
   for raw in text.split("\n") {
     line += 1
-    let body = match raw.strip_suffix("\r") {
-      Some(s) => s
-      None => raw
+    let has_lf = offset + raw.length() < text.length()
+    offset += raw.length() + 1
+    let end = if has_lf && raw.has_suffix("\r") {
+      raw.length() - 1
+    } else {
+      raw.length()
     }
+    let start = if line == 1 && raw.has_prefix("\u{feff}") { 1 } else { 0 }
+    let body = raw[start:end]
     if body.length() > 4096 {
-      diagnostics.push(fatal(LineTooLong, line, 4097))
+      diagnostics.push(fatal(LineTooLong, line, start + 4097))
+      continue
+    }
+    // A bare CR must not hide the next rule inside a comment.
+    if body.find("\r") is Some(pos) {
+      diagnostics.push(fatal(UnsupportedRule, line, start + pos + 1))
       continue
     }
     let trimmed = body.trim(chars=" \t")
     if trimmed.is_empty() || trimmed.has_prefix("!") {
       continue
     }
-    let column = 1 + body.length() - body.trim_start(chars=" \t").length()
+    let column = start +
+      1 +
+      body.length() -
+      body.trim_start(chars=" \t").length()
     let key = trimmed.to_owned()
     if seen.contains(key) {
       diagnostics.push({ severity: Warning, code: DuplicateRule, line, column, })
@@ -63,6 +77,9 @@ fn parse_rule(
     Some((t, opts)) => (t, Some(opts))
     None => (rest, None)
   }
+  if options is Some(raw) && raw.contains("$") {
+    return Err(fatal(UnsupportedRule, line, target_col + target.length()))
+  }
   let (name, prefix) = match target.split_once("/") {
     Some((host, path)) => (host, "/" + path.to_owned())
     None => {
@@ -71,6 +88,9 @@ fn parse_rule(
       }
       (host, "")
     }
+  }
+  if name.find_by(c => c == '^' || c == '*' || c == '|') is Some(pos) {
+    return Err(fatal(UnsupportedRule, line, target_col + pos))
   }
   let host = name.to_owned()
   if !valid_host(host) {
