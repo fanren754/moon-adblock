@@ -10,6 +10,8 @@ pub fn compare(Engine, Engine, Array[Request]) -> Array[Change]
 
 pub fn compile(String) -> Result[Engine, Array[Diagnostic]]
 
+pub fn compile_list(String) -> ListReport
+
 pub fn decide(Engine, Request) -> Decision
 
 pub fn explain(Engine, Request) -> Evidence
@@ -53,6 +55,14 @@ pub impl Show for Diagnostic
 #derive(Eq, @debug.Debug)
 pub(all) enum DiagnosticCode {
   UnsupportedRule
+  InvalidLine
+  UnsupportedCosmetic
+  UnsupportedAction
+  ConditionalRule
+  DomainRedefined
+  UnsupportedRegex
+  InvalidRegex
+  RegexTooComplex
   UnsupportedOption
   InvalidTarget
   InvalidDomain
@@ -71,6 +81,28 @@ pub struct Evidence {
   allow_line : Int32?
 }
 pub impl Show for Evidence
+
+pub struct ListReport {
+  engine : Engine
+  stats : ListStats
+  diagnostics : Array[Diagnostic]
+  complete : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub struct ListStats {
+  lines : Int32
+  blank : Int32
+  comments : Int32
+  headers : Int32
+  blocking : Int32
+  allowing : Int32
+  duplicates : Int32
+  unsupported : Int32
+  invalid : Int32
+  skipped_exceptions : Int32
+}
+pub impl Show for ListStats
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Party {

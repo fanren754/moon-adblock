@@ -42,8 +42,7 @@ test "punycode and mixed case DNS labels, but lowercase option names" {
 test "unsupported syntax is distinct from a malformed DNS target" {
   for
     rule in [
-      "||example.net^/foo", "||*.example.net^", "||example|.net^", "[Adblock Plus 2.0]",
-      "||example.net/a$b$script",
+      "|||", "||example|.net^", "[Adblock Plus 2.0]", "||example.net/a$b$script",
     ] {
     assert_true(
       @moon_adblock.compile(rule) is Err([{ code: UnsupportedRule, .. }]),
@@ -81,10 +80,10 @@ test "only a leading BOM and complete CRLF pairs are accepted" {
 
 ///|
 test "limit counts UTF-16 code units but excludes CRLF" {
-  let limit = "!" + "x".repeat(4093) + "😀"
+  let limit = "!" + "x".repeat(65533) + "😀"
   assert_true(@moon_adblock.compile(limit + "\r\n") is Ok(_))
   let errors = @moon_adblock.inspect(limit + "x")
-  assert_true(errors is [{ code: LineTooLong, column: 4097, .. }])
+  assert_true(errors is [{ code: LineTooLong, column: 65537, .. }])
 }
 
 ///|

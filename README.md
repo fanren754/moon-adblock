@@ -2,7 +2,22 @@
 
 当规则表删掉一条例外，哪些原本正常的请求会被拦截？这个 MoonBit 库把同一批结构化请求交给新旧两份自建列表，输出决策发生变化的请求及对应规则行。
 
-模块名为 `fanren754/moon_adblock`，当前为开发版本，尚未发布。主库仅依赖 MoonBit 标准库。下面的命令在包含 `moon.mod` 的目录运行。
+模块名为 `fanren754/moon_adblock`，当前为开发版本，尚未发布。主库使用 MoonBit 标准库和 [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp)。下面的命令在包含 `moon.mod` 的目录运行。
+
+## v0.2 开发进度
+
+目标规范是 [Adblock Plus 静态过滤规则](https://help.adblockplus.org/adblock-plus-help-center/how-to-write-filters)。当前版本能编译 URL 匹配模式与例外，保留原文行号，解释命中原因并重放规则变更。
+
+| 能力 | 当前状态和证据 |
+| --- | --- |
+| 子串、星号通配、分隔符、首尾锚和域名锚 | 已实现。[正反例](pattern_test.mbt)覆盖空匹配、标签边界、端口、查询和大小写。 |
+| 正则规则及例外 | 已实现。[预检与编译](regex.mbt)支持分组、分支、字符类、锚点和量词。拒绝环视、反向引用和超预算模式。 |
+| 整表导入与诊断 | [列表测试](list_test.mbt)验证行分类、受影响的例外、重复、长行和条件分支隔离。部分导入的结果需要先审阅。 |
+| 后续交付 | 资源类型正负掩码、页面级例外、基础 CSS 选择器查询和通用索引仍在计划中。当前不能宣称覆盖列表全部行为。 |
+
+在 EasyList 和 EasyPrivacy 同版快照 `202612280511` 中识别出 23 和 7 条网络正则。分别提取表达式正文，保留大小写标志，在库中编译。Wasm、Wasm GC、JS、Native 各有 480 次匹配结果与已核对的参考结果一致。每个后端还对其中 156 项可原样用作请求 URL 的输入检查了公开接口的决策和证据。其余含截断字符串、空串、其他协议等。此处没有验证每条原始规则的资源和来源条件，也不据此推算整表兼容率。
+
+可用 CPython 3.11+、Node.js 和 MoonBit 执行 `python tools/verify_regex.py <快照目录>`。目录内提供上述固定版本的 `easylist.txt` 和 `easyprivacy.txt`。[校验脚本](tools/verify_regex.py)核验摘要后，在临时目录生成并运行白盒测试。真实列表及衍生样本不随模块分发，来源与授权见 [EasyList](https://easylist.to/pages/licence.html)。
 
 ## 离线演示
 
@@ -46,7 +61,9 @@ assert_eq(evidence.block_line, Some(1))
 
 | [公开 API](pkg.generated.mbti) | 返回值与约定 |
 | --- | --- |
-| `request` | 校验请求编号、主机和路径，返回 `Result[Request, RequestError]`。调用方负责 URL 拆分和第一方、第三方判定。 |
+| `request` | 根据结构化主机和路径创建请求，合成 HTTPS 目标和根路径页面。 |
+| `request_from_url` | 接收 `id`、`url`、`source_url`、`resource`、`party`，返回 `Result[Request, RequestError]`。 |
+| `compile_list` | 显式导入订阅列表，返回 `ListReport`，包括引擎、互斥统计、诊断及完整性标志。 |
 | `inspect` | 返回诊断列表，每行至多一条。行、列从 1 开始，列按 UTF-16 单元计算。 |
 | `compile` | 有致命诊断时返回 `Err` 和诊断列表。重复行仅告警，编译保留首次出现的行。 |
 | `rule_count` | 常数时间返回去除空行、注释、完全重复项后的规则总数，含例外。 |
@@ -54,18 +71,16 @@ assert_eq(evidence.block_line, Some(1))
 | `explain` | 同时给出决策和最早匹配的拦截、例外行号，未命中的行号为 `None`。 |
 | `compare` | 输入两个编译成功的引擎和请求数组，返回有变化的 ID 与前后证据。保留输入顺序，忽略只变行号的情况。 |
 
-公开值类型支持 `Eq`、`Show` 和 `Debug`。打印请求会显示路径、查询串和编号，请勿将敏感请求写入公开日志。`Engine` 内部结构保持私有。
+请求和决策等值类型支持 `Eq`、`Show` 和 `Debug`。请求保留大小写，打印时会显示 URL、来源页面、查询串和编号。请勿将敏感请求写入公开日志。
 
-## 支持的规则
+## 请求与规则
 
-- 编号全为空白时返回 `EmptyId`，其他含控制字符的编号返回 `InvalidId`。保留有效编号中的空格，便于调用方关联原始记录。
-- 使用 ASCII DNS 名，至少两段，允许已转成 Punycode 的标签。请求路径以 `/` 开头，可带查询串。主机和路径忽略 ASCII 大小写，保留百分号编码。输入不含协议、端口、片段或用户信息。
-- `||example.net^` 匹配目标主机及其子域，不匹配 `badexample.net`。`||example.net/login.js` 还要求路径以该字面串开头，因而也匹配 `/login.js.bak`。前置 `@@` 表示例外。单独命中例外也返回 `Allow`，拦截行号为空。删除这条例外会报告 `Allow → NoMatch`，即使两种情况下调用方都允许下载。
-- `$` 仅作选项分隔符，路径里不能含字面 `$`。选项用逗号分隔，选项名只接受规范小写，域名值允许大小写混用。类型有 `script`、`image`、`stylesheet`、`xmlhttprequest`、`subdocument`，多个类型取并集。无类型限制时也匹配 `Other`。可用 `third-party` 或 `~third-party` 限定请求方。
-- `domain=example.org|~shop.example.org` 匹配来源主机。最长匹配域名优先，仅有排除项时其他来源默认通过。类型、请求方、来源条件必须同时满足。
-- 忽略空行和普通 `!` 注释。保留 `!#` 前缀，遇到 `!#if`、`!#include` 等[预处理指令](https://github.com/gorhill/uBlock/wiki/Static-filter-syntax#pre-parsing-directives)会在 `!` 处报告 `UnsupportedRule`，拒绝整表，避免把条件分支当作无条件规则。注释标题可写成 `! # 标题`。只忽略文件开头的一个 BOM。支持 LF 和 CRLF，裸回车与列表头会报错。去掉行首尾空格和制表符后，文本完全相同才算重复，大小写不同的行单独计数。单行最多 4,096 个 UTF-16 单元。未知选项、冲突、通配符、正则、元素隐藏及 `$document` 等超出范围的语法会使编译失败。
-
-规则集使用 [Adblock Plus 文档](https://help.adblockplus.org/adblock-plus-help-center/how-to-write-filters) 所述语法的受限子集，适用于自己维护的列表。请勿直接加载整份 EasyList。库不提供浏览器拦截、网络下载、公共后缀计算或抓取许可检查。
+- `request_from_url` 接受 HTTP、HTTPS、WS、WSS 的目标 URL 和来源页面 URL，保留显式端口、大小写和百分号编码，移除片段，缺省路径为 `/`。主机须为 ASCII 多标签 DNS 名或标准点分 IPv4，不接受用户信息和 IPv6。主机字段转小写。两种入口均由调用方明确传入第一方或第三方。
+- `||example.net^` 匹配目标主机及其子域，排除 `badexample.net`。星号可匹配零个或更多字符，`^` 匹配一个 ASCII 分隔符或文本末尾。字母、数字、百分号、连字符、下划线和点不算分隔符。单竖线在首尾限定 URL 开始或结束。
+- `@@` 例外优先。单独命中例外也返回 `Allow`。同类命中取最小原始行号。匹配默认忽略 ASCII 大小写，`match-case` 保留大小写。正则可带选项，例如 `/banner[0-9]+\.js$/$script`。正文最多 2,048 个单元，嵌套最多 24 层，最多 32 个捕获组，显式重复数字最多 512，估算展开预算为 4,096。预检不提供运行时超时。
+- 当前识别 `script`、`image`、`stylesheet`、`xmlhttprequest`、`subdocument` 正向选项，以及 `third-party`、`~third-party`。来源条件 `domain=example.org|~shop.example.org` 按最具体域优先，纯排除列表对其他来源默认通过。
+- 严格模式对不支持的规则拒绝整表。`compile_list` 识别首行 ABP 列表头，以 `complete` 表示有无丢弃项。检查 `stats.skipped_exceptions` 和 `diagnostics` 后再决定能否使用 `engine`，忽略例外可能造成误拦。遇到未知动作整行丢弃，未求值的条件分支整体隔离。
+- 每行上限 65,536 个 UTF-16 单元。支持首个 BOM、LF 和 CRLF，裸回车报错。空行和普通注释不建规则。去掉首尾空格及制表符后，完全相同的有效行只保留首次出现的位置。
 
 ## 与 Ghostery 的对照
 
@@ -94,10 +109,11 @@ moon test --deny-warn --target all
 
 ## 开发与验证
 
-本地验证使用 Windows x64，`moon` 和 `moonrun` 为 `0.1.20261218 (6ec65ea)`，`moonc` 为 `v1.0.0-rc3+59b6157b9`。全后端测试需要 Node.js 和原生编译环境。[CI](.github/workflows/ci.yml) 在 Ubuntu 上使用 MoonBit 的稳定发布通道，记录每次实际版本。
+本地验证使用 Windows x64，`moon` 和 `moonrun` 为 `0.1.20261218 (6ec65ea)`，`moonc` 为 `v1.0.0-rc3+59b6157b9`。全后端测试需要 Node.js 和原生编译环境。[CI](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml) 在 Ubuntu 上使用 MoonBit 的稳定发布通道，记录每次实际版本。
 
 ```sh
 moon version --all
+moon update
 moon fmt --check
 moon check --deny-warn --target all
 moon build
@@ -115,7 +131,7 @@ moon package --list
 moon bench --target native --release --deny-warn --no-parallelize
 ```
 
-[五轮实测数据与测试方法](docs/benchmarks.md)覆盖 1,000 和 10,000 条合成规则。单个主机有至少 32 条规则时，索引按字典序查找匹配的路径前缀，再检查来源等条件。在 10,000 条同域、路径分散的规则上，每批 120 个请求的匹配时间中位数从 9.78 ms 降至 79.68 µs，整表编译从 31.62 ms 增至 33.41 ms。相同主机和路径下仅来源不同的规则仍可能全部进入候选。以上数据不代表真实网络延迟。
+以下为 v0.1 的历史结果，尚未重测新版性能。[五轮实测数据与测试方法](docs/benchmarks.md)覆盖 1,000 和 10,000 条合成规则。单个主机有至少 32 条规则时，索引按字典序查找匹配的路径前缀，再检查来源等条件。在 10,000 条同域、路径分散的规则上，每批 120 个请求的匹配时间中位数从 9.78 ms 降至 79.68 µs，整表编译从 31.62 ms 增至 33.41 ms。相同主机和路径下仅来源不同的规则仍可能全部进入候选。以上数据不代表真实网络延迟。
 
 ## 许可证
 

@@ -127,6 +127,14 @@ fn valid_path(path : String) -> Bool {
 #derive(Eq, @debug.Debug)
 pub(all) enum DiagnosticCode {
   UnsupportedRule
+  InvalidLine
+  UnsupportedCosmetic
+  UnsupportedAction
+  ConditionalRule
+  DomainRedefined
+  UnsupportedRegex
+  InvalidRegex
+  RegexTooComplex
   UnsupportedOption
   InvalidTarget
   InvalidDomain
@@ -180,6 +188,7 @@ priv struct Domain {
 priv struct Rule {
   line : Int32
   exception : Bool
+  pattern : NetworkPattern
   host : String
   prefix : String
   resources : Array[ResourceType]
@@ -192,4 +201,5 @@ priv struct Rule {
 struct Engine {
   count : Int32
   buckets : Map[String, Bucket]
+  fallback : Array[Rule]
 }

@@ -1,0 +1,120 @@
+///|
+fn hit(text : String, url : String) -> Bool {
+  let req = @moon_adblock.request_from_url(
+    id="probe",
+    url~,
+    source_url="https://shop.example.org/Checkout",
+    resource=Script,
+    party=ThirdParty,
+  ).unwrap()
+  @moon_adblock.decide(@moon_adblock.compile(text).unwrap(), req) is Block
+}
+
+///|
+test "ordinary patterns work on the complete URL and respect both anchors" {
+  let url = "https://Img.Example.net:8443/Ad.js?f=1#fragment"
+  for
+    rule in [
+      "ample.NE", "*", "**Ad**.js", "ad*.js", "Ad*^f^1^", "f^1|", "|https*net^8443^ad.*",
+      "||example.net^8443^Ad.js", "||*.example.net^", "||img.example", "||example.net:8443/Ad.js",
+      "|https://Img.Example.net:8443/Ad.js?f=1|$match-case",
+    ] {
+    assert_true(hit(rule, url))
+  }
+  for
+    rule in [
+      "|Img", "ad.js|", "||ample.net^", "||example.net/Ad.js", "||example.net^Ad.js",
+      "||example.net:8443/ad.js$match-case", "|http://*", "ad^js", "fragment",
+    ] {
+    assert_false(hit(rule, url))
+  }
+  assert_true(hit("||example.net^/ad", "https://example.net//ad"))
+  assert_false(hit("||example.net^", "https://example.net.org/?u=example.net"))
+  assert_false(hit("||example.net^", "https://a.org/?url=https://example.net/"))
+  assert_true(hit("||example.net", "https://example.net.org/"))
+  assert_true(hit("||127.0.0.1^", "https://127.0.0.1:123/a"))
+}
+
+///|
+test "separators consume one character or match at end" {
+  for char in ["%", "-", ".", "_", "A", "0"] {
+    assert_false(hit("alpha^", "https://a.org/alpha" + char))
+  }
+  for char in ["", "/", "?", "=", "+", "&", ":"] {
+    assert_true(hit("alpha^", "https://a.org/alpha" + char))
+  }
+  assert_true(hit("x^y", "https://a.org/x/y"))
+  assert_false(hit("x^y", "https://a.org/x//y"))
+  assert_true(hit("a*b*c|", "https://a.org/abbbcababc"))
+  assert_false(hit("a*b*c|", "https://a.org/abcd"))
+}
+
+///|
+test "match-case works with structure, URL glob, DNS path prefix and regex" {
+  for rule in ["Login", "L*gin", "||cdn.example.net/Login", "/L(?:og|i)in/"] {
+    let strict = @moon_adblock.compile(rule + "$match-case").unwrap()
+    let folded = @moon_adblock.compile(rule).unwrap()
+    assert_true(@moon_adblock.decide(strict, sample(path="/Login")) is Block)
+    assert_true(@moon_adblock.decide(strict, sample(path="/login")) is NoMatch)
+    assert_true(@moon_adblock.decide(folded, sample(path="/login")) is Block)
+  }
+  assert_true(hit("/^https?:\\/\\/a\\.org\\/foo\\d{2}$/", "http://a.org/Foo01"))
+  assert_true(hit("/foo\\/$/", "https://a.org/foo/"))
+  assert_true(hit("/[a-z]+\\.js$/$script,third-party", "https://a.org/a.JS"))
+  assert_true(hit("/price\\$5/$script", "https://a.org/price$5"))
+  assert_false(hit("/foo$/", "https://a.org/foobar"))
+}
+
+///|
+test "indexed and fallback rules retain both original evidence lines" {
+  let engine = @moon_adblock.compile(
+    "/\\/login\\.js\\?v=\\d+$/\n@@*login*^v=1|$script\n||example.net^\n@@||example.net/login",
+  ).unwrap()
+  let ev = @moon_adblock.explain(engine, sample(path="/login.js?v=1"))
+  assert_true(
+    ev is { decision: Allow, block_line: Some(1), allow_line: Some(2), },
+  )
+  let next = @moon_adblock.compile("||example.net^").unwrap()
+  let changes = @moon_adblock.compare(engine, next, [
+    sample(path="/login.js?v=1"),
+  ])
+  assert_eq(changes.length(), 1)
+  assert_eq(changes[0].before, ev)
+  assert_true(changes[0].after.decision is Block)
+}
+
+///|
+test "regular expression syntax and complexity are rejected before activation" {
+  for
+    pattern in [
+      "(?=ahead)", "(?!negative)", "(?<=look)", "(?<!foo)", "(a)\\1", "(?i)abc",
+      "(?<name>abc)", "\\k<name>", "\\p{L}",
+    ] {
+    let text = "  @@/" + pattern + "/$script"
+    assert_true(
+      @moon_adblock.compile(text) is Err([{ code: UnsupportedRegex, .. }]),
+    )
+  }
+  for pattern in ["[oops", "(unclosed", "a{3,2}", "a{", "a**", "*x", "x)", ""] {
+    assert_true(
+      @moon_adblock.compile("/" + pattern + "/")
+      is Err([{ code: InvalidRegex, .. }]),
+    )
+  }
+  for
+    pattern in [
+      "a{513}",
+      "(ab{100}){100}",
+      "a{9999999999999}",
+      "(".repeat(25) + "x" + ")".repeat(25),
+      "a".repeat(2049),
+      "(a)".repeat(33),
+    ] {
+    assert_true(
+      @moon_adblock.compile("/" + pattern + "/")
+      is Err([{ code: RegexTooComplex, .. }]),
+    )
+  }
+  let d = @moon_adblock.inspect("ok\n  @@/abc(?=def)/")
+  assert_true(d is [{ code: UnsupportedRegex, line: 2, column: 9, .. }])
+}

@@ -24,6 +24,8 @@ jobs:
         run: |
           moon version --all
           node --version
+      - name: Refresh MoonBit registry for module dependencies
+        run: moon update
       - name: Format and type-check
         run: |
           moon fmt --check

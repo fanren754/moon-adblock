@@ -22,14 +22,79 @@ fn reference_source(entries : Array[Domain], host : String) -> Bool {
 }
 
 ///|
+/// Evaluate URL positions by dynamic programming, independent of both
+/// candidate indexes, the parser's index hints and the production glob.
+/// Only the official regex VM is shared. Its oracle is the external corpus.
+fn reference_pattern(pattern : NetworkPattern, req : Request) -> Bool {
+  guard pattern is Plain(anchor, body, right, sensitive) else {
+    match pattern {
+      Regex(re) => return re.execute(req.url[:]).matched()
+      _ => abort("not a regex")
+    }
+  }
+  let url = if sensitive { req.url } else { req.url.to_lower() }
+  let n = url.length()
+  let start = url.find("://").unwrap() + 3
+  let end = start + req.host.length()
+  // Literal host/path rules dominate the independent benchmark corpus.
+  if anchor is Host && !body.contains_any(chars="*^") {
+    for i in start..<end {
+      if (i == start || url[i - 1] == 0x2e) &&
+        (!right || i + body.length() == n) &&
+        url[i:].has_prefix(body) {
+        return true
+      }
+    }
+    return false
+  }
+  let mut active = Array::makei(n + 1, i => {
+    match anchor {
+      Anywhere => true
+      Start => i == 0
+      Host => i >= start && i < end && (i == start || url[i - 1] == 0x2e)
+    }
+  })
+  for c in body {
+    if c == '*' {
+      for j in 0..<n {
+        if active[j] {
+          active[j + 1] = true
+        }
+      }
+      continue
+    }
+    let next = Array::make(n + 1, false)
+    for j in 0..<n {
+      if !active[j] {
+        continue
+      }
+      let actual = url[j].to_char().unwrap()
+      next[j + 1] = if c == '^' {
+        !actual.is_ascii_alphabetic() &&
+        !actual.is_ascii_digit() &&
+        !"-._%".contains_char(actual)
+      } else {
+        actual == c
+      }
+    }
+    if c == '^' && active[n] {
+      next[n] = true
+    }
+    active = next
+  }
+  if right {
+    active[n]
+  } else {
+    active.any(v => v)
+  }
+}
+
+///|
 fn reference_scan(rules : Array[Rule], req : Request) -> Evidence {
   let mut block_line : Int32? = None
   let mut allow_line : Int32? = None
   for r in rules {
-    if req.host != r.host && !req.host.has_suffix("." + r.host) {
-      continue
-    }
-    if !r.prefix.is_empty() && req.path.to_lower().find(r.prefix) != Some(0) {
+    if !reference_pattern(r.pattern, req) {
       continue
     }
     if r.party is Some(p) && p != req.party {
@@ -172,7 +237,11 @@ fn compare_scans(
   state : UInt32,
 ) -> Evidence raise {
   let (rules, _) = parse_list(text)
-  let actual = explain(compile(text).unwrap(), req)
+  guard compile(text) is Ok(engine) else {
+    let (_, problems) = parse_list(text)
+    fail("invalid generated rules seed \{state} \{problems[0]}\n\{text}")
+  }
+  let actual = explain(engine, req)
   let expected = reference_scan(rules, req)
   if actual != expected {
     fail(
@@ -215,4 +284,44 @@ test "10000 seeded cases and permutations preserve decisions and exact evidence"
   // Freeze the corpus distribution across targets, including cases
   // where an exception and blocking rule both provide evidence.
   assert_eq([blocks, allows, misses, overrides], [2655, 4037, 3308, 2417])
+}
+
+///|
+test "mixed network patterns agree with all-position scans before and after reversal" {
+  let gen : Generator = { state: 0x20261228U, }
+  let pieces = ["a", "b", "*", "^", "/", "?", "_", ".", "%", "X", "1", "=", "-"]
+  let rules = [
+    "||example.net^", "||cdn.example.net/A", "||*.net^*", "||example.net", "@@/\\/B[ab]+$/",
+    "|https://cdn.*^ab*", "||example.net^/a", "||exam*net^", "/^https?:\\/\\/.*X/$match-case",
+    "A^", "^^", "*/x?|", "@@A*B$match-case",
+  ]
+  for _ in 0..<400 {
+    let host = gen.pick([
+      "cdn.example.net", "example.net", "notexample.net", "a.b.example.net", "aa.test",
+    ])
+    let path = "/" + Array::makei(9, _ => gen.pick(pieces)).iter().join("")
+    let port = gen.pick(["", ":8080"])
+    let url = gen.pick(["https", "http", "ws"]) + "://" + host + port + path
+    let req = request_from_url(
+      id="sample",
+      url~,
+      source_url="https://example.org/test",
+      resource=Script,
+      party=ThirdParty,
+    ).unwrap()
+    let lines = Array::makei(9, _ => {
+      let pat = Array::makei(5, _ => gen.pick(pieces)).iter().join("")
+      gen.pick(["", "@@"]) +
+      gen.pick(["", "|https://", "||example.net/", "||a*"]) +
+      "a" +
+      pat +
+      gen.pick(["", "|", "$match-case"])
+    })
+    for _ in 0..<5 {
+      lines.push(gen.pick(rules))
+    }
+    let a = compare_scans(lines.iter().join("\n"), req, gen.state)
+    let b = compare_scans(lines.rev().iter().join("\n"), req, gen.state)
+    assert_eq(a.decision, b.decision)
+  }
 }

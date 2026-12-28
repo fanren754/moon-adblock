@@ -6,7 +6,8 @@ fn scan_for_bench(rules : Array[Rule], req : Request) -> Evidence {
   let mut block_line = None
   let mut allow_line = None
   for rule in rules {
-    if domain_matches(req.host, rule.host) && applies(rule, req) {
+    if (rule.host.is_empty() || domain_matches(req.host, rule.host)) &&
+      applies(rule, req) {
       if rule.exception {
         allow_line = earlier(allow_line, rule.line)
       } else {

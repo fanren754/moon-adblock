@@ -5,8 +5,18 @@ pub fn compile(text : String) -> Result[Engine, Array[Diagnostic]] {
   if diagnostics.any(d => d.severity == Fatal) {
     return Err(diagnostics)
   }
+  Ok(build_engine(rules))
+}
+
+///|
+fn build_engine(rules : Array[Rule]) -> Engine {
   let buckets : Map[String, Bucket] = Map([])
+  let fallback = []
   for rule in rules {
+    if rule.host.is_empty() {
+      fallback.push(rule)
+      continue
+    }
     let bucket = buckets.get_or_init(rule.host, () => {
       rules: [],
       paths: None,
@@ -18,7 +28,7 @@ pub fn compile(text : String) -> Result[Engine, Array[Diagnostic]] {
       bucket.paths = Some(group_paths(bucket.rules))
     }
   }
-  Ok({ buckets, count: rules.length(), })
+  { buckets, fallback, count: rules.length(), }
 }
 
 ///|
@@ -94,9 +104,11 @@ fn Bucket::visit(
 }
 
 ///|
-/// The grammar anchors every rule at a DNS label boundary. No token
-/// heuristics are needed, and exceptions are indexed like block rules.
+/// Unconstrained patterns always participate, including exceptions.
 fn candidates(engine : Engine, req : Request, visit : (Rule) -> Unit) -> Unit {
+  for rule in engine.fallback {
+    visit(rule)
+  }
   let mut suffix = req.host[:]
   while true {
     if engine.buckets.get_from_string(suffix) is Some(bucket) {

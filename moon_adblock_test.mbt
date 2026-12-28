@@ -103,7 +103,7 @@ test "empty and conflicting constraints are never dropped" {
     opts in [
       "", "script,", ",script", "image,,script", "domain=", "domain=x.com|", "third-party,~third-party",
       "script,script", "domain=x.com|~X.com", "domain=x.com,domain=y.org", "xhr",
-      "important", "~image", "match-case",
+      "important", "~image", "match-case,match-case",
     ] {
     assert_true(@moon_adblock.compile("||example.net^$" + opts) is Err(_))
   }
@@ -113,9 +113,8 @@ test "empty and conflicting constraints are never dropped" {
 test "bad rules and malformed hosts are rejected, empty list is valid" {
   for
     rule in [
-      "||example.net/a*", "||example.net/#fragment", "||a..b^", "||.com^", "||example.net.^",
-      "||-foo.org^", "||foo-.org^", "||256.0.0.1^", "||example.org", "site.org##.ad",
-      "/regex/",
+      "||example.net/a|bad", "||example.net/#fragment", "||a..b^", "||.com^", "||example.net.^",
+      "||-foo.org^", "||foo-.org^", "||256.0.0.1^", "||", "site.org##.ad", "/(broken/",
     ] {
     assert_true(@moon_adblock.compile(rule) is Err(_))
   }
