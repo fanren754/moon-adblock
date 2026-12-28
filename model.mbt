@@ -34,13 +34,19 @@ pub(all) enum RequestError {
   InvalidHost
   InvalidSource
   InvalidPath
+  InvalidUrl
+  InvalidSourceUrl
 }
 
 ///|
-/// Validated request. Path includes any query string and is case-folded.
+/// Validated request. URL and path preserve case. Host fields are DNS keys.
 #derive(Eq, @debug.Debug)
 pub struct Request {
   id : String
+  url : String
+  source_url : String
+  priv folded_url : String
+  priv host_start : Int32
   host : String
   path : String
   source : String
@@ -49,7 +55,8 @@ pub struct Request {
 }
 
 ///|
-/// Normalize ASCII inputs once, before evaluating either rule set.
+/// Structured requests use HTTPS and a root page path. Use request_from_url
+/// when the scheme, port or source page path matters.
 pub fn request(
   id~ : String,
   host~ : String,
@@ -58,11 +65,8 @@ pub fn request(
   resource~ : ResourceType,
   party~ : Party,
 ) -> Result[Request, RequestError] {
-  if id.iter().all(c => c.is_whitespace()) {
-    return Err(EmptyId)
-  }
-  if id.iter().any(c => c.is_control()) {
-    return Err(InvalidId)
+  if validate_id(id) is Some(err) {
+    return Err(err)
   }
   if !valid_host(host) {
     return Err(InvalidHost)
@@ -73,10 +77,15 @@ pub fn request(
   if !valid_path(path) {
     return Err(InvalidPath)
   }
+  let url = "https://" + host + path
   Ok({
     id,
+    url,
+    folded_url: url.to_lower(),
+    source_url: "https://" + source + "/",
+    host_start: 8,
     host: host.to_lower(),
-    path: path.to_lower(),
+    path,
     source: source.to_lower(),
     resource,
     party,
@@ -105,7 +114,7 @@ fn valid_host(name : String) -> Bool {
       }
     }
   }
-  final_has_letter
+  final_has_letter || valid_ipv4(name)
 }
 
 ///|

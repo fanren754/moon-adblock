@@ -42,7 +42,7 @@ fn source_matches(domains : Array[Domain], source : String) -> Bool {
 
 ///|
 fn applies(rule : Rule, req : Request) -> Bool {
-  req.path.has_prefix(rule.prefix) &&
+  req.folded_path().has_prefix(rule.prefix) &&
   (rule.resources.is_empty() || rule.resources.contains(req.resource)) &&
   (rule.party is None || rule.party == Some(req.party)) &&
   source_matches(rule.domains, req.source)

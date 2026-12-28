@@ -29,7 +29,7 @@ fn reference_scan(rules : Array[Rule], req : Request) -> Evidence {
     if req.host != r.host && !req.host.has_suffix("." + r.host) {
       continue
     }
-    if !r.prefix.is_empty() && req.path.find(r.prefix) != Some(0) {
+    if !r.prefix.is_empty() && req.path.to_lower().find(r.prefix) != Some(0) {
       continue
     }
     if r.party is Some(p) && p != req.party {

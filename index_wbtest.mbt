@@ -37,7 +37,9 @@ test "path buckets keep all matching prefixes, tied rules and suffix ancestors" 
       actual.sort()
       let expected = rules
         .filter(r => {
-          count < 32 || req.path.has_prefix(r.prefix) || r.host == "example.net"
+          count < 32 ||
+          req.path.to_lower().has_prefix(r.prefix) ||
+          r.host == "example.net"
         })
         .map(r => r.line)
       assert_eq(actual, expected)
@@ -95,7 +97,7 @@ test "large path buckets agree with independent scans before and after permutati
         candidates(engine, req, r => actual.push(r.line))
         actual.sort()
         let expected = rules
-          .filter(r => req.path.find(r.prefix) == Some(0))
+          .filter(r => req.path.to_lower().find(r.prefix) == Some(0))
           .map(r => r.line)
         assert_eq(actual, expected)
         assert_eq(explain(engine, req), reference_scan(rules, req))

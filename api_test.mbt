@@ -9,7 +9,10 @@ test "active rules exclude whitespace, comments and exact duplicates" {
 ///|
 test "public value equality and human-readable evidence" {
   let req = sample()
-  assert_eq(req, sample(host="CDN.EXAMPLE.NET", path="/LoGin.js?v=2"))
+  assert_eq(req, sample())
+  let mixed = sample(host="CDN.EXAMPLE.NET", path="/LoGin.js?v=2")
+  assert_eq(req.host, mixed.host)
+  assert_false(req == mixed)
   let block = @moon_adblock.compile("||example.net^").unwrap()
   let old = @moon_adblock.compile("||example.net^\n@@||cdn.example.net/login").unwrap()
   let e = @moon_adblock.explain(old, req)

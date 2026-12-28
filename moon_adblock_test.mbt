@@ -114,7 +114,7 @@ test "bad rules and malformed hosts are rejected, empty list is valid" {
   for
     rule in [
       "||example.net/a*", "||example.net/#fragment", "||a..b^", "||.com^", "||example.net.^",
-      "||-foo.org^", "||foo-.org^", "||127.0.0.1^", "||example.org", "site.org##.ad",
+      "||-foo.org^", "||foo-.org^", "||256.0.0.1^", "||example.org", "site.org##.ad",
       "/regex/",
     ] {
     assert_true(@moon_adblock.compile(rule) is Err(_))

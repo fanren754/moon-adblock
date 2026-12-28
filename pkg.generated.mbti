@@ -18,6 +18,8 @@ pub fn inspect(String) -> Array[Diagnostic]
 
 pub fn request(id~ : String, host~ : String, path~ : String, source~ : String, resource~ : ResourceType, party~ : Party) -> Result[Request, RequestError]
 
+pub fn request_from_url(id~ : String, url~ : String, source_url~ : String, resource~ : ResourceType, party~ : Party) -> Result[Request, RequestError]
+
 pub fn rule_count(Engine) -> Int32
 
 // Errors
@@ -80,11 +82,14 @@ pub impl Show for Party
 #derive(Eq, @debug.Debug)
 pub struct Request {
   id : String
+  url : String
+  source_url : String
   host : String
   path : String
   source : String
   resource : ResourceType
   party : Party
+  // private fields
 }
 pub impl Show for Request
 
@@ -95,6 +100,8 @@ pub(all) enum RequestError {
   InvalidHost
   InvalidSource
   InvalidPath
+  InvalidUrl
+  InvalidSourceUrl
 }
 pub impl Show for RequestError
 

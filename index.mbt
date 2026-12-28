@@ -63,7 +63,11 @@ fn group_paths(rules : Array[Rule]) -> Array[PathGroup] {
 }
 
 ///|
-fn Bucket::visit(self : Bucket, path : String, visit : (Rule) -> Unit) -> Unit {
+fn Bucket::visit(
+  self : Bucket,
+  path : StringView,
+  visit : (Rule) -> Unit,
+) -> Unit {
   guard self.paths is Some(groups) else {
     for rule in self.rules {
       visit(rule)
@@ -74,7 +78,7 @@ fn Bucket::visit(self : Bucket, path : String, visit : (Rule) -> Unit) -> Unit {
   // in the sorted list (or is the exact hit). A predecessor can itself
   // be a non-match, so check before visiting its rules.
   let mut i = match
-    groups.binary_search_by(g => g.prefix.lexical_compare(path)) {
+    groups.binary_search_by(g => g.prefix[:].lexical_compare(path)) {
     Ok(exact) => exact
     Err(insertion) => insertion - 1
   }
@@ -96,7 +100,7 @@ fn candidates(engine : Engine, req : Request, visit : (Rule) -> Unit) -> Unit {
   let mut suffix = req.host[:]
   while true {
     if engine.buckets.get_from_string(suffix) is Some(bucket) {
-      bucket.visit(req.path, visit)
+      bucket.visit(req.folded_path(), visit)
     }
     match suffix.split_once(".") {
       Some((_, rest)) => suffix = rest
