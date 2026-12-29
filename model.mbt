@@ -150,6 +150,7 @@ pub(all) enum DiagnosticCode {
   InvalidRegex
   RegexTooComplex
   UnsupportedOption
+  UnsupportedDomain
   InvalidTarget
   InvalidDomain
   ConflictingOption
@@ -214,8 +215,9 @@ priv struct Rule {
 ///|
 /// Opaque compiled rule set. Construct with `compile`.
 struct Engine {
-  count : Int32
+  network_count : Int32
   network : RuleIndex
   has_page_exceptions : Bool
   page_exceptions : RuleIndex
+  cosmetic : CosmeticIndex
 }

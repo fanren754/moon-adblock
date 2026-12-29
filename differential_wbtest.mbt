@@ -1,4 +1,11 @@
 ///|
+/// Look at network rules in input order, before the index is built.
+fn parse_list(text : String) -> (Array[Rule], Array[Diagnostic]) {
+  let parsed = read_list(text, false)
+  (parsed.network, parsed.diagnostics)
+}
+
+///|
 /// Test-only oracle. Share the parser and value types, never the candidate
 /// index, predicate helpers or evidence reducer. Walk source ancestors from
 /// most specific to least specific instead of ranking matching domains.

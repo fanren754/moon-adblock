@@ -1,15 +1,16 @@
 ///|
 /// Build only after the entire list passes validation, including exceptions.
 pub fn compile(text : String) -> Result[Engine, Array[Diagnostic]] {
-  let (rules, diagnostics) = parse_list(text)
-  if diagnostics.any(d => d.severity == Fatal) {
-    return Err(diagnostics)
+  let parsed = read_list(text, false)
+  if parsed.diagnostics.any(d => d.severity == Fatal) {
+    return Err(parsed.diagnostics)
   }
-  Ok(build_engine(rules))
+  Ok(build_engine(parsed))
 }
 
 ///|
-fn build_engine(rules : Array[Rule]) -> Engine {
+fn build_engine(parsed : ParsedList) -> Engine {
+  let rules = parsed.network
   let directives = rules.filter(r => {
     r.exception &&
     (
@@ -19,10 +20,11 @@ fn build_engine(rules : Array[Rule]) -> Engine {
     0U
   })
   {
-    count: rules.length(),
+    network_count: rules.length(),
     network: RuleIndex::build(rules),
     has_page_exceptions: !directives.is_empty(),
     page_exceptions: RuleIndex::build(directives),
+    cosmetic: CosmeticIndex::build(parsed.cosmetic),
   }
 }
 
@@ -163,5 +165,17 @@ fn RuleIndex::visit(
 ///|
 /// Number of active rules, including exceptions, after exact deduplication.
 pub fn rule_count(engine : Engine) -> Int32 {
-  engine.count
+  network_rule_count(engine) + cosmetic_rule_count(engine)
+}
+
+///|
+/// Number of compiled network rules, including exceptions and directives.
+pub fn network_rule_count(engine : Engine) -> Int32 {
+  engine.network_count
+}
+
+///|
+/// Number of compiled hiding and selector exception rules before page filtering.
+pub fn cosmetic_rule_count(engine : Engine) -> Int32 {
+  engine.cosmetic.count
 }

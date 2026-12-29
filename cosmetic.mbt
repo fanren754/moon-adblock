@@ -1,0 +1,284 @@
+///|
+/// A surviving selector and its earliest active hiding line.
+#derive(Eq, @debug.Debug)
+pub struct CosmeticMatch {
+  selector : String
+  line : Int32
+}
+
+///|
+/// Selectors in original line order. suppressed_by_policy is true only
+/// when document or elemhide disables the entire query.
+#derive(Eq, @debug.Debug)
+pub struct CosmeticResult {
+  policy : PagePolicy
+  selectors : Array[CosmeticMatch]
+  suppressed_by_policy : Bool
+}
+
+///|
+/// Selector set changes. Added lines belong to the new engine, removed
+/// lines to the old one.
+#derive(Eq, @debug.Debug)
+pub struct CosmeticChange {
+  page_url : String
+  added : Array[CosmeticMatch]
+  removed : Array[CosmeticMatch]
+}
+
+///|
+priv struct CosmeticRule {
+  line : Int32
+  selector : String
+  domains : Array[Domain]
+  is_specific : Bool
+  exception : Bool
+}
+
+///|
+priv struct CosmeticParts {
+  scope : StringView
+  selector : StringView
+  exception : Bool
+  extended : Bool
+}
+
+///|
+/// Split only on the first hash, so an ID or attribute in the selector
+/// cannot change the rule kind. Leave URL regexes to the network parser.
+fn cosmetic_parts(text : StringView) -> CosmeticParts? {
+  guard text.split_once("#") is Some((scope, rest)) &&
+    !scope.contains_any(chars="/|!@") else {
+    return None
+  }
+  let exception = rest.has_prefix("@")
+  let tail = if exception { rest[1:] } else { rest }
+  if tail.has_prefix("#") {
+    Some({ scope, selector: tail[1:], exception, extended: false, })
+  } else if tail.has_prefix("?#") ||
+    tail.has_prefix("$#") ||
+    tail.has_prefix("%#") {
+    Some({ scope, selector: tail[2:], exception, extended: true, })
+  } else {
+    None
+  }
+}
+
+///|
+/// Recognize extensions outside quoted strings and escaped CSS text.
+/// This is a dialect guard, not a complete browser CSS grammar.
+fn unsupported_selector(selector : StringView) -> Bool {
+  let lower = selector.to_lower()
+  if lower.has_prefix("+js(") || lower.has_prefix("^") {
+    return true
+  }
+  let mut quote : UInt16 = 0
+  let mut escaped = false
+  for i in 0..<lower.length() {
+    let ch = lower[i]
+    if escaped {
+      escaped = false
+    } else if ch == 0x5c {
+      escaped = true
+    } else if quote != 0 {
+      if ch == quote {
+        quote = 0
+      }
+    } else if ch == 0x27 || ch == 0x22 {
+      quote = ch
+    } else if ch == 0x3a {
+      let op = lower[i + 1:]
+      if op.has_prefix("-abp-") || op.has_prefix("-ext-") {
+        return true
+      }
+      let end = op
+        .find_by(c => !c.is_ascii_alphabetic() && c != '-')
+        .unwrap_or(op.length())
+      if op[end:].trim_start().has_prefix("(") {
+        match op[:end] {
+          "style"
+          | "remove"
+          | "remove-attr"
+          | "remove-class"
+          | "has-text"
+          | "matches-css"
+          | "matches-css-before"
+          | "matches-css-after"
+          | "matches-path"
+          | "matches-attr"
+          | "matches-prop"
+          | "matches-media"
+          | "min-text-length"
+          | "xpath"
+          | "upward"
+          | "watch-attr"
+          | "others"
+          | "if"
+          | "if-not"
+          | "contains"
+          | "nth-ancestor" => return true
+          _ => ()
+        }
+      }
+    } else if ch == 0x7b ||
+      ch == 0x7d ||
+      ch == 0x3b ||
+      ch == 0 ||
+      (ch == 0x2f && lower[i:].has_prefix("/*")) {
+      // Do not return declaration blocks or comment-obfuscated actions.
+      return true
+    }
+  }
+  quote != 0 || escaped
+}
+
+///|
+fn parse_cosmetic(
+  parts : CosmeticParts,
+  line : Int32,
+  column : Int32,
+  importing : Bool,
+) -> Result[(ParsedRule, Diagnostic?), Diagnostic] {
+  let separator = column + parts.scope.length()
+  if parts.extended {
+    return Err(fatal(UnsupportedCosmetic, line, separator))
+  }
+  let pos = separator + (if parts.exception { 3 } else { 2 })
+  let selector = parts.selector.trim_by(c => c.is_whitespace())
+  if selector.is_empty() {
+    return Err(fatal(InvalidTarget, line, pos))
+  }
+  if unsupported_selector(selector) {
+    return Err(fatal(UnsupportedCosmetic, line, pos))
+  }
+  let (domains, warning) = if parts.scope.is_empty() {
+    ([], None)
+  } else {
+    match parse_domains(parts.scope, ",", line, column, importing) {
+      Ok(parsed) => parsed
+      Err(d) => return Err(d)
+    }
+  }
+  let rule : CosmeticRule = {
+    line,
+    selector: selector.to_owned(),
+    domains,
+    is_specific: domains.any(d => !d.excluded),
+    exception: parts.exception,
+  }
+  Ok((Cosmetic(rule), warning))
+}
+
+///|
+/// Generic rules include negative-only scopes. Every other rule can only
+/// apply under one of its positive domains.
+priv struct CosmeticIndex {
+  generic : Array[CosmeticRule]
+  by_domain : Map[String, Array[CosmeticRule]]
+  count : Int32
+}
+
+///|
+fn CosmeticIndex::build(rules : Array[CosmeticRule]) -> CosmeticIndex {
+  let generic = []
+  let by_domain : Map[String, Array[CosmeticRule]] = Map([])
+  for rule in rules {
+    if rule.is_specific {
+      for domain in rule.domains {
+        if !domain.excluded {
+          by_domain.get_or_init(domain.name, () => []).push(rule)
+        }
+      }
+    } else {
+      generic.push(rule)
+    }
+  }
+  { generic, by_domain, count: rules.length(), }
+}
+
+///|
+/// Query the page's active basic CSS selectors under its own policy.
+pub fn cosmetics(engine : Engine, page : Page) -> CosmeticResult {
+  cosmetics_with_policy(engine, page, page_policy(engine, page))
+}
+
+///|
+/// Apply an explicit policy. Exceptions compare exact selector strings
+/// and remain active even when generic hiding is disabled.
+pub fn cosmetics_with_policy(
+  engine : Engine,
+  page : Page,
+  policy : PagePolicy,
+) -> CosmeticResult {
+  if policy.document_allow_line is Some(_) ||
+    policy.elemhide_allow_line is Some(_) {
+    return { policy, selectors: [], suppressed_by_policy: true, }
+  }
+  // Line numbers start at one, so zero can mark an exception permanently.
+  let first : Map[String, Int32] = Map([])
+  fn collect(rules : Array[CosmeticRule]) -> Unit {
+    for rule in rules {
+      if !rule.exception &&
+        !rule.is_specific &&
+        policy.generichide_allow_line is Some(_) {
+        continue
+      }
+      if source_matches(rule.domains, rule.is_specific, page.host) {
+        let line = if rule.exception { 0 } else { rule.line }
+        if first.get(rule.selector) is Some(previous) && previous <= line {
+          continue
+        }
+        first[rule.selector] = line
+      }
+    }
+  }
+  collect(engine.cosmetic.generic)
+  let mut suffix = page.host[:]
+  while true {
+    if engine.cosmetic.by_domain.get_from_string(suffix) is Some(rules) {
+      collect(rules)
+    }
+    match suffix.split_once(".") {
+      Some((_, rest)) => suffix = rest
+      None => break
+    }
+  }
+  let selectors : Array[CosmeticMatch] = []
+  for selector, line in first {
+    if line > 0 {
+      selectors.push({ selector, line, })
+    }
+  }
+  selectors.sort_by((a, b) => a.line.compare(b.line))
+  { policy, selectors, suppressed_by_policy: false, }
+}
+
+///|
+fn selector_difference(
+  left : Array[CosmeticMatch],
+  right : Array[CosmeticMatch],
+) -> Array[CosmeticMatch] {
+  let keys = Map::from_iter(right.iter().map(r => (r.selector, true)))
+  left.filter(r => !keys.contains(r.selector))
+}
+
+///|
+/// Compare selector membership in caller page order. Line moves and
+/// policy changes with no visible selector change produce no entry.
+pub fn compare_cosmetics(
+  old : Engine,
+  new : Engine,
+  pages : Array[Page],
+) -> Array[CosmeticChange] {
+  let changes = []
+  for page in pages {
+    let before = cosmetics(old, page).selectors
+    let after = cosmetics(new, page).selectors
+    let added = selector_difference(after, before)
+    let removed = selector_difference(before, after)
+    if !added.is_empty() || !removed.is_empty() {
+      changes.push({ page_url: page.url, added, removed, })
+    }
+  }
+  changes
+}

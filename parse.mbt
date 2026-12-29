@@ -1,8 +1,7 @@
 ///|
 /// Inspect without creating an engine. Reports at most one error per line.
 pub fn inspect(text : String) -> Array[Diagnostic] {
-  let (_, diagnostics) = parse_list(text)
-  diagnostics
+  read_list(text, false).diagnostics
 }
 
 ///|
@@ -11,9 +10,53 @@ fn fatal(code : DiagnosticCode, line : Int32, column : Int32) -> Diagnostic {
 }
 
 ///|
-fn parse_list(text : String) -> (Array[Rule], Array[Diagnostic]) {
-  let (rules, diagnostics, _) = read_list(text, false)
-  (rules, diagnostics)
+priv enum ParsedRule {
+  Network(Rule)
+  Cosmetic(CosmeticRule)
+}
+
+///|
+/// Parse sources and cosmetic scopes identically, including the original
+/// column of a redefinition. Specificity is computed after replacements.
+fn parse_domains(
+  text : StringView,
+  delimiter : StringView,
+  line : Int32,
+  column : Int32,
+  importing : Bool,
+) -> Result[(Array[Domain], Diagnostic?), Diagnostic] {
+  let domains = []
+  let seen : Map[String, Int32] = Map([])
+  let mut warning = None
+  let mut pos = column
+  for item in text.split(delimiter) {
+    let excluded = item.has_prefix("~")
+    let domain = if excluded { item[1:] } else { item }
+    if domain.contains("*") {
+      return Err(fatal(UnsupportedDomain, line, pos))
+    }
+    if !valid_host(domain.to_owned()) {
+      return Err(fatal(InvalidDomain, line, pos))
+    }
+    let name = domain.to_lower().to_owned()
+    if seen.get(name) is Some(i) {
+      if !importing {
+        return Err(fatal(ConflictingOption, line, pos))
+      }
+      warning = Some({
+        severity: Warning,
+        code: DomainRedefined,
+        line,
+        column: pos,
+      })
+      domains[i] = { name, excluded, }
+    } else {
+      seen[name] = domains.length()
+      domains.push({ name, excluded, })
+    }
+    pos += item.length() + delimiter.length()
+  }
+  Ok((domains, warning))
 }
 
 ///|
@@ -22,9 +65,9 @@ fn parse_rule(
   line : Int32,
   column : Int32,
   importing : Bool,
-) -> Result[(Rule, Diagnostic?), Diagnostic] {
-  if cosmetic_rule(text) {
-    return Err(fatal(UnsupportedCosmetic, line, column))
+) -> Result[(ParsedRule, Diagnostic?), Diagnostic] {
+  if cosmetic_parts(text) is Some(parts) {
+    return parse_cosmetic(parts, line, column, importing)
   }
   if text.has_prefix("[Adblock") {
     return Err(fatal(UnsupportedRule, line, column))
@@ -42,7 +85,7 @@ fn parse_rule(
   let mut positive = 0U
   let mut negative = 0U
   let mut last_type = 0
-  let domains : Array[Domain] = []
+  let mut domains : Array[Domain] = []
   let mut party : Party? = None
   if options is Some(tokens) {
     let mut pos = col + target.length() + 1
@@ -77,31 +120,12 @@ fn parse_rule(
           if !domains.is_empty() {
             return Err(fatal(ConflictingOption, line, pos))
           }
-          let mut item_col = pos + 7
-          let seen : Map[String, Int32] = Map([])
-          for item in token[7:].split("|") {
-            let excluded = item.has_prefix("~")
-            let domain = if excluded { item[1:] } else { item }
-            if !valid_host(domain.to_owned()) {
-              return Err(fatal(InvalidDomain, line, item_col))
+          match parse_domains(token[7:], "|", line, pos + 7, importing) {
+            Err(d) => return Err(d)
+            Ok((items, w)) => {
+              domains = items
+              warning = w
             }
-            let name = domain.to_owned().to_lower()
-            if seen.get(name) is Some(i) {
-              if !importing {
-                return Err(fatal(ConflictingOption, line, item_col))
-              }
-              warning = Some({
-                severity: Warning,
-                code: DomainRedefined,
-                line,
-                column: item_col,
-              })
-              domains[i] = { name, excluded, }
-            } else {
-              seen[name] = domains.length()
-              domains.push({ name, excluded, })
-            }
-            item_col += item.length() + 1
           }
         }
         _ => {
@@ -139,7 +163,7 @@ fn parse_rule(
   }
   Ok(
     (
-      {
+      Network({
         line,
         exception,
         pattern: compiled,
@@ -149,7 +173,7 @@ fn parse_rule(
         party,
         domains,
         is_specific: domains.any(d => !d.excluded),
-      },
+      }),
       warning,
     ),
   )

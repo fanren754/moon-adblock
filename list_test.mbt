@@ -17,11 +17,16 @@ test "subscription categories partition physical lines including skipped excepti
   assert_eq(s.blocking, 1)
   assert_eq(s.duplicates, 1)
   assert_eq(s.invalid, 2)
-  assert_eq(s.unsupported, 5)
-  assert_eq(s.skipped_exceptions, 3)
-  assert_eq(@moon_adblock.rule_count(report.engine), 2)
+  assert_eq(s.unsupported, 3)
+  assert_eq(s.skipped_exceptions, 2)
+  assert_eq(s.cosmetic_hiding, 1)
+  assert_eq(s.cosmetic_allowing, 1)
+  assert_eq(s.regex_rules, 1)
+  assert_eq(@moon_adblock.rule_count(report.engine), 4)
+  assert_eq(@moon_adblock.network_rule_count(report.engine), 2)
+  assert_eq(@moon_adblock.cosmetic_rule_count(report.engine), 2)
   assert_false(report.complete)
-  assert_eq(report.diagnostics.length(), 8)
+  assert_eq(report.diagnostics.length(), 6)
   assert_true(
     report.diagnostics[0]
     is { severity: Warning, code: DuplicateRule, line: 6, .. },

@@ -114,7 +114,7 @@ test "invalid pattern characters are rejected, empty list is valid" {
   for
     rule in [
       "||example.net/a|bad", "||example.net/#fragment", "||a b.test^", "||a\\b.org^",
-      "||", "site.org##.ad", "/(broken/",
+      "||", "site.org#?#.ad", "/(broken/",
     ] {
     assert_true(@moon_adblock.compile(rule) is Err(_))
   }

@@ -60,3 +60,23 @@ pub impl Show for Page with fn to_string(self) {
 pub impl Show for PagePolicy with fn to_string(self) {
   @debug.to_string(self)
 }
+
+///|
+pub impl Show for ListStats with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
+pub impl Show for CosmeticMatch with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
+pub impl Show for CosmeticResult with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
+pub impl Show for CosmeticChange with fn to_string(self) {
+  @debug.to_string(self)
+}

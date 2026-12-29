@@ -1,0 +1,245 @@
+///|
+fn selector_names(e : @moon_adblock.Engine, url : String) -> Array[String] {
+  @moon_adblock.cosmetics(e, make_page(url)).selectors.map(item => item.selector)
+}
+
+///|
+test "native CSS survives both compilers with exact text, order and earliest lines" {
+  let css = [
+    ".card:has(> [data-ad]):not(.pinned)", "section :is(.a, .b) + :where(aside, footer)",
+    "#badge ~ [href^='https://a.test/#id']", "[title=\":remove()\"]", ".label\\:style",
+    ".标记[data-emoji='😀']",
+  ]
+  let rules = css.map(s => "##  " + s)
+  rules.push("shop.test##" + css[0])
+  rules.push("shop.test#@#.Card:has(> [data-ad]):not(.pinned)")
+  rules.push("##  " + css[1])
+  let text = rules.iter().join("\n")
+  let report = @moon_adblock.compile_list(text)
+  assert_true(report.complete)
+  assert_eq(report.stats.duplicates, 1)
+  for engine in [@moon_adblock.compile(text).unwrap(), report.engine] {
+    let result = @moon_adblock.cosmetics(engine, make_page("https://shop.test"))
+    assert_eq(result.selectors.map(s => s.selector), css)
+    assert_eq(result.selectors.map(s => s.line), [1, 2, 3, 4, 5, 6])
+    assert_false(result.suppressed_by_policy)
+    assert_eq(@moon_adblock.rule_count(engine), 8)
+    assert_eq(@moon_adblock.network_rule_count(engine), 0)
+    assert_eq(@moon_adblock.cosmetic_rule_count(engine), 8)
+  }
+}
+
+///|
+test "hiding and exceptions use exact selectors and longest matching scope" {
+  let engine = @moon_adblock.compile(
+    [
+      "example.test,~shop.example.test,vip.shop.example.test##.offer", "##.offer",
+      "##.Offer", "~example.test##.outside", "shop.example.test,~vip.shop.example.test#@#.offer",
+      "##.offer > img", "#@#.global", "##.global", "vip.shop.example.test,example.test##.multi",
+      "example.test,~shop.example.test,vip.shop.example.test##.nested",
+    ]
+    .iter()
+    .join("\n"),
+  ).unwrap()
+  let vip = make_page("https://a.vip.shop.example.test")
+  let result = @moon_adblock.cosmetics(engine, vip)
+  assert_eq(result.selectors.map(s => s.line), [1, 3, 6, 9, 10])
+  assert_eq(selector_names(engine, "https://shop.example.test"), [
+    ".Offer", ".offer > img", ".multi",
+  ])
+  assert_eq(selector_names(engine, "https://elsewhere.test"), [
+    ".offer", ".Offer", ".outside", ".offer > img",
+  ])
+  assert_eq(selector_names(engine, "https://example.test"), [
+    ".offer", ".Offer", ".offer > img", ".multi", ".nested",
+  ])
+}
+
+///|
+test "generichide preserves scoped hiding and all active selector exceptions" {
+  let engine = @moon_adblock.compile(
+    [
+      "##.generic", "~elsewhere.test##.negative", "##.both", "shop.test##.both",
+      "shop.test##.scoped", "shop.test##.excepted", "#@#.excepted", "@@||shop.test/private$generichide",
+      "@@||shop.test/quiet$elemhide", "@@||shop.test/all$document", "@@||shop.test/open$genericblock",
+    ]
+    .iter()
+    .join("\n"),
+  ).unwrap()
+  let private_page = make_page("https://shop.test/private")
+  let result = @moon_adblock.cosmetics(engine, private_page)
+  assert_eq(result.policy.generichide_allow_line, Some(8))
+  assert_false(result.suppressed_by_policy)
+  assert_eq(result.selectors.map(s => s.line), [4, 5])
+  let open = make_page("https://shop.test/open")
+  assert_eq(@moon_adblock.cosmetics(engine, open).selectors.map(s => s.line), [
+    1, 2, 3, 5,
+  ])
+  assert_eq(
+    @moon_adblock.cosmetics_with_policy(engine, open, result.policy),
+    result,
+  )
+  for path in ["quiet", "all"] {
+    let p = make_page("https://shop.test/" + path)
+    let hidden = @moon_adblock.cosmetics(engine, p)
+    assert_true(hidden.suppressed_by_policy)
+    assert_true(hidden.selectors.is_empty())
+    assert_eq(
+      @moon_adblock.cosmetics_with_policy(engine, open, hidden.policy),
+      hidden,
+    )
+    let reset = @moon_adblock.cosmetics_with_policy(
+      engine,
+      p,
+      @moon_adblock.PagePolicy::none(),
+    )
+    assert_eq(reset.selectors.length(), 4)
+  }
+}
+
+///|
+test "selector diff ignores moved lines, preserves page order and uses each engine's lines" {
+  let old = @moon_adblock.compile("##.same\none.test##.old\n##.shared").unwrap()
+  let new = @moon_adblock.compile(
+    "##.shared\n##.same\none.test##.new\n@@||two.test/hide$document",
+  ).unwrap()
+  let pages = [
+    "https://two.test/hide#fragment", "https://skip.test", "https://one.test",
+  ].map(make_page)
+  let changes = @moon_adblock.compare_cosmetics(old, new, pages)
+  assert_true(
+    changes
+    is [
+      {
+        page_url: "https://two.test/hide",
+        added: [],
+        removed: [
+          { selector: ".same", line: 1, },
+          { selector: ".shared", line: 3, },
+        ],
+      },
+      {
+        page_url: "https://one.test/",
+        added: [{ selector: ".new", line: 3, }],
+        removed: [{ selector: ".old", line: 2, }],
+      },
+    ],
+  )
+  assert_true(@moon_adblock.compare_cosmetics(old, old, pages).is_empty())
+}
+
+///|
+test "procedural selectors, scriptlets, actions and extended separators never reach CSS" {
+  let selectors = [
+    "+js(stub)", "^script", "^responseheader(x-test)", "div:-abp-has(.x)", "div:HAS-TEXT(a)",
+    ":is(a:remove())", "div{display:none}", "div:remove/**/()",
+  ]
+  for
+    name in [
+      "style", "remove", "remove-attr", "remove-class", "has-text", "matches-css",
+      "matches-css-before", "matches-css-after", "matches-path", "matches-attr",
+      "matches-prop", "matches-media", "min-text-length", "xpath", "upward", "watch-attr",
+      "others",
+    ] {
+    selectors.push("div:" + name + "(x)")
+  }
+  let lines = []
+  for selector in selectors {
+    lines.push("##  " + selector)
+    lines.push("site.test#@#" + selector)
+  }
+  for sep in ["#?#", "#@?#", "#$#", "#@$#", "#%#", "#@%#"] {
+    lines.push("site.test" + sep + "body")
+  }
+  let text = lines.iter().join("\n")
+  let diagnostics = @moon_adblock.compile(text).unwrap_err()
+  assert_eq(diagnostics.length(), lines.length())
+  for d in diagnostics {
+    assert_true(d is { severity: Fatal, code: UnsupportedCosmetic, .. })
+  }
+  let report = @moon_adblock.compile_list(text)
+  assert_eq(report.diagnostics, diagnostics)
+  assert_eq(report.stats.unsupported, lines.length())
+  assert_eq(report.stats.invalid, 0)
+  assert_eq(report.stats.skipped_exceptions, selectors.length() + 3)
+  assert_eq(@moon_adblock.rule_count(report.engine), 0)
+  assert_true(
+    @moon_adblock.cosmetics(report.engine, make_page("https://site.test")).selectors.is_empty(),
+  )
+}
+
+///|
+test "domain redefinitions, entity names and missing selectors report original columns" {
+  let text = "  Shop.test,~SHOP.TEST##.one\n~shop.test,SHOP.test##.two"
+  let diagnostics = @moon_adblock.compile(text).unwrap_err()
+  assert_true(
+    diagnostics
+    is [
+      { code: ConflictingOption, line: 1, column: 13, .. },
+      { code: ConflictingOption, line: 2, column: 12, .. },
+    ],
+  )
+  let report = @moon_adblock.compile_list(text)
+  assert_true(report.complete)
+  assert_true(
+    report.diagnostics.all(d => {
+      d is { severity: Warning, code: DomainRedefined, .. }
+    }),
+  )
+  assert_eq(selector_names(report.engine, "https://shop.test"), [".two"])
+  assert_eq(selector_names(report.engine, "https://other.test"), [".one"])
+  for
+    line in [
+      "site.*##.x", "~site.*#@#.x", "probe$domain=brand.*", "@@probe$domain=shop.test|~brand.*",
+    ] {
+    assert_true(
+      @moon_adblock.compile(line) is Err([{ code: UnsupportedDomain, .. }]),
+    )
+    let r = @moon_adblock.compile_list(line)
+    assert_eq(r.stats.invalid, 0)
+    assert_eq(r.stats.unsupported, 1)
+  }
+  for line in ["##", "site.test#@# \t", "##\u{3000}"] {
+    assert_true(
+      @moon_adblock.compile(line) is Err([{ code: InvalidTarget, .. }]),
+    )
+  }
+  for line in ["bad..test##.x", "site.test,##.x", ",site.test##.x"] {
+    assert_true(
+      @moon_adblock.compile(line) is Err([{ code: InvalidDomain, .. }]),
+    )
+  }
+}
+
+///|
+test "line accounting includes only successful unique regex and cosmetic rules" {
+  let text = [
+      "[Adblock Plus]", "! note", "", "/probe/", "@@/probe/", "/probe/", "||site.test^",
+      "##.x", "##.x", "site.test#@#.x", "site.*#@#.x", "#@# ", "@@/[/", "!#if test",
+      "site.test#@#.y", "!#endif", "@@bad$domain=x.*",
+    ]
+    .iter()
+    .join("\n")
+  let r = @moon_adblock.compile_list(text)
+  let s = r.stats
+  assert_eq(s.lines, 17)
+  assert_eq(
+    s.lines,
+    s.blank +
+    s.comments +
+    s.headers +
+    s.blocking +
+    s.allowing +
+    s.cosmetic_hiding +
+    s.cosmetic_allowing +
+    s.duplicates +
+    s.unsupported +
+    s.invalid,
+  )
+  assert_eq([s.blocking, s.allowing, s.cosmetic_hiding, s.cosmetic_allowing], [
+    2, 1, 1, 1,
+  ])
+  assert_eq([s.duplicates, s.unsupported, s.invalid], [2, 5, 2])
+  assert_eq([s.skipped_exceptions, s.regex_rules], [5, 2])
+  assert_eq(@moon_adblock.rule_count(r.engine), 5)
+}

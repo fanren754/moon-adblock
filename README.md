@@ -14,6 +14,7 @@
 | 正则规则及例外 | 已实现。[预检与编译](regex.mbt)支持分组、分支、字符类、锚点和量词。拒绝环视、反向引用和超预算模式。 |
 | 整表导入与诊断 | [列表测试](list_test.mbt)验证行分类、受影响的例外、重复、长行和条件分支隔离。部分导入的结果需要先审阅。 |
 | 资源类型 | [类型测试](resource_test.mbt)覆盖 13 种普通请求、弹窗、文档及正负选项的顺序。 |
+| 页面与元素隐藏 | [页面策略](page_test.mbt)和[选择器查询](cosmetic_test.mbt)支持页面例外、基础 CSS 隐藏与例外、按页面对比选择器变化。 |
 
 在 EasyList 和 EasyPrivacy 同版快照 `202612280511` 中识别出 23 和 7 条网络正则。分别提取表达式正文，保留大小写标志，在库中编译。Wasm、Wasm GC、JS、Native 各有 480 次匹配结果与已核对的参考结果一致。每个后端还对其中 156 项可原样用作请求 URL 的输入检查了公开接口的决策和证据。其余含截断字符串、空串、其他协议等。此处没有验证每条原始规则的资源和来源条件，也不据此推算整表兼容率。
 
@@ -66,13 +67,15 @@ assert_eq(evidence.block_line, Some(1))
 | `compile_list` | 显式导入订阅列表，返回 `ListReport`，包括引擎、互斥统计、诊断及完整性标志。 |
 | `inspect` | 返回诊断列表，每行至多一条。行、列从 1 开始，列按 UTF-16 单元计算。 |
 | `compile` | 有致命诊断时返回 `Err` 和诊断列表。重复行仅告警，编译保留首次出现的行。 |
-| `rule_count` | 常数时间返回去除空行、注释、完全重复项后的规则总数，含例外。 |
+| `rule_count` | 常数时间返回有效规则总数，含例外。等于 `network_rule_count` 与 `cosmetic_rule_count` 之和。 |
 | `decide` | 任一例外匹配时返回 `Allow`，其次为 `Block`，没有规则匹配时为 `NoMatch`。 |
 | `explain` | 同时给出决策和最早匹配的拦截、例外行号，未命中的行号为 `None`。 |
 | `compare` | 输入两个编译成功的引擎和请求数组，返回有变化的 ID 与前后证据。保留输入顺序，忽略只变行号的情况。 |
 | `page`、`req.page()` | 分别从 URL 校验并构造页面、从已校验的请求取得来源页面。 |
 | `page_policy`、`page_policy_with_context` | 查询四项页面例外各自最早的行号。后者可以指定发起页面和第一方或第三方关系。 |
 | `explain_with_policy`、`decide_with_policy` | 为一批请求复用显式传入的页面策略。传入 `PagePolicy::none()` 可单独查看直接命中的规则。 |
+| `cosmetics`、`cosmetics_with_policy` | 查询页面的 CSS 选择器、来源行号和页面策略。后者使用调用方给定的策略。 |
+| `compare_cosmetics` | 按页面输入顺序列出新增和移除的选择器，忽略单纯的行号变化。 |
 
 请求和决策等值类型支持 `Eq`、`Show` 和 `Debug`。请求保留大小写，打印时会显示 URL、来源页面、查询串和编号。请勿将敏感请求写入公开日志。
 
@@ -87,6 +90,7 @@ assert_eq(evidence.block_line, Some(1))
 - 支持 `third-party`、`~third-party`。来源条件 `domain=example.org|~shop.example.org` 按最具体域优先，纯排除列表对其他来源默认通过。只有包含正向来源域的规则才算特定站点规则。
 - 严格模式对不支持的规则拒绝整表。`compile_list` 识别首行 ABP 列表头，以 `complete` 表示有无丢弃项。检查 `stats.skipped_exceptions` 和 `diagnostics` 后再决定能否使用 `engine`，忽略例外可能造成误拦。遇到未知动作整行丢弃，未求值的条件分支整体隔离。
 - 每行上限 65,536 个 UTF-16 单元。支持首个 BOM、LF 和 CRLF，裸回车报错。空行和普通注释不建规则。去掉首尾空格及制表符后，完全相同的有效行只保留首次出现的位置。
+- 统计满足 `lines = blank + comments + headers + blocking + allowing + cosmetic_hiding + cosmetic_allowing + duplicates + unsupported + invalid`。`skipped_exceptions` 只统计后两类中的 `@@` 与 `#@` 例外，`regex_rules` 只统计已编译网络规则中的正则。
 
 ## 页面例外
 
@@ -95,6 +99,14 @@ assert_eq(evidence.block_line, Some(1))
 - `Document` 只检查导航目标上的直接规则，包括显式传入策略时。其他请求（含 `Subdocument` 和 `Popup`）由 `explain`、`decide` 自动查询来源页策略。没有页面例外时跳过这次查询。
 - 页面命中 `@@...$document` 时，子请求一律返回 `Allow`，保留本应命中的最早拦截行，例外行取页面授权与直接授权中较早的一条。
 - 若仅有 `genericblock` 网络豁免，跳过没有正向来源域的拦截规则。所有直接例外继续参与，单独豁免通用拦截不会产生允许行号。[页面测试](page_test.mbt)覆盖跨框架合并、完整查询串和证据优先级。
+
+## 基础 CSS 查询
+
+`##.panel` 对所有页面隐藏该选择器，`shop.test#@#.panel` 可在指定站点及其子域取消隐藏。域名范围用逗号分隔，支持 `~` 排除。与网络规则的 `domain=` 一样，最具体域优先。严格编译拒绝重复定义同一域，导入模式告警 `DomainRedefined` 并采用最后一项。实体通配域（如 `brand.*`）归入 `UnsupportedDomain`。
+
+选择器去掉首尾空白，按大小写和内部空白精确比较。多个隐藏规则命中时取最早生效行，按行号升序返回。`document` 或 `elemhide` 例外会清空结果并设置 `suppressed_by_policy`。`generichide` 仅排除没有正向域名的隐藏规则，选择器例外始终参与。
+
+支持原生 CSS（包括 `:has()`、`:not()` 和属性选择器）。扩展分隔符、脚本片段、HTML 过滤及已识别的过程式操作符会报告 `UnsupportedCosmetic`。为避免输出声明块或混淆动作，字符串外的花括号、分号与 CSS 注释也会被拒绝。库不执行选择器或完整验证浏览器 CSS 语法。
 
 ## 与 Ghostery 的对照
 

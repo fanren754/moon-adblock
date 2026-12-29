@@ -1,7 +1,9 @@
 ///|
-/// Mutually exclusive line counts. skipped_exceptions is a subset of
-/// unsupported + invalid, never an extra line category. A final newline
-/// terminates the preceding line and does not manufacture an empty line.
+/// Physical lines partition into blank, comments, headers, blocking,
+/// allowing, cosmetic_hiding, cosmetic_allowing, duplicates, unsupported
+/// and invalid. skipped_exceptions counts @@ and #@ exceptions within
+/// unsupported + invalid. regex_rules is a subset of blocking + allowing.
+/// A final newline terminates the preceding line.
 #derive(Eq, @debug.Debug)
 pub struct ListStats {
   lines : Int32
@@ -10,15 +12,13 @@ pub struct ListStats {
   headers : Int32
   blocking : Int32
   allowing : Int32
+  cosmetic_hiding : Int32
+  cosmetic_allowing : Int32
   duplicates : Int32
   unsupported : Int32
   invalid : Int32
   skipped_exceptions : Int32
-}
-
-///|
-pub impl Show for ListStats with fn to_string(self) {
-  @debug.to_string(self)
+  regex_rules : Int32
 }
 
 ///|
@@ -35,10 +35,11 @@ pub struct ListReport {
 /// Explicit subscription import. Unsupported and invalid lines are skipped
 /// whole, with fatal diagnostics. Use compile for all-or-nothing behavior.
 pub fn compile_list(text : String) -> ListReport {
-  let (rules, diagnostics, stats) = read_list(text, true)
+  let parsed = read_list(text, true)
+  let stats = parsed.stats
   {
-    engine: build_engine(rules),
-    diagnostics,
+    engine: build_engine(parsed),
+    diagnostics: parsed.diagnostics,
     stats,
     complete: stats.unsupported == 0 && stats.invalid == 0,
   }
@@ -66,6 +67,7 @@ fn is_unsupported(code : DiagnosticCode) -> Bool {
   match code {
     UnsupportedRule
     | UnsupportedOption
+    | UnsupportedDomain
     | UnsupportedRegex
     | RegexTooComplex
     | UnsupportedAction
@@ -76,11 +78,17 @@ fn is_unsupported(code : DiagnosticCode) -> Bool {
 }
 
 ///|
-fn read_list(
-  text : String,
-  importing : Bool,
-) -> (Array[Rule], Array[Diagnostic], ListStats) {
-  let rules = []
+priv struct ParsedList {
+  network : Array[Rule]
+  cosmetic : Array[CosmeticRule]
+  diagnostics : Array[Diagnostic]
+  stats : ListStats
+}
+
+///|
+fn read_list(text : String, importing : Bool) -> ParsedList {
+  let network = []
+  let cosmetic = []
   let diagnostics : Array[Diagnostic] = []
   let seen : Map[String, Bool] = Map([])
   let mut offset = 0
@@ -89,6 +97,8 @@ fn read_list(
   let mut comments = 0
   let mut headers = 0
   let mut allowing = 0
+  let mut cosmetic_allowing = 0
+  let mut regex_rules = 0
   let mut duplicates = 0
   let mut unsupported = 0
   let mut invalid = 0
@@ -123,7 +133,7 @@ fn read_list(
         depth -= 1
       }
     }
-    let result : Result[Rule, Diagnostic] = if body.length() > 65536 {
+    let result : Result[ParsedRule, Diagnostic] = if body.length() > 65536 {
       Err(fatal(LineTooLong, line, start + 65537))
     } else if body.find("\r") is Some(pos) {
       Err(fatal(InvalidLine, line, start + pos + 1))
@@ -164,11 +174,20 @@ fn read_list(
       }
     }
     match result {
-      Ok(rule) => {
+      Ok(Network(rule)) => {
         if rule.exception {
           allowing += 1
         }
-        rules.push(rule)
+        if rule.pattern is Regex(_) {
+          regex_rules += 1
+        }
+        network.push(rule)
+      }
+      Ok(Cosmetic(rule)) => {
+        if rule.exception {
+          cosmetic_allowing += 1
+        }
+        cosmetic.push(rule)
       }
       Err(d) => {
         diagnostics.push(d)
@@ -177,51 +196,31 @@ fn read_list(
         } else {
           invalid += 1
         }
-        if trimmed.has_prefix("@@") || cosmetic_exception(trimmed) {
+        if trimmed.has_prefix("@@") ||
+          cosmetic_parts(trimmed) is Some({ exception: true, .. }) {
           skipped_exceptions += 1
         }
       }
     }
   }
-  (
-    rules,
+  {
+    network,
+    cosmetic,
     diagnostics,
-    {
+    stats: {
       lines: line,
       blank,
       comments,
       headers,
-      blocking: rules.length() - allowing,
+      blocking: network.length() - allowing,
       allowing,
+      cosmetic_hiding: cosmetic.length() - cosmetic_allowing,
+      cosmetic_allowing,
       duplicates,
       unsupported,
       invalid,
       skipped_exceptions,
+      regex_rules,
     },
-  )
-}
-
-///|
-fn cosmetic_exception(text : StringView) -> Bool {
-  guard text.split_once("#@") is Some((scope, selector)) else { return false }
-  !scope.contains_any(chars="/|!@#") &&
-  (
-    selector.has_prefix("#") ||
-    selector.has_prefix("?#") ||
-    selector.has_prefix("$#") ||
-    selector.has_prefix("%#")
-  )
-}
-
-///|
-fn cosmetic_rule(text : StringView) -> Bool {
-  guard text.split_once("#") is Some((scope, rest)) else { return false }
-  !scope.contains_any(chars="/|!@") &&
-  (
-    rest.has_prefix("#") ||
-    rest.has_prefix("?#") ||
-    rest.has_prefix("$#") ||
-    rest.has_prefix("%#") ||
-    cosmetic_exception(text)
-  )
+  }
 }

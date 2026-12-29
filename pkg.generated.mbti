@@ -8,9 +8,17 @@ import {
 // Values
 pub fn compare(Engine, Engine, Array[Request]) -> Array[Change]
 
+pub fn compare_cosmetics(Engine, Engine, Array[Page]) -> Array[CosmeticChange]
+
 pub fn compile(String) -> Result[Engine, Array[Diagnostic]]
 
 pub fn compile_list(String) -> ListReport
+
+pub fn cosmetic_rule_count(Engine) -> Int32
+
+pub fn cosmetics(Engine, Page) -> CosmeticResult
+
+pub fn cosmetics_with_policy(Engine, Page, PagePolicy) -> CosmeticResult
 
 pub fn decide(Engine, Request) -> Decision
 
@@ -21,6 +29,8 @@ pub fn explain(Engine, Request) -> Evidence
 pub fn explain_with_policy(Engine, Request, PagePolicy) -> Evidence
 
 pub fn inspect(String) -> Array[Diagnostic]
+
+pub fn network_rule_count(Engine) -> Int32
 
 pub fn page(url~ : String) -> Result[Page, RequestError]
 
@@ -44,6 +54,29 @@ pub struct Change {
   after : Evidence
 }
 pub impl Show for Change
+
+#derive(Eq, @debug.Debug)
+pub struct CosmeticChange {
+  page_url : String
+  added : Array[CosmeticMatch]
+  removed : Array[CosmeticMatch]
+}
+pub impl Show for CosmeticChange
+
+#derive(Eq, @debug.Debug)
+pub struct CosmeticMatch {
+  selector : String
+  line : Int32
+}
+pub impl Show for CosmeticMatch
+
+#derive(Eq, @debug.Debug)
+pub struct CosmeticResult {
+  policy : PagePolicy
+  selectors : Array[CosmeticMatch]
+  suppressed_by_policy : Bool
+}
+pub impl Show for CosmeticResult
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Decision {
@@ -74,6 +107,7 @@ pub(all) enum DiagnosticCode {
   InvalidRegex
   RegexTooComplex
   UnsupportedOption
+  UnsupportedDomain
   InvalidTarget
   InvalidDomain
   ConflictingOption
@@ -107,10 +141,13 @@ pub struct ListStats {
   headers : Int32
   blocking : Int32
   allowing : Int32
+  cosmetic_hiding : Int32
+  cosmetic_allowing : Int32
   duplicates : Int32
   unsupported : Int32
   invalid : Int32
   skipped_exceptions : Int32
+  regex_rules : Int32
 }
 pub impl Show for ListStats
 
