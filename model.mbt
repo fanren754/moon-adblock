@@ -57,6 +57,8 @@ pub struct Request {
   source_url : String
   priv folded_url : String
   priv host_start : Int32
+  priv source_start : Int32
+  priv source_path : String
   host : String
   path : String
   source : String
@@ -93,6 +95,8 @@ pub fn request(
     url,
     folded_url: url.to_lower(),
     source_url: "https://" + source + "/",
+    source_start: 8,
+    source_path: "/",
     host_start: 8,
     host: host.to_lower(),
     path,
@@ -211,6 +215,7 @@ priv struct Rule {
 /// Opaque compiled rule set. Construct with `compile`.
 struct Engine {
   count : Int32
-  buckets : Map[String, Bucket]
-  fallback : Array[Rule]
+  network : RuleIndex
+  has_page_exceptions : Bool
+  page_exceptions : RuleIndex
 }

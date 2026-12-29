@@ -50,3 +50,13 @@ pub impl Show for Evidence with fn to_string(self) {
 pub impl Show for Change with fn to_string(self) {
   @debug.to_string(self)
 }
+
+///|
+pub impl Show for Page with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
+pub impl Show for PagePolicy with fn to_string(self) {
+  @debug.to_string(self)
+}

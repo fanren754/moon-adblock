@@ -14,9 +14,19 @@ pub fn compile_list(String) -> ListReport
 
 pub fn decide(Engine, Request) -> Decision
 
+pub fn decide_with_policy(Engine, Request, PagePolicy) -> Decision
+
 pub fn explain(Engine, Request) -> Evidence
 
+pub fn explain_with_policy(Engine, Request, PagePolicy) -> Evidence
+
 pub fn inspect(String) -> Array[Diagnostic]
+
+pub fn page(url~ : String) -> Result[Page, RequestError]
+
+pub fn page_policy(Engine, Page) -> PagePolicy
+
+pub fn page_policy_with_context(Engine, Page, source~ : Page, party~ : Party) -> PagePolicy
 
 pub fn request(id~ : String, host~ : String, path~ : String, source~ : String, resource~ : ResourceType, party~ : Party) -> Result[Request, RequestError]
 
@@ -105,6 +115,26 @@ pub struct ListStats {
 pub impl Show for ListStats
 
 #derive(Eq, @debug.Debug)
+pub struct Page {
+  url : String
+  host : String
+  path : String
+  // private fields
+}
+pub impl Show for Page
+
+#derive(Eq, @debug.Debug)
+pub struct PagePolicy {
+  document_allow_line : Int32?
+  elemhide_allow_line : Int32?
+  generichide_allow_line : Int32?
+  genericblock_allow_line : Int32?
+}
+pub fn PagePolicy::merge(Self, Self) -> Self
+pub fn PagePolicy::none() -> Self
+pub impl Show for PagePolicy
+
+#derive(Eq, @debug.Debug)
 pub(all) enum Party {
   FirstParty
   ThirdParty
@@ -123,6 +153,7 @@ pub struct Request {
   party : Party
   // private fields
 }
+pub fn Request::page(Self) -> Page
 pub impl Show for Request
 
 #derive(Eq, @debug.Debug)

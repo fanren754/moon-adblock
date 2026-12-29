@@ -118,6 +118,8 @@ pub fn request_from_url(
     id,
     url: target.text,
     source_url: page.text,
+    source_start: page.start,
+    source_path: page.path,
     host: target.host,
     path: target.path,
     source: page.host,

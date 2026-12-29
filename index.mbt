@@ -10,6 +10,30 @@ pub fn compile(text : String) -> Result[Engine, Array[Diagnostic]] {
 
 ///|
 fn build_engine(rules : Array[Rule]) -> Engine {
+  let directives = rules.filter(r => {
+    r.exception &&
+    (
+      r.mask &
+      (BIT_DOCUMENT | BIT_ELEMHIDE | BIT_GENERICHIDE | BIT_GENERICBLOCK)
+    ) !=
+    0U
+  })
+  {
+    count: rules.length(),
+    network: RuleIndex::build(rules),
+    has_page_exceptions: !directives.is_empty(),
+    page_exceptions: RuleIndex::build(directives),
+  }
+}
+
+///|
+priv struct RuleIndex {
+  buckets : Map[String, Bucket]
+  fallback : Array[Rule]
+}
+
+///|
+fn RuleIndex::build(rules : Array[Rule]) -> RuleIndex {
   let buckets : Map[String, Bucket] = Map([])
   let fallback = []
   for rule in rules {
@@ -28,7 +52,7 @@ fn build_engine(rules : Array[Rule]) -> Engine {
       bucket.paths = Some(group_paths(bucket.rules))
     }
   }
-  { buckets, fallback, count: rules.length(), }
+  { buckets, fallback, }
 }
 
 ///|
@@ -106,13 +130,28 @@ fn Bucket::visit(
 ///|
 /// Unconstrained patterns always participate, including exceptions.
 fn candidates(engine : Engine, req : Request, visit : (Rule) -> Unit) -> Unit {
-  for rule in engine.fallback {
+  engine.network.visit(req.host, req.folded_path(), false, visit)
+}
+
+///|
+fn RuleIndex::visit(
+  self : RuleIndex,
+  host : String,
+  path : StringView,
+  exact_host_only : Bool,
+  visit : (Rule) -> Unit,
+) -> Unit {
+  for rule in self.fallback {
     visit(rule)
   }
-  let mut suffix = req.host[:]
+  let mut suffix = host[:]
   while true {
-    if engine.buckets.get_from_string(suffix) is Some(bucket) {
-      bucket.visit(req.folded_path(), visit)
+    if self.buckets.get_from_string(suffix) is Some(bucket) {
+      bucket.visit(path, visit)
+    }
+    // No proper suffix of a canonical IPv4 address can be an index key.
+    if exact_host_only {
+      break
     }
     match suffix.split_once(".") {
       Some((_, rest)) => suffix = rest

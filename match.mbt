@@ -41,11 +41,22 @@ fn source_matches(
 }
 
 ///|
+fn Rule::matches_context(self : Rule, source : String, party : Party) -> Bool {
+  (self.party is None || self.party == Some(party)) &&
+  source_matches(self.domains, self.is_specific, source)
+}
+
+///|
 fn applies(rule : Rule, req : Request) -> Bool {
   (rule.mask & req.resource.bit()) != 0U &&
-  (rule.party is None || rule.party == Some(req.party)) &&
-  source_matches(rule.domains, rule.is_specific, req.source) &&
-  pattern_matches(rule.pattern, req)
+  rule.matches_context(req.source, req.party) &&
+  pattern_matches(
+    rule.pattern,
+    req.url,
+    req.folded_url,
+    req.host_start,
+    req.host.length(),
+  )
 }
 
 ///|

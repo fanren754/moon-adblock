@@ -70,6 +70,9 @@ assert_eq(evidence.block_line, Some(1))
 | `decide` | 任一例外匹配时返回 `Allow`，其次为 `Block`，没有规则匹配时为 `NoMatch`。 |
 | `explain` | 同时给出决策和最早匹配的拦截、例外行号，未命中的行号为 `None`。 |
 | `compare` | 输入两个编译成功的引擎和请求数组，返回有变化的 ID 与前后证据。保留输入顺序，忽略只变行号的情况。 |
+| `page`、`req.page()` | 分别从 URL 校验并构造页面、从已校验的请求取得来源页面。 |
+| `page_policy`、`page_policy_with_context` | 查询四项页面例外各自最早的行号。后者可以指定发起页面和第一方或第三方关系。 |
+| `explain_with_policy`、`decide_with_policy` | 为一批请求复用显式传入的页面策略。传入 `PagePolicy::none()` 可单独查看直接命中的规则。 |
 
 请求和决策等值类型支持 `Eq`、`Show` 和 `Debug`。请求保留大小写，打印时会显示 URL、来源页面、查询串和编号。请勿将敏感请求写入公开日志。
 
@@ -84,6 +87,14 @@ assert_eq(evidence.block_line, Some(1))
 - 支持 `third-party`、`~third-party`。来源条件 `domain=example.org|~shop.example.org` 按最具体域优先，纯排除列表对其他来源默认通过。只有包含正向来源域的规则才算特定站点规则。
 - 严格模式对不支持的规则拒绝整表。`compile_list` 识别首行 ABP 列表头，以 `complete` 表示有无丢弃项。检查 `stats.skipped_exceptions` 和 `diagnostics` 后再决定能否使用 `engine`，忽略例外可能造成误拦。遇到未知动作整行丢弃，未求值的条件分支整体隔离。
 - 每行上限 65,536 个 UTF-16 单元。支持首个 BOM、LF 和 CRLF，裸回车报错。空行和普通注释不建规则。去掉首尾空格及制表符后，完全相同的有效行只保留首次出现的位置。
+
+## 页面例外
+
+`page_policy` 使用完整页面 URL 匹配 `@@` 规则。顶层页面以自身主机检查 `domain=`，按第一方处理。子框架可调用 `page_policy_with_context(engine, child, source=parent, party=ThirdParty)`，再通过 `parent_policy.merge(child_policy)` 逐项取较小的原始行号。策略和行号仅对同一引擎有效。
+
+- `Document` 只检查导航目标上的直接规则，包括显式传入策略时。其他请求（含 `Subdocument` 和 `Popup`）由 `explain`、`decide` 自动查询来源页策略。没有页面例外时跳过这次查询。
+- 页面命中 `@@...$document` 时，子请求一律返回 `Allow`，保留本应命中的最早拦截行，例外行取页面授权与直接授权中较早的一条。
+- 若仅有 `genericblock` 网络豁免，跳过没有正向来源域的拦截规则。所有直接例外继续参与，单独豁免通用拦截不会产生允许行号。[页面测试](page_test.mbt)覆盖跨框架合并、完整查询串和证据优先级。
 
 ## 与 Ghostery 的对照
 

@@ -160,11 +160,17 @@ fn glob(
 }
 
 ///|
-fn pattern_matches(pattern : NetworkPattern, req : Request) -> Bool {
+fn pattern_matches(
+  pattern : NetworkPattern,
+  original : String,
+  folded : String,
+  host_start : Int32,
+  host_length : Int32,
+) -> Bool {
   match pattern {
-    Regex(re) => regex_matches(re, req.url)
+    Regex(re) => regex_matches(re, original)
     Plain(anchor, body, right, sensitive) => {
-      let url = if sensitive { req.url } else { req.folded_url }
+      let url = if sensitive { original } else { folded }
       match anchor {
         Start => glob(body, url, 0, false, right)
         Anywhere =>
@@ -178,9 +184,9 @@ fn pattern_matches(pattern : NetworkPattern, req : Request) -> Bool {
             glob(body, url, 0, true, right)
           }
         Host => {
-          let end = req.host_start + req.host.length()
-          for i in req.host_start..<end {
-            if (i == req.host_start || url[i - 1] == 0x2e) &&
+          let end = host_start + host_length
+          for i in host_start..<end {
+            if (i == host_start || url[i - 1] == 0x2e) &&
               glob(body, url, i, false, right) {
               return true
             }
