@@ -110,11 +110,33 @@ pub fn request_from_url(
   if validate_id(id) is Some(err) {
     return Err(err)
   }
+  match parse_url_pair(url, source_url) {
+    Err(err) => Err(err)
+    Ok((target, page)) => Ok(make_request(id, target, page, resource, party))
+  }
+}
+
+///|
+fn parse_url_pair(
+  url : String,
+  source_url : String,
+) -> Result[(ParsedUrl, ParsedUrl), RequestError] {
   guard parse_url(url) is Some(target) else { return Err(InvalidUrl) }
   guard parse_url(source_url) is Some(page) else {
     return Err(InvalidSourceUrl)
   }
-  Ok({
+  Ok((target, page))
+}
+
+///|
+fn make_request(
+  id : String,
+  target : ParsedUrl,
+  page : ParsedUrl,
+  resource : ResourceType,
+  party : Party,
+) -> Request {
+  {
     id,
     url: target.text,
     source_url: page.text,
@@ -127,7 +149,7 @@ pub fn request_from_url(
     party,
     folded_url: target.text.to_lower(),
     host_start: target.start,
-  })
+  }
 }
 
 ///|

@@ -24,6 +24,8 @@ pub fn decide(Engine, Request) -> Decision
 
 pub fn decide_with_policy(Engine, Request, PagePolicy) -> Decision
 
+pub fn[P : PublicSuffix] derive_party(url~ : String, source_url~ : String, P) -> Result[Party, RequestError]
+
 pub fn explain(Engine, Request) -> Evidence
 
 pub fn explain_with_policy(Engine, Request, PagePolicy) -> Evidence
@@ -41,6 +43,8 @@ pub fn page_policy_with_context(Engine, Page, source~ : Page, party~ : Party) ->
 pub fn request(id~ : String, host~ : String, path~ : String, source~ : String, resource~ : ResourceType, party~ : Party) -> Result[Request, RequestError]
 
 pub fn request_from_url(id~ : String, url~ : String, source_url~ : String, resource~ : ResourceType, party~ : Party) -> Result[Request, RequestError]
+
+pub fn[P : PublicSuffix] request_from_url_with_psl(id~ : String, url~ : String, source_url~ : String, resource~ : ResourceType, P) -> Result[Request, RequestError]
 
 pub fn rule_count(Engine) -> Int32
 
@@ -232,6 +236,19 @@ pub(all) enum Severity {
 }
 pub impl Show for Severity
 
+#derive(Eq, @debug.Debug)
+pub struct SuffixTable {
+  rule_count : Int32
+  // private fields
+}
+pub fn SuffixTable::parse(String) -> Self
+pub fn SuffixTable::registrable_domain(Self, String) -> String?
+pub impl PublicSuffix for SuffixTable
+pub impl Show for SuffixTable
+
 // Type aliases
 
 // Traits
+pub(open) trait PublicSuffix {
+  fn registrable_domain(Self, String) -> String?
+}

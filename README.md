@@ -15,6 +15,9 @@
 | 整表导入与诊断 | [列表测试](list_test.mbt)验证行分类、受影响的例外、重复、长行和条件分支隔离。部分导入的结果需要先审阅。 |
 | 资源类型 | [类型测试](resource_test.mbt)覆盖 13 种普通请求、弹窗、文档及正负选项的顺序。 |
 | 页面与元素隐藏 | [页面策略](page_test.mbt)和[选择器查询](cosmetic_test.mbt)支持页面例外、基础 CSS 隐藏与例外、按页面对比选择器变化。 |
+| 同站判断 | 默认由调用方传入，可选用[自定义策略或自行加载的公共后缀表](psl_test.mbt)。 |
+
+本次类型选项和 IPv4 域名锚的对照使用 `@eyeo/webext-ad-filtering-solution` 5.0.0 所附的 `adblockpluscore` 0.11.1。用合成域名对 18 种类型位的正负选项做单项和有序两项组合，分别检测拦截与例外。导入模式共 2,664 条规则、47,952 次位判断与参考结果一致。此项只验证类型运算。域名锚匹配支持 IPv4 后缀，但未实现参考引擎对过短模式的限制，例如无来源限定的 `||78^` 在参考引擎中被拒绝，本库仍按模式匹配。
 
 在 EasyList 和 EasyPrivacy 同版快照 `202612280511` 中识别出 23 和 7 条网络正则。分别提取表达式正文，保留大小写标志，在库中编译。Wasm、Wasm GC、JS、Native 各有 480 次匹配结果与已核对的参考结果一致。每个后端还对其中 156 项可原样用作请求 URL 的输入检查了公开接口的决策和证据。其余含截断字符串、空串、其他协议等。此处没有验证每条原始规则的资源和来源条件，也不据此推算整表兼容率。
 
@@ -64,6 +67,7 @@ assert_eq(evidence.block_line, Some(1))
 | --- | --- |
 | `request` | 根据结构化主机和路径创建请求，合成 HTTPS 目标和根路径页面。 |
 | `request_from_url` | 接收 `id`、`url`、`source_url`、`resource`、`party`，返回 `Result[Request, RequestError]`。 |
+| `derive_party`、`request_from_url_with_psl` | 用调用方提供的 `PublicSuffix` 策略判断同站关系，或直接构造带该关系的请求。 |
 | `compile_list` | 显式导入订阅列表，返回 `ListReport`，包括引擎、互斥统计、诊断及完整性标志。 |
 | `inspect` | 返回诊断列表，每行至多一条。行、列从 1 开始，列按 UTF-16 单元计算。 |
 | `compile` | 有致命诊断时返回 `Err` 和诊断列表。重复行仅告警，编译保留首次出现的行。 |
@@ -81,7 +85,7 @@ assert_eq(evidence.block_line, Some(1))
 
 ## 请求与规则
 
-- `request_from_url` 接受 HTTP、HTTPS、WS、WSS 的目标 URL 和来源页面 URL，保留显式端口、大小写和百分号编码，移除片段，缺省路径为 `/`。主机须为 ASCII 多标签 DNS 名或标准点分 IPv4，不接受用户信息和 IPv6。主机字段转小写。两种入口均由调用方明确传入第一方或第三方。
+- `request_from_url` 接受 HTTP、HTTPS、WS、WSS 的目标 URL 和来源页面 URL，保留显式端口、大小写和百分号编码，移除片段，缺省路径为 `/`。主机须为 ASCII 多标签 DNS 名或标准点分 IPv4，不接受用户信息和 IPv6。主机字段转小写。`request` 和 `request_from_url` 均由调用方明确传入第一方或第三方。
 - `||example.net^` 匹配目标主机及其子域，排除 `badexample.net`。星号可匹配零个或更多字符，`^` 匹配一个 ASCII 分隔符或文本末尾。字母、数字、百分号、连字符、下划线和点不算分隔符。单竖线在首尾限定 URL 开始或结束。
 - 端口接受 1 至 5 位十进制数字，数值范围为 1 到 65535。保留原写法（含前导零，如 `:080`），拒绝 0。域名锚从主机开头或任一点号后尝试匹配，包括 IPv4 的每一段。`||56.78^` 能匹配 `http://12.34.56.78/a.js`。只有紧跟边界的完整 DNS 名或 IPv4 才进入主机索引，其他模式逐条检查，仍拒绝空白、反斜线、内部竖线和片段符号。模式文本不做 DNS 校验或最短长度筛选，输入 URL 和来源域名仍严格校验。
 - `@@` 例外优先。单独命中例外也返回 `Allow`。同类命中取最小原始行号。匹配默认忽略 ASCII 大小写，`match-case` 保留大小写。正则可带选项，例如 `/banner[0-9]+\.js$/$script`。正文最多 2,048 个单元，嵌套最多 24 层，最多 32 个捕获组，显式重复数字最多 512，估算展开预算为 4,096。预检不提供运行时超时。
@@ -91,6 +95,22 @@ assert_eq(evidence.block_line, Some(1))
 - 严格模式对不支持的规则拒绝整表。`compile_list` 识别首行 ABP 列表头，以 `complete` 表示有无丢弃项。检查 `stats.skipped_exceptions` 和 `diagnostics` 后再决定能否使用 `engine`，忽略例外可能造成误拦。遇到未知动作整行丢弃，未求值的条件分支整体隔离。
 - 每行上限 65,536 个 UTF-16 单元。支持首个 BOM、LF 和 CRLF，裸回车报错。空行和普通注释不建规则。去掉首尾空格及制表符后，完全相同的有效行只保留首次出现的位置。
 - 统计满足 `lines = blank + comments + headers + blocking + allowing + cosmetic_hiding + cosmetic_allowing + duplicates + unsupported + invalid`。`skipped_exceptions` 只统计后两类中的 `@@` 与 `#@` 例外，`regex_rules` 只统计已编译网络规则中的正则。
+
+## 可选的公共后缀策略
+
+默认入口由调用方指定 `party`。也可以实现开放的 `PublicSuffix` 特征，或用 `SuffixTable::parse` 加载自己的公共后缀表。库不捆绑后缀数据，不联网更新。按首个空白分隔的词读取规则，忽略空行与 `//` 注释。按同一规则处理私有后缀。与 URL 主机一样，国际化域名需预先转为 ASCII。
+
+```moonbit
+let table = @adblock.SuffixTable::parse("co.uk\n*.ck\n!www.ck\ngithub.io")
+let party = @adblock.derive_party(
+  url="https://cdn.shop.co.uk/item.js",
+  source_url="https://news.shop.co.uk/",
+  table,
+).unwrap()
+assert_true(party is FirstParty)
+```
+
+主机相同即为第一方。主机不同时，只要有一个是 IPv4，就判为第三方。两个 DNS 主机都取得可注册域且结果相同才判为第一方。`table.registrable_domain(host)` 使用最长普通或通配规则，例外优先，未命中时默认最后一个标签为公共后缀。主机本身是公共后缀时返回 `None`。[测试](psl_test.mbt)覆盖自定义策略、通配、例外、私有后缀与 IPv4。
 
 ## 页面例外
 

@@ -21,7 +21,7 @@ pub(all) enum ResourceType {
 }
 
 ///|
-/// Party is explicit. The library does not infer registrable domains.
+/// Party is supplied directly or derived with a caller's PublicSuffix strategy.
 #derive(Eq, @debug.Debug)
 pub(all) enum Party {
   FirstParty
@@ -29,6 +29,7 @@ pub(all) enum Party {
 }
 
 ///|
+/// A matching exception wins over a block. NoMatch leaves the request undecided.
 #derive(Eq, @debug.Debug)
 pub(all) enum Decision {
   Block
@@ -37,6 +38,7 @@ pub(all) enum Decision {
 }
 
 ///|
+/// Validation failures distinguish the request target from its source.
 #derive(Eq, @debug.Debug)
 pub(all) enum RequestError {
   EmptyId
@@ -138,6 +140,7 @@ fn valid_path(path : String) -> Bool {
 }
 
 ///|
+/// Machine-readable cause of a filter list diagnostic.
 #derive(Eq, @debug.Debug)
 pub(all) enum DiagnosticCode {
   UnsupportedRule
@@ -159,6 +162,7 @@ pub(all) enum DiagnosticCode {
 }
 
 ///|
+/// Fatal diagnostics prevent strict compilation. Warnings preserve a usable rule.
 #derive(Eq, @debug.Debug)
 pub(all) enum Severity {
   Warning
@@ -186,6 +190,7 @@ pub struct Evidence {
 }
 
 ///|
+/// Evidence for a request whose decision changed between two engines.
 #derive(Eq, @debug.Debug)
 pub struct Change {
   id : String
