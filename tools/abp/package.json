@@ -1,0 +1,8 @@
+{
+  "name": "moon-adblock-eyeo-oracle",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@eyeo/webext-ad-filtering-solution": "5.0.0"
+  }
+}
