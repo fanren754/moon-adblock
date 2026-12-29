@@ -1,55 +1,156 @@
 ///|
-fn main {
-  let block = "||cdn.example.net^$script,third-party"
-  let allow = "@@||cdn.example.net/login.js$script,domain=shop.example.org"
-  let old = @adblock.compile(block + "\n" + allow).unwrap()
+fn asset(
+  host : String,
+  kind : @adblock.ResourceType,
+  page~ : String = "/",
+) -> @adblock.Request {
+  let suffixes = @adblock.SuffixTable::parse("uk\nco.uk")
+  @adblock.request_from_url_with_psl(
+    id="banner",
+    url="https://" + host + "/assets/banner42.js",
+    source_url="https://shop.co.uk" + page,
+    resource=kind,
+    suffixes,
+  ).unwrap()
+}
+
+///|
+fn party_and_masks() -> Unit {
+  let pattern = "assets^ban*js|"
+  let broad = @adblock.compile(pattern + "$~image,script,third-party").unwrap()
+  let narrow = @adblock.compile(pattern + "$script,~image,third-party").unwrap()
+  let cdn = asset("cdn.shop.co.uk", Script)
+  let remote = asset("ads.other.co.uk", Script)
+  let font = asset("ads.other.co.uk", Font)
+  guard cdn.party is FirstParty &&
+    remote.party is ThirdParty &&
+    @adblock.decide(broad, cdn) is NoMatch &&
+    @adblock.decide(narrow, remote) is Block &&
+    @adblock.decide(broad, asset("ads.other.co.uk", Image)) is NoMatch &&
+    @adblock.decide(broad, font) is Block &&
+    @adblock.decide(narrow, font) is NoMatch else {
+    abort("party or ordered resource mask changed")
+  }
+  println("1  CDN script NoMatch (first-party), ad script Block (third-party)")
+  println("   Font with $~image,script Block, with $script,~image NoMatch")
+}
+
+///|
+fn regex_exception(engine : @adblock.Engine, req : @adblock.Request) -> Unit {
+  let ev = @adblock.explain(engine, req)
+  guard ev
+    is { decision: Allow, block_line: Some(block), allow_line: Some(allow), } &&
+    block == 1 &&
+    allow == 2 else {
+    abort("missing regex exception evidence")
+  }
+  println(
+    "2  banner42.js \{ev.decision} (regex line \{allow} overrides block line \{block})",
+  )
+}
+
+///|
+fn page_controls() -> Unit {
+  let rules = [
+      "banner42", "##.promo", "shop.co.uk##.local", "shop.co.uk##.account", "shop.co.uk#@#.account",
+      "@@||shop.co.uk/pay?step=1|$document",
+    ]
+    .iter()
+    .join("\n")
+  let before = @adblock.compile(rules).unwrap()
+  let after = @adblock.compile(
+    rules + "\n@@||shop.co.uk/news?view=1|$generichide,genericblock",
+  ).unwrap()
+  let news = asset("ads.other.co.uk", Script, page="/news?view=1")
+  let pay = asset("ads.other.co.uk", Script, page="/pay?step=1")
+  let policy = @adblock.page_policy(after, news.page())
+  let css = @adblock.cosmetics_with_policy(after, news.page(), policy)
+  let changes = @adblock.compare_cosmetics(before, after, [
+    news.page(),
+    pay.page(),
+  ])
+  guard policy.genericblock_allow_line == Some(7) &&
+    policy.generichide_allow_line == Some(7) &&
+    @adblock.decide(before, news) is Block &&
+    @adblock.decide_with_policy(after, news, policy) is NoMatch &&
+    css.selectors is [{ selector: ".local", line: 3, }] &&
+    changes is [{ removed: [{ selector: ".promo", .. }], added: [], .. }] &&
+    @adblock.decide(after, pay) is Allow &&
+    @adblock.cosmetics(after, pay.page()).suppressed_by_policy else {
+    abort("unexpected page permissions or selector changes")
+  }
+  println("3  News Block -> NoMatch, removed .promo, kept .local")
+  println("   Checkout Allow, hiding disabled by $document")
+}
+
+///|
+fn replay(
+  old : @adblock.Engine,
+  block : String,
+  req : @adblock.Request,
+) -> Unit {
   let updated = @adblock.compile(block).unwrap()
-  let login = @adblock.request(
-    id="01",
-    host="cdn.example.net",
-    path="/login.js?v=2",
-    source="shop.example.org",
-    resource=Script,
-    party=ThirdParty,
-  ).unwrap()
-  let news = @adblock.request(
-    id="02",
-    host="cdn.example.net",
-    path="/login.js",
-    source="news.example.org",
-    resource=Script,
-    party=ThirdParty,
-  ).unwrap()
-  let logo = @adblock.request(
-    id="03",
-    host="cdn.example.net",
-    path="/logo.png",
-    source="shop.example.org",
-    resource=Image,
-    party=ThirdParty,
-  ).unwrap()
-  guard @adblock.decide(old, news) is Block &&
-    @adblock.decide(old, logo) is NoMatch else {
-    abort(
-      "Expected the news script to be blocked and the image to be untouched",
-    )
+  let diff = @adblock.compare(old, updated, [
+    req,
+    asset("cdn.shop.co.uk", Image),
+  ])
+  guard diff
+    is [
+      {
+        id: "banner",
+        before: { decision: Allow, .. },
+        after: { decision: Block, .. },
+      },
+    ] else {
+    abort("expected one regression after removing the exception")
   }
-  println("02 Block, 03 NoMatch")
-  let changes = @adblock.compare(old, updated, [login, news, logo])
-  guard changes is [change] &&
-    change.id == "01" &&
-    change.before.decision is Allow &&
-    change.before.allow_line == Some(2) &&
-    change.before.block_line == Some(1) &&
-    change.after.decision is Block &&
-    change.after.block_line == Some(1) else {
-    abort("Unexpected replay result")
+  let report = @adblock.compile_list(
+    [
+      "[Adblock Plus 2.0]", "! audit", "", block, block, "##.slot", "@@banner42$redirect=noop",
+      "banner42$domain=bad..test",
+    ]
+    .iter()
+    .join("\n"),
+  )
+  let s = report.stats
+  let total = s.blank +
+    s.comments +
+    s.headers +
+    s.blocking +
+    s.allowing +
+    s.cosmetic_hiding +
+    s.cosmetic_allowing +
+    s.duplicates +
+    s.unsupported +
+    s.invalid
+  guard !report.complete &&
+    s.skipped_exceptions == 1 &&
+    s.lines == 8 &&
+    s.lines == total &&
+    s.duplicates == 1 &&
+    s.invalid == 1 &&
+    s.unsupported == 1 &&
+    @adblock.rule_count(report.engine) == 2 else {
+    abort("unexpected import partition")
   }
-  println("01 Allow (exception 2 overrides block 1) -> Block (line 1)")
-  guard @adblock.compile(block + "\n@@||cdn.example.net^$unknown") is Err([d]) &&
-    d.line == 2 &&
-    d.code is UnsupportedOption else {
-    abort("Unsupported exception must fail compilation")
-  }
-  println("Rejected unsupported option on line 2")
+  println("4  Removed exception, \{diff[0].id} Allow -> Block")
+  println(
+    "   \{s.lines} lines, 2 active, 1 duplicate, 1 unsupported, 1 invalid, 3 metadata/blank",
+  )
+  println(
+    "   complete=\{report.complete}, skipped_exceptions=\{s.skipped_exceptions}",
+  )
+}
+
+///|
+fn main {
+  party_and_masks()
+  let block = "||ads.other.co.uk^$script"
+  let old = @adblock.compile(
+    block + "\n@@/banner[0-9]+\\.js$/$script,match-case",
+  ).unwrap()
+  let req = asset("ads.other.co.uk", Script)
+  regex_exception(old, req)
+  page_controls()
+  replay(old, block, req)
 }

@@ -1,7 +1,7 @@
 ///|
 /// Untimed oracle checks use explain_linear. The timed scan deliberately
-/// shares the production predicates, so it doesn't pay for the test oracle's
-/// dot-prefixed strings. Both paths return complete evidence for each request.
+/// shares the production predicates to isolate candidate selection from
+/// the reference matcher. Both paths return complete evidence.
 fn scan_for_bench(rules : Array[Rule], req : Request) -> Evidence {
   let mut block_line = None
   let mut allow_line = None
@@ -81,7 +81,7 @@ fn measure_batch(
 ) -> Unit {
   for i, req in batch {
     let truth = explain_linear(rules, req)
-    let expected : Decision = if expected_candidates[0] == 0 {
+    let expected : Decision = if expected_candidates == [0, 0, 0] {
       NoMatch
     } else {
       match i % 3 {
@@ -97,7 +97,12 @@ fn measure_batch(
     }
     let mut count = 0
     candidates(engine, req, _ => count += 1)
-    guard count == expected_candidates[i % 3] else {
+    let valid = if expected_candidates.is_empty() {
+      count < rules.length()
+    } else {
+      count == expected_candidates[i % 3]
+    }
+    guard valid else {
       abort("candidate count mismatch: \{label} request \{i} saw \{count}")
     }
   }
@@ -114,6 +119,16 @@ fn measure_batch(
 }
 
 ///|
+fn measure_compile(it : @bench.T, label : String, text : String) -> Unit {
+  it.bench(name=label + " parse", count=5U, () => {
+    it.keep(read_list(text, false))
+  })
+  it.bench(name=label + " compile", count=5U, () => {
+    it.keep(compile(text).unwrap())
+  })
+}
+
+///|
 test "bench anchored network filters" (it : @bench.T) {
   for n in [1000, 10000] {
     for hot in [false, true] {
@@ -124,9 +139,7 @@ test "bench anchored network filters" (it : @bench.T) {
       guard rule_count(engine) == n && rules.length() == n else {
         abort("benchmark rules must be distinct")
       }
-      it.bench(name="\{n} \{layout} compile", count=5U, () => {
-        it.keep(compile(text).unwrap())
-      })
+      measure_compile(it, "\{n} \{layout}", text)
       measure_batch(
         it,
         "\{n} \{layout}",
@@ -151,4 +164,96 @@ test "bench anchored network filters" (it : @bench.T) {
       }
     }
   }
+}
+
+///|
+test "bench generic substring and wildcard pairs" (it : @bench.T) {
+  for n in [1000, 10000] {
+    let lines = []
+    for i in 0..<(n / 2) {
+      lines.push("p\{i}/")
+      lines.push("@@p\{i}/*login")
+    }
+    let text = lines.iter().join("\n")
+    let engine = compile(text).unwrap()
+    guard rule_count(engine) == n &&
+      engine.network.fallback.is_empty() &&
+      engine.network.buckets.is_empty() else {
+      abort("expected all generic rules in postings")
+    }
+    let label = "\{n} generic"
+    let (rules, _) = parse_list(text)
+    measure_compile(it, label, text)
+    measure_batch(it, label, rules, engine, bench_batch(n, true, false), [])
+  }
+}
+
+///|
+/// Same domain predicate and selector reduction as the engine for this
+/// directive-free corpus. Visit every rule exactly once.
+fn scan_css_for_bench(
+  rules : Array[CosmeticRule],
+  page : Page,
+) -> CosmeticResult {
+  let first : Map[String, Int32] = Map([])
+  for r in rules {
+    if source_matches(r.domains, r.is_specific, page.host) {
+      if r.exception {
+        first[r.selector] = 0
+      } else if !first.contains(r.selector) {
+        first[r.selector] = r.line
+      }
+    }
+  }
+  let selectors : Array[CosmeticMatch] = []
+  for selector, line in first {
+    if line != 0 {
+      selectors.push({ selector, line, })
+    }
+  }
+  selectors.sort_by((a, b) => a.line.compare(b.line))
+  { policy: PagePolicy::none(), selectors, suppressed_by_policy: false, }
+}
+
+///|
+test "bench scoped selector hits, exceptions and misses" (it : @bench.T) {
+  let lines = []
+  for i in 0..<5000 {
+    lines.push("s\{i}.example.org##.slot-\{i}")
+    lines.push("shop.s\{i}.example.org#@#.slot-\{i}")
+  }
+  let text = lines.iter().join("\n")
+  let parsed = read_list(text, false)
+  let engine = compile(text).unwrap()
+  guard cosmetic_rule_count(engine) == 10000 else {
+    abort("expected distinct CSS rules")
+  }
+  let batch = Array::makei(120, i => {
+    let base = "s\{37*i%5000}.example.org"
+    let host = match i % 3 {
+      0 => "news." + base
+      1 => "shop." + base
+      _ => "elsewhere.test"
+    }
+    page(url="https://" + host + "/story").unwrap()
+  })
+  for i, page in batch {
+    let truth = cosmetics_linear(parsed, page)
+    guard truth == scan_css_for_bench(parsed.cosmetic, page) &&
+      truth == cosmetics(engine, page) &&
+      truth.selectors.length() == (if i % 3 == 0 { 1 } else { 0 }) else {
+      abort("invalid CSS benchmark result at \{i}")
+    }
+  }
+  measure_compile(it, "10000 CSS", text)
+  it.bench(name="10000 CSS linear /120", count=5U, () => {
+    for page in batch {
+      it.keep(scan_css_for_bench(parsed.cosmetic, page))
+    }
+  })
+  it.bench(name="10000 CSS indexed /120", count=5U, () => {
+    for page in batch {
+      it.keep(cosmetics(engine, page))
+    }
+  })
 }
