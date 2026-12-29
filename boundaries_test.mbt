@@ -92,7 +92,7 @@ test "exact deduplication and combined warnings and errors" {
   let rules = "||example.net^\n ||example.net^\t\n||EXAMPLE.net^"
   assert_eq(@moon_adblock.rule_count(@moon_adblock.compile(rules).unwrap()), 2)
   let text = rules +
-    "\n@@||example.net^$document\n||example.net^$domain=bad..net"
+    "\n@@||example.net^$unknown\n||example.net^$domain=bad..net"
   let diagnostics = @moon_adblock.compile(text).unwrap_err()
   assert_eq(diagnostics, @moon_adblock.inspect(text))
   assert_true(

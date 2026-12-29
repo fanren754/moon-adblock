@@ -1,13 +1,23 @@
 ///|
-/// Network resource kind, supplied by the caller.
+/// Network resource kind, supplied by the caller. Unqualified filters
+/// cover the thirteen ordinary types. Popup and Document require opt-in.
 #derive(Eq, @debug.Debug)
 pub(all) enum ResourceType {
   Script
   Image
   Stylesheet
+  Object
   XmlHttpRequest
   Subdocument
+  Font
+  Media
+  WebSocket
+  WebRtc
+  Ping
+  WebBundle
   Other
+  Popup
+  Document
 }
 
 ///|
@@ -191,9 +201,10 @@ priv struct Rule {
   pattern : NetworkPattern
   host : String
   prefix : String
-  resources : Array[ResourceType]
+  mask : UInt32
   party : Party?
   domains : Array[Domain]
+  is_specific : Bool
 }
 
 ///|

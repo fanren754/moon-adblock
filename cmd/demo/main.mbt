@@ -46,7 +46,7 @@ fn main {
     abort("Unexpected replay result")
   }
   println("01 Allow (exception 2 overrides block 1) -> Block (line 1)")
-  guard @adblock.compile(block + "\n@@||cdn.example.net^$document") is Err([d]) &&
+  guard @adblock.compile(block + "\n@@||cdn.example.net^$unknown") is Err([d]) &&
     d.line == 2 &&
     d.code is UnsupportedOption else {
     abort("Unsupported exception must fail compilation")

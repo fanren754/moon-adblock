@@ -38,7 +38,10 @@ fn parse_rule(
     return Err(fatal(UnsupportedRule, line, col + target.length()))
   }
   let mut sensitive = false
-  let resources : Array[ResourceType] = []
+  let mut mask = DEFAULT_RESOURCE_MASK
+  let mut positive = 0U
+  let mut negative = 0U
+  let mut last_type = 0
   let domains : Array[Domain] = []
   let mut party : Party? = None
   if options is Some(tokens) {
@@ -102,22 +105,32 @@ fn parse_rule(
           }
         }
         _ => {
-          let kind : ResourceType = match option {
-            "script" => Script
-            "image" => Image
-            "stylesheet" => Stylesheet
-            "xmlhttprequest" => XmlHttpRequest
-            "subdocument" => Subdocument
-            _ => return Err(fatal(UnsupportedOption, line, pos))
+          let negated = token.has_prefix("~")
+          let name = if negated { token[1:] } else { token }
+          guard option_bit(name) is Some(bit) else {
+            return Err(fatal(UnsupportedOption, line, pos))
           }
-          if resources.contains(kind) {
+          let seen = if negated { negative } else { positive }
+          if !importing && (seen & bit) != 0U {
             return Err(fatal(ConflictingOption, line, pos))
           }
-          resources.push(kind)
+          // Only the first type option chooses the initial mask. A zero
+          // reached midway through the list is still an initialized mask.
+          if negated {
+            negative = negative | bit
+            mask = mask & bit.lnot()
+          } else {
+            positive = positive | bit
+            mask = if last_type == 0 { bit } else { mask | bit }
+          }
+          last_type = pos
         }
       }
       pos += token.length() + 1
     }
+  }
+  if !importing && mask == 0U {
+    return Err(fatal(ConflictingOption, line, last_type))
   }
   let (compiled, host, prefix) = match
     compile_pattern(target, sensitive, line, col) {
@@ -132,9 +145,10 @@ fn parse_rule(
         pattern: compiled,
         host,
         prefix,
-        resources,
+        mask,
         party,
         domains,
+        is_specific: domains.any(d => !d.excluded),
       },
       warning,
     ),

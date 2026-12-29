@@ -20,21 +20,21 @@ fn domain_matches(host : String, domain : String) -> Bool {
 ///|
 /// A more specific source wins even if its parent is listed first.
 /// A negative-only list permits other domains by default.
-fn source_matches(domains : Array[Domain], source : String) -> Bool {
-  let mut fallback = true
+fn source_matches(
+  domains : Array[Domain],
+  is_specific : Bool,
+  source : String,
+) -> Bool {
   let mut longest = 0
   let mut allowed = false
   for domain in domains {
-    if !domain.excluded {
-      fallback = false
-    }
     if domain.name.length() > longest && domain_matches(source, domain.name) {
       longest = domain.name.length()
       allowed = !domain.excluded
     }
   }
   if longest == 0 {
-    fallback
+    !is_specific
   } else {
     allowed
   }
@@ -42,9 +42,9 @@ fn source_matches(domains : Array[Domain], source : String) -> Bool {
 
 ///|
 fn applies(rule : Rule, req : Request) -> Bool {
-  (rule.resources.is_empty() || rule.resources.contains(req.resource)) &&
+  (rule.mask & req.resource.bit()) != 0U &&
   (rule.party is None || rule.party == Some(req.party)) &&
-  source_matches(rule.domains, req.source) &&
+  source_matches(rule.domains, rule.is_specific, req.source) &&
   pattern_matches(rule.pattern, req)
 }
 

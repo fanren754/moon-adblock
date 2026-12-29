@@ -100,7 +100,7 @@ fn reference_scan(rules : Array[Rule], req : Request) -> Evidence {
     if r.party is Some(p) && p != req.party {
       continue
     }
-    if !r.resources.is_empty() && !r.resources.any(t => t == req.resource) {
+    if (r.mask & req.resource.bit()) == 0U {
       continue
     }
     if !reference_source(r.domains, req.source) {

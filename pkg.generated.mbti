@@ -142,9 +142,18 @@ pub(all) enum ResourceType {
   Script
   Image
   Stylesheet
+  Object
   XmlHttpRequest
   Subdocument
+  Font
+  Media
+  WebSocket
+  WebRtc
+  Ping
+  WebBundle
   Other
+  Popup
+  Document
 }
 pub impl Show for ResourceType
 

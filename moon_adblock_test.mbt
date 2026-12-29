@@ -87,7 +87,7 @@ test "path prefix is folded but percent escapes are not decoded" {
 
 ///|
 test "unsupported exception invalidates all rules and locates the bad option" {
-  let text = "||example.net^\n  @@||example.net^$script,document"
+  let text = "||example.net^\n  @@||example.net^$script,unknown"
   let diagnostics = @moon_adblock.inspect(text)
   assert_eq(diagnostics.length(), 1)
   assert_true(diagnostics[0].code is UnsupportedOption)
@@ -103,7 +103,7 @@ test "empty and conflicting constraints are never dropped" {
     opts in [
       "", "script,", ",script", "image,,script", "domain=", "domain=x.com|", "third-party,~third-party",
       "script,script", "domain=x.com|~X.com", "domain=x.com,domain=y.org", "xhr",
-      "important", "~image", "match-case,match-case",
+      "important", "~unknown", "match-case,match-case",
     ] {
     assert_true(@moon_adblock.compile("||example.net^$" + opts) is Err(_))
   }
