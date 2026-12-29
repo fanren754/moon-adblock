@@ -58,6 +58,7 @@ pub struct Request {
   url : String
   source_url : String
   priv folded_url : String
+  priv is_ip : Bool
   priv host_start : Int32
   priv source_start : Int32
   priv source_path : String
@@ -96,6 +97,7 @@ pub fn request(
     id,
     url,
     folded_url: url.to_lower(),
+    is_ip: valid_ipv4(host),
     source_url: "https://" + source + "/",
     source_start: 8,
     source_path: "/",

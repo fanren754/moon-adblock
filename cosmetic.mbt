@@ -238,6 +238,9 @@ pub fn cosmetics_with_policy(
     if engine.cosmetic.by_domain.get_from_string(suffix) is Some(rules) {
       collect(rules)
     }
+    if page.is_ip {
+      break
+    }
     match suffix.split_once(".") {
       Some((_, rest)) => suffix = rest
       None => break

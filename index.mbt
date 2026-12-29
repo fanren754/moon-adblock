@@ -132,7 +132,7 @@ fn Bucket::visit(
 ///|
 /// Unconstrained patterns always participate, including exceptions.
 fn candidates(engine : Engine, req : Request, visit : (Rule) -> Unit) -> Unit {
-  engine.network.visit(req.host, req.folded_path(), false, visit)
+  engine.network.visit(req.host, req.folded_path(), req.is_ip, visit)
 }
 
 ///|

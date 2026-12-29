@@ -1,4 +1,17 @@
 ///|
+test "empty suffix markers are ignored and a leading dot is optional" {
+  let psl = @moon_adblock.SuffixTable::parse(
+    "!\n*.\n.\n!.\n*..\n*\n..\n.  comment",
+  )
+  assert_eq(psl.rule_count, 0)
+  assert_eq(psl, @moon_adblock.SuffixTable::parse(""))
+  assert_eq(
+    @moon_adblock.SuffixTable::parse(".co.uk\nco.uk\n*..ck\n!.www.ck"),
+    @moon_adblock.SuffixTable::parse("co.uk\n*.ck\n!www.ck"),
+  )
+}
+
+///|
 test "suffix table normalizes tokens and uses the longest applicable suffix" {
   let psl = @moon_adblock.SuffixTable::parse(
     "\u{feff}  // test table\r\n\r\n uk\tignored\r\nCO.UK  note\nco.uk\nio\n github.io\t// private\n*.ck\n!www.ck\n*",

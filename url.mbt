@@ -143,6 +143,7 @@ fn make_request(
     source_start: page.start,
     source_path: page.path,
     host: target.host,
+    is_ip: valid_ipv4(target.host),
     path: target.path,
     source: page.host,
     resource,

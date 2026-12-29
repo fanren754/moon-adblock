@@ -35,12 +35,16 @@ pub fn SuffixTable::parse(text : String) -> SuffixTable {
       .find_by(c => c.is_whitespace())
       .unwrap_or(trimmed.length())
     let token = trimmed[:end].to_lower()
-    if token.has_prefix("!") {
-      exceptions[token[1:].to_owned()] = true
+    let (table, name) = if token.has_prefix("!") {
+      (exceptions, token[1:])
     } else if token.has_prefix("*.") {
-      wildcard[token[2:].to_owned()] = true
-    } else if token != "*" {
-      exact[token.to_owned()] = true
+      (wildcard, token[2:])
+    } else {
+      (exact, token[:])
+    }
+    let key = name.strip_prefix(".").unwrap_or(name)
+    if !key.is_empty() && !key.has_prefix(".") && key != "*" {
+      table[key.to_owned()] = true
     }
   }
   {
