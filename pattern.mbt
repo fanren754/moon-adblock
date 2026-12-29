@@ -79,7 +79,7 @@ fn compile_pattern(
       let key = body[:n].to_lower().to_owned()
       // A host anchor is a URL pattern, not a host declaration. In
       // particular, a suffix of an IPv4 address can start after any dot.
-      // Keep partial numeric and other non-host patterns in fallback.
+      // Send partial numeric and other non-host patterns to the generic index.
       if valid_host(key) {
         let prefix = if suffix.has_prefix("/") {
           let k = suffix

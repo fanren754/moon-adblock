@@ -118,7 +118,7 @@ pub fn page_policy_with_context(
   let mut generichide = None
   let mut genericblock = None
   let path = page.folded_url[page.url.length() - page.path.length():]
-  engine.page_exceptions.visit(page.host, path, page.is_ip, rule => {
+  engine.page_exceptions.visit(page.host, path, page.folded_url, page.is_ip, rule => {
     if rule.matches_context(source.host, party) &&
       pattern_matches(
         rule.pattern,

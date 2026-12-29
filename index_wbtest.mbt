@@ -173,3 +173,80 @@ test "a shared path retains all 10000 source-specific rules" {
     }
   }
 }
+
+///|
+test "one rarest folded mandatory key per plain rule, no crossing * or ^" {
+  let engine = compile(
+    [
+      "zzz*aaaaa", "zzz", "abc^def", "abc", "|XYZ$match-case", "ooo|", "zzz*bbb",
+      "a*b", "ab", "xy^zz*ij", "/abc/", "||cdn.test^",
+    ]
+    .iter()
+    .join("\n"),
+  ).unwrap()
+  let index = engine.network
+  // aaa occurs three times on one line, zzz on three different lines.
+  // Equal frequencies choose the smaller key, irrespective of position.
+  assert_eq(index.trigrams[0x616161].map(r => r.line), [1])
+  assert_eq(index.trigrams[0x7a7a7a].map(r => r.line), [2])
+  assert_eq(index.trigrams[0x646566].map(r => r.line), [3])
+  assert_eq(index.trigrams[0x78797a].map(r => r.line), [5])
+  assert_eq(index.trigrams[0x6f6f6f].map(r => r.line), [6])
+  assert_eq(index.trigrams[0x626262].map(r => r.line), [7])
+  let posted = []
+  for _, rules in index.trigrams {
+    for rule in rules {
+      posted.push(rule.line)
+    }
+  }
+  posted.sort()
+  assert_eq(posted, [1, 2, 3, 4, 5, 6, 7])
+  assert_eq(index.fallback.map(r => r.line), [8, 9, 10, 11])
+  assert_eq(index.buckets["cdn.test"].rules.map(r => r.line), [12])
+  let tie = compile("zzz^aaa").unwrap()
+  assert_true(tie.network.trigrams.contains(0x616161))
+  let distinct = compile("aaa*zzzzz\naaa").unwrap()
+  assert_eq(distinct.network.trigrams[0x7a7a7a][0].line, 1)
+}
+
+///|
+test "repeated URL triples never revisit postings or hide earlier evidence" {
+  let lines = [
+    "BBB$match-case", "@@aaa*ccc", "aaa", "ccc", "@@bbb", "aaa^bbb", "a*b", "/bbb/",
+    "||cdn.test^", "@@aaa*ccc$generichide", "absent",
+  ]
+  for i in 0..<200 {
+    lines.push("missing-\{i}*item")
+  }
+  let text = lines.iter().join("\n")
+  let engine = compile(text).unwrap()
+  let (rules, _) = parse_list(text)
+  for path in ["/aaa/BBB/ccc/aaa/bbb/ccc/ccc", "/aaaaaa/bbb/cccccc", "/other"] {
+    let req = request_from_url(
+      id=path,
+      url="https://cdn.test" + path,
+      source_url="https://source.test" + path,
+      resource=Script,
+      party=ThirdParty,
+    ).unwrap()
+    let visited = []
+    candidates(engine, req, r => visited.push(r.line))
+    assert_true(visited.length() < rules.length())
+    for rule in rules {
+      let hits = visited.filter(line => line == rule.line).length()
+      assert_true(hits <= 1)
+      if reference_pattern(rule.pattern, req) {
+        assert_eq(hits, 1)
+      }
+    }
+    assert_eq(explain(engine, req), reference_scan(rules, req))
+    assert_eq(
+      page_policy(engine, req.page()).generichide_allow_line,
+      if path == "/other" {
+        None
+      } else {
+        Some(10)
+      },
+    )
+  }
+}
