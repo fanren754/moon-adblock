@@ -2,8 +2,9 @@
 test "subscription categories partition physical lines including skipped exceptions" {
   let lines = [
     "\u{feff}[Adblock Plus 2.0]", "! ordinary", "", "||example.net^", "@@/login/$script",
-    "  ||example.net^\t", "||bad..org^", "@@||example.net^$redirect=noop.js", "example.org##.banner",
-    "shop.org#@#.card", "@@/(?!a)/", "||example.org^$unknown", "/[oops/",
+    "  ||example.net^\t", "||example.net^$domain=bad..org", "@@||example.net^$redirect=noop.js",
+    "example.org##.banner", "shop.org#@#.card", "@@/(?!a)/", "||example.org^$unknown",
+    "/[oops/",
   ]
   let text = lines.iter().join("\r\n") + "\r\n"
   let report = @moon_adblock.compile_list(text)

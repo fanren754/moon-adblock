@@ -60,9 +60,30 @@ test "match-case works with structure, URL glob, DNS path prefix and regex" {
   }
   assert_true(hit("/^https?:\\/\\/a\\.org\\/foo\\d{2}$/", "http://a.org/Foo01"))
   assert_true(hit("/foo\\/$/", "https://a.org/foo/"))
+  assert_false(hit("/foo\\/$bar/", "https://a.org/foo/bar"))
+  assert_true(hit("/foo\\/$bar|baz/", "https://a.org/baz"))
   assert_true(hit("/[a-z]+\\.js$/$script,third-party", "https://a.org/a.JS"))
   assert_true(hit("/price\\$5/$script", "https://a.org/price$5"))
   assert_false(hit("/foo$/", "https://a.org/foobar"))
+}
+
+///|
+test "host anchors accept numeric suffixes and non-DNS pattern text" {
+  let url = "http://12.34.56.78/a.js"
+  for
+    text in [
+      "||12.34.56.78^", "||56.78^", "||34.56.78/a", "||*.78^", "||78/a.js",
+    ] {
+    assert_true(hit(text, url))
+  }
+  for
+    text in [
+      "||2.34.56.78^", "||6.78^", "||a_b.test^", "||bad..name^", "||256.0.0.1^",
+      "||.com^", "||example.net.^", "||-foo.org^", "||foo-.org^",
+    ] {
+    assert_false(hit(text, url))
+  }
+  assert_false(hit("||56.78^", "http://156.78.test/56.78/"))
 }
 
 ///|

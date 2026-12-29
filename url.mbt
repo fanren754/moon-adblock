@@ -60,7 +60,7 @@ fn parse_url(input : String) -> ParsedUrl? {
         }
         number = number * 10 + (c.to_int() - 48)
       }
-      if number > 65535 {
+      if number < 1 || number > 65535 {
         return None
       }
       name.to_owned()

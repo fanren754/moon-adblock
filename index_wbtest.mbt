@@ -1,4 +1,35 @@
 ///|
+test "every matching IPv4 anchor reaches evaluation even in promoted buckets" {
+  let lines = [
+    "||56.78^", "@@||34.56.78/a", "||12.34.56.78^", "||12.34.56.78/a", "||*.78^",
+    "||2.34.56.78^", "||12.34.56.78:80/a", "||78/a.js",
+  ]
+  for i in 0..<40 {
+    lines.push("||12.34.56.78/path\{i}")
+  }
+  let text = lines.iter().join("\n")
+  let (rules, _) = parse_list(text)
+  let engine = compile(text).unwrap()
+  for port in ["", ":80"] {
+    let req = request_from_url(
+      id="numeric",
+      url="http://12.34.56.78" + port + "/a.js",
+      source_url="https://doc.test",
+      party=ThirdParty,
+      resource=Script,
+    ).unwrap()
+    let visited = []
+    candidates(engine, req, r => visited.push(r.line))
+    for rule in rules {
+      if reference_pattern(rule.pattern, req) {
+        assert_true(visited.contains(rule.line))
+      }
+    }
+    assert_eq(explain(engine, req), reference_scan(rules, req))
+  }
+}
+
+///|
 /// Exercise both sides of the promotion threshold with the same requests.
 /// Compare candidate lines too: full evidence alone can mask a missing
 /// rule when an earlier rule of the same kind already won.

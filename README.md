@@ -77,6 +77,7 @@ assert_eq(evidence.block_line, Some(1))
 
 - `request_from_url` 接受 HTTP、HTTPS、WS、WSS 的目标 URL 和来源页面 URL，保留显式端口、大小写和百分号编码，移除片段，缺省路径为 `/`。主机须为 ASCII 多标签 DNS 名或标准点分 IPv4，不接受用户信息和 IPv6。主机字段转小写。两种入口均由调用方明确传入第一方或第三方。
 - `||example.net^` 匹配目标主机及其子域，排除 `badexample.net`。星号可匹配零个或更多字符，`^` 匹配一个 ASCII 分隔符或文本末尾。字母、数字、百分号、连字符、下划线和点不算分隔符。单竖线在首尾限定 URL 开始或结束。
+- 端口接受 1 至 5 位十进制数字，数值范围为 1 到 65535。保留原写法（含前导零，如 `:080`），拒绝 0。域名锚从主机开头或任一点号后尝试匹配，包括 IPv4 的每一段。`||56.78^` 能匹配 `http://12.34.56.78/a.js`。只有紧跟边界的完整 DNS 名或 IPv4 才进入主机索引，其他模式逐条检查，仍拒绝空白、反斜线、内部竖线和片段符号。模式文本不做 DNS 校验或最短长度筛选，输入 URL 和来源域名仍严格校验。
 - `@@` 例外优先。单独命中例外也返回 `Allow`。同类命中取最小原始行号。匹配默认忽略 ASCII 大小写，`match-case` 保留大小写。正则可带选项，例如 `/banner[0-9]+\.js$/$script`。正文最多 2,048 个单元，嵌套最多 24 层，最多 32 个捕获组，显式重复数字最多 512，估算展开预算为 4,096。预检不提供运行时超时。
 - 当前识别 `script`、`image`、`stylesheet`、`xmlhttprequest`、`subdocument` 正向选项，以及 `third-party`、`~third-party`。来源条件 `domain=example.org|~shop.example.org` 按最具体域优先，纯排除列表对其他来源默认通过。
 - 严格模式对不支持的规则拒绝整表。`compile_list` 识别首行 ABP 列表头，以 `complete` 表示有无丢弃项。检查 `stats.skipped_exceptions` 和 `diagnostics` 后再决定能否使用 `engine`，忽略例外可能造成误拦。遇到未知动作整行丢弃，未求值的条件分支整体隔离。

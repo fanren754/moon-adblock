@@ -16,11 +16,11 @@ priv enum NetworkPattern {
 /// slash followed by a dollar introduces options on these rules.
 fn split_pattern(text : StringView) -> (StringView, StringView?) {
   if text.has_prefix("/") && text.length() > 1 {
-    if text.rev_find("/$") is Some(i) && i > 0 && !text[i + 2:].has_prefix("/") {
-      return (text[:i + 1], Some(text[i + 2:]))
-    }
     if text.has_suffix("/") {
       return (text, None)
+    }
+    if text.rev_find("/$") is Some(i) && i > 0 && !text[i + 2:].has_prefix("/") {
+      return (text[:i + 1], Some(text[i + 2:]))
     }
   }
   match text.split_once("$") {
@@ -77,10 +77,9 @@ fn compile_pattern(
     let suffix = body[n:]
     if !suffix.is_empty() && !suffix.has_prefix("*") {
       let key = body[:n].to_lower().to_owned()
-      if key.is_empty() || (key.contains(".") && !valid_host(key)) {
-        return Err(fatal(InvalidTarget, line, column + offset))
-      }
-      // Only a literal host followed by a boundary can use exact DNS keys.
+      // A host anchor is a URL pattern, not a host declaration. In
+      // particular, a suffix of an IPv4 address can start after any dot.
+      // Keep partial numeric and other non-host patterns in fallback.
       if valid_host(key) {
         let prefix = if suffix.has_prefix("/") {
           let k = suffix

@@ -31,9 +31,9 @@ test "raw target and page validation are independent" {
   for
     invalid in [
       "", "https:///path", "file://a.org", "http://alice@a.org/", "https://a.org:65536",
-      "https://a.org:8x", "http://a.org:", "http://a.org:1:2", "http://a.org\\b",
-      "http://a.org/a b", "http://256.1.1.1/", "http://1.2.3/", "https://01.2.3.4",
-      "http://[::1]/", "https://a.org/\nother",
+      "https://a.org:0", "http://a.org:00000", "https://a.org:8x", "http://a.org:",
+      "http://a.org:1:2", "http://a.org\\b", "http://a.org/a b", "http://256.1.1.1/",
+      "http://1.2.3/", "https://01.2.3.4", "http://[::1]/", "https://a.org/\nother",
     ] {
     assert_true(
       @moon_adblock.request_from_url(
@@ -66,4 +66,20 @@ test "raw target and page validation are independent" {
     )
     is Err(EmptyId),
   )
+}
+
+///|
+test "decimal ports include both endpoints and preserve leading zeros" {
+  for port in ["1", "080", "65535"] {
+    let url = "http://port.test:" + port
+    let req = @moon_adblock.request_from_url(
+      id="p",
+      url~,
+      source_url=url,
+      resource=Other,
+      party=FirstParty,
+    ).unwrap()
+    assert_eq(req.url, url + "/")
+    assert_eq(req.source_url, url + "/")
+  }
 }

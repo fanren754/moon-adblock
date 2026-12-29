@@ -39,7 +39,7 @@ test "punycode and mixed case DNS labels, but lowercase option names" {
 }
 
 ///|
-test "unsupported syntax is distinct from a malformed DNS target" {
+test "unsupported syntax is distinct from a malformed source domain" {
   for
     rule in [
       "|||", "||example|.net^", "[Adblock Plus 2.0]", "||example.net/a$b$script",
@@ -49,7 +49,8 @@ test "unsupported syntax is distinct from a malformed DNS target" {
     )
   }
   assert_true(
-    @moon_adblock.compile("||bad..name^") is Err([{ code: InvalidTarget, .. }]),
+    @moon_adblock.compile("||name.test^$domain=bad..name")
+    is Err([{ code: InvalidDomain, .. }]),
   )
   assert_true(
     @moon_adblock.decide(
@@ -90,7 +91,8 @@ test "limit counts UTF-16 code units but excludes CRLF" {
 test "exact deduplication and combined warnings and errors" {
   let rules = "||example.net^\n ||example.net^\t\n||EXAMPLE.net^"
   assert_eq(@moon_adblock.rule_count(@moon_adblock.compile(rules).unwrap()), 2)
-  let text = rules + "\n@@||example.net^$document\n||bad..net^"
+  let text = rules +
+    "\n@@||example.net^$document\n||example.net^$domain=bad..net"
   let diagnostics = @moon_adblock.compile(text).unwrap_err()
   assert_eq(diagnostics, @moon_adblock.inspect(text))
   assert_true(
@@ -98,7 +100,7 @@ test "exact deduplication and combined warnings and errors" {
     is [
       { severity: Warning, code: DuplicateRule, line: 2, .. },
       { severity: Fatal, code: UnsupportedOption, line: 4, .. },
-      { severity: Fatal, code: InvalidTarget, line: 5, .. },
+      { severity: Fatal, code: InvalidDomain, line: 5, .. },
     ],
   )
 }
