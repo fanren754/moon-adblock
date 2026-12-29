@@ -12,6 +12,6 @@ repository = "https://github.com/fanren754/moon-adblock"
 
 license = "Apache-2.0"
 
-keywords = [ "adblock", "filter", "http", "testing" ]
+keywords = [ "adblock", "easylist", "filter", "http", "css", "testing" ]
 
-description = "Compile, explain and replay static URL filters with explicit list diagnostics."
+description = "Adblock Plus static network filter, CSS element-hiding query, diagnostic and rule-change replay engine."

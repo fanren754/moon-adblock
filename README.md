@@ -111,7 +111,7 @@ Windows x64，AMD Ryzen 9 8940HX，Native release。每批 120 个预构造请�
 
 ## 验证
 
-本地使用 `moon 0.1.20261218`、`moonc v1.0.0-rc3+59b6157b9`、Node 22.23.4 和原生编译环境。Windows 可先在 PowerShell 执行 `$env:Path = "E:\Codex\Toolchains\MoonBit\bin;$env:Path"`。首次在新环境准备依赖可运行 `moon update`。[CI](.github/workflows/ci.yml) 使用最新稳定工具链，在推送到 main、拉取请求和手动触发时运行。
+本地使用 `moon 0.1.20261218`、`moonc v1.0.0-rc3+59b6157b9`、Node 22.23.4 和原生编译环境。首次在新环境准备依赖可运行 `moon update`。[CI](.github/workflows/ci.yml) 使用最新稳定工具链，在推送到 main、拉取请求和手动触发时运行。
 
 ```sh
 moon version --all
@@ -144,10 +144,10 @@ node tools/abp/verify.mjs
 
 ### 审计固定快照
 
-提供同版 `202612280511` 的 `easylist.txt` 和 `easyprivacy.txt`，需要 CPython 3.11+、Node 22.3+ 及 MoonBit。示例使用本地只读目录。
+提供同版 `202612280511` 的 `easylist.txt` 和 `easyprivacy.txt`，需要 CPython 3.11+、Node 22.3+ 及 MoonBit。
 
-```powershell
-python tools/verify_lists.py "E:\Codex\moon-adblock\20261228\compat-probe"
+```sh
+python tools/verify_lists.py <快照目录>
 ```
 
 脚本验证 SHA-256、整表分类、诊断、30 条正则的 480 个样本和合成查询。两份列表的 `complete` 均为 `false`，分别跳过 1 条和 2 条例外。[审计记录](docs/compatibility.md)列出每项统计、限制与许可。
