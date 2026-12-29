@@ -1,5 +1,5 @@
 ///|
-/// Untimed oracle checks use reference_scan. The timed scan deliberately
+/// Untimed oracle checks use explain_linear. The timed scan deliberately
 /// shares the production predicates, so it doesn't pay for the test oracle's
 /// dot-prefixed strings. Both paths return complete evidence for each request.
 fn scan_for_bench(rules : Array[Rule], req : Request) -> Evidence {
@@ -80,7 +80,7 @@ fn measure_batch(
   expected_candidates : Array[Int32],
 ) -> Unit {
   for i, req in batch {
-    let truth = reference_scan(rules, req)
+    let truth = explain_linear(rules, req)
     let expected : Decision = if expected_candidates[0] == 0 {
       NoMatch
     } else {

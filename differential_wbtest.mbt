@@ -29,20 +29,29 @@ fn reference_source(entries : Array[Domain], host : String) -> Bool {
 }
 
 ///|
-/// Evaluate URL positions by dynamic programming, independent of both
+/// Evaluate URL positions by dynamic programming, independent of all
 /// candidate indexes, the parser's index hints and the production glob.
 /// Only the official regex VM is shared. Its oracle is the external corpus.
 fn reference_pattern(pattern : NetworkPattern, req : Request) -> Bool {
+  reference_url(pattern, req.url, req.host)
+}
+
+///|
+fn reference_url(
+  pattern : NetworkPattern,
+  text : String,
+  host : String,
+) -> Bool {
   guard pattern is Plain(anchor, body, right, sensitive) else {
     match pattern {
-      Regex(re) => return re.execute(req.url[:]).matched()
+      Regex(re) => return re.execute(text[:]).matched()
       _ => abort("not a regex")
     }
   }
-  let url = if sensitive { req.url } else { req.url.to_lower() }
+  let url = if sensitive { text } else { text.to_lower() }
   let n = url.length()
   let start = url.find("://").unwrap() + 3
-  let end = start + req.host.length()
+  let end = start + host.length()
   // Literal host/path rules dominate the independent benchmark corpus.
   if anchor is Host && !body.contains_any(chars="*^") {
     for i in start..<end {
@@ -97,29 +106,78 @@ fn reference_pattern(pattern : NetworkPattern, req : Request) -> Bool {
 }
 
 ///|
-fn reference_scan(rules : Array[Rule], req : Request) -> Evidence {
-  let mut block_line : Int32? = None
-  let mut allow_line : Int32? = None
+fn page_policy_linear(rules : Array[Rule], page : Page) -> PagePolicy {
+  let mut document = None
+  let mut elemhide = None
+  let mut generichide = None
+  let mut genericblock = None
   for r in rules {
-    if !reference_pattern(r.pattern, req) {
+    if !r.exception ||
+      r.party is Some(ThirdParty) ||
+      !reference_source(r.domains, page.host) ||
+      !reference_url(r.pattern, page.url, page.host) {
       continue
     }
-    if r.party is Some(p) && p != req.party {
+    if document is None && (r.mask & BIT_DOCUMENT) != 0U {
+      document = Some(r.line)
+    }
+    if elemhide is None && (r.mask & BIT_ELEMHIDE) != 0U {
+      elemhide = Some(r.line)
+    }
+    if generichide is None && (r.mask & BIT_GENERICHIDE) != 0U {
+      generichide = Some(r.line)
+    }
+    if genericblock is None && (r.mask & BIT_GENERICBLOCK) != 0U {
+      genericblock = Some(r.line)
+    }
+  }
+  {
+    document_allow_line: document,
+    elemhide_allow_line: elemhide,
+    generichide_allow_line: generichide,
+    genericblock_allow_line: genericblock,
+  }
+}
+
+///|
+fn explain_linear(rules : Array[Rule], req : Request) -> Evidence {
+  explain_with_policy_linear(rules, req, page_policy_linear(rules, req.page()))
+}
+
+///|
+fn explain_with_policy_linear(
+  rules : Array[Rule],
+  req : Request,
+  policy : PagePolicy,
+) -> Evidence {
+  let mut block_line = None
+  let mut allow_line = None
+  let subrequest = !(req.resource is Document)
+  let resource = 1U << resource_order().search(req.resource).unwrap()
+  for r in rules {
+    if (r.mask & resource) == 0U ||
+      (r.party is Some(p) && p != req.party) ||
+      !reference_source(r.domains, req.source) ||
+      !reference_pattern(r.pattern, req) {
       continue
     }
-    if (r.mask & req.resource.bit()) == 0U {
-      continue
-    }
-    if !reference_source(r.domains, req.source) {
-      continue
-    }
-    // parse_list keeps original input order, so the first match wins each slot.
     if r.exception {
       if allow_line is None {
         allow_line = Some(r.line)
       }
     } else if block_line is None {
+      if subrequest &&
+        policy.document_allow_line is None &&
+        policy.genericblock_allow_line is Some(_) &&
+        r.domains.all(d => d.excluded) {
+        continue
+      }
       block_line = Some(r.line)
+    }
+  }
+  if subrequest && policy.document_allow_line is Some(line) {
+    if allow_line is None || line < allow_line.unwrap() {
+      allow_line = Some(line)
     }
   }
   let decision : Decision = match (allow_line, block_line) {
@@ -128,6 +186,71 @@ fn reference_scan(rules : Array[Rule], req : Request) -> Evidence {
     _ => NoMatch
   }
   { decision, allow_line, block_line, }
+}
+
+///|
+fn cosmetics_linear(parsed : ParsedList, page : Page) -> CosmeticResult {
+  cosmetics_with_policy_linear(
+    parsed.cosmetic,
+    page,
+    page_policy_linear(parsed.network, page),
+  )
+}
+
+///|
+/// Collect exceptions in a separate pass. Preserve first active occurrence
+/// by walking the original input, without using any of the domain buckets.
+fn cosmetics_with_policy_linear(
+  rules : Array[CosmeticRule],
+  page : Page,
+  policy : PagePolicy,
+) -> CosmeticResult {
+  let selectors : Array[CosmeticMatch] = []
+  let suppressed_by_policy = policy.document_allow_line is Some(_) ||
+    policy.elemhide_allow_line is Some(_)
+  if !suppressed_by_policy {
+    let skip = []
+    for rule in rules {
+      if rule.exception && reference_source(rule.domains, page.host) {
+        skip.push(rule.selector)
+      }
+    }
+    for rule in rules {
+      if rule.exception ||
+        !reference_source(rule.domains, page.host) ||
+        (
+          policy.generichide_allow_line is Some(_) &&
+          rule.domains.all(d => d.excluded)
+        ) ||
+        skip.contains(rule.selector) {
+        continue
+      }
+      selectors.push({ selector: rule.selector, line: rule.line, })
+      skip.push(rule.selector)
+    }
+  }
+  { policy, selectors, suppressed_by_policy, }
+}
+
+///|
+fn resource_order() -> Array[ResourceType] {
+  [
+    Script,
+    Image,
+    Stylesheet,
+    Object,
+    XmlHttpRequest,
+    Subdocument,
+    Font,
+    Media,
+    WebSocket,
+    WebRtc,
+    Ping,
+    WebBundle,
+    Other,
+    Popup,
+    Document,
+  ]
 }
 
 ///|
@@ -154,85 +277,123 @@ fn[T] Generator::pick(self : Generator, values : Array[T]) -> T {
 
 ///|
 fn generated_case(gen : Generator, n : Int32) -> (Array[String], Request) {
-  let targets = [
-    "example.net", "cdn.example.net", "a.cdn.example.net", "ads.test", "img.ads.test",
-  ]
-  let paths = ["/", "/x", "/x/y?q=2", "/LOGIN.js", "/api%2Fv2", "/login.js.bak"]
-  let kinds : Array[ResourceType] = [
-    Script,
-    Image,
-    Stylesheet,
-    XmlHttpRequest,
-    Subdocument,
-    Other,
-  ]
-  let req = request(
+  let host = gen.pick([
+    "cdn.example.net", "img.cdn.example.net", "example.net", "ads.test", "badexample.net",
+    "12.34.56.78",
+  ])
+  let source = gen.pick([
+    "example.org", "shop.example.org", "a.shop.example.org", "b.a.shop.example.org",
+    "outside.test", "12.34.56.78",
+  ])
+  let path = gen.pick([
+    "/x", "/x/y?q=2", "/LOGIN.js", "/api%2Fv2", "/login.js.bak", "/banner42.js",
+    "/a/b?a=b",
+  ])
+  let page_path = gen.pick([
+    "/", "/news?v=1", "/news?v=2", "/LOGIN.js", "/ad/zone?x=1",
+  ])
+  let url = gen.pick(["https", "http", "wss"]) +
+    "://" +
+    host +
+    gen.pick(["", "", ":8080"]) +
+    path
+  let source_url = "https://" + source + gen.pick(["", "", ":8443"]) + page_path
+  let req = request_from_url(
     id=n.to_string(),
-    host=gen.pick([
-      "cdn.example.net", "a.cdn.example.net", "b.a.cdn.example.net", "ads.test",
-      "img.ads.test", "badexample.net", "elsewhere.org",
-    ]),
-    path=gen.pick(paths),
-    source=gen.pick([
-      "example.org", "shop.example.org", "a.shop.example.org", "b.a.shop.example.org",
-      "badexample.org", "other.test",
-    ]),
-    resource=gen.pick(kinds),
+    url~,
+    source_url~,
+    resource=resource_order()[n % 15],
     party=gen.pick([ThirdParty, FirstParty]),
   ).unwrap()
-  let lines : Array[String] = []
-  // Seed some lists with two matches and a parent/child collision. Others
-  // stay sparse so that NoMatch and isolated exceptions are well exercised.
-  match n % 6 {
+  let lines = [
+    "! synthetic", "", "##.slot", "example.org##.slot", "example.org,~shop.example.org,a.shop.example.org##.panel",
+  ]
+  let pattern = "||" + host + "^"
+  match gen.below(6) {
     0 => {
-      lines.push("||" + req.host + "^")
-      lines.push("@@||" + req.host + req.path)
+      lines.push(pattern)
+      lines.push("@@|" + url + "|")
     }
-    1 => lines.push("||" + req.host + "^")
-    2 => lines.push("@@||" + req.host + "^")
+    1 => lines.push(pattern)
+    2 => lines.push("@@" + pattern)
     3 => {
       lines.push("||example.net^")
       lines.push("||cdn.example.net^")
     }
+    4 => lines.push(pattern + "$popup,document")
     _ => ()
   }
-  let selectors = ["^", "^", "/", "/x", "/x/y", "/login.js", "/api%2fv2"]
-  let types = [
-    "script", "image", "stylesheet", "xmlhttprequest", "subdocument", "script,image",
+  let patterns = [
+    "login",
+    "x^y^q",
+    "LOGIN.js$match-case",
+    "||example.net^",
+    "||56.78^",
+    "||12.34.56.78:8080/",
+    "|https://*^x*",
+    "||*.net^*",
+    "a*b",
+    "ab",
+    "x*y?q=2|",
+    "||cdn.example.net/",
+    "||ads.test^",
+    "login.js|",
+    "/banner[0-9]+\\.js$/",
+    "/^https?:\\/\\/.*LOGIN/$match-case",
+    "*^a^b*",
+    "||" + host + "/x",
+    "|" + url + "|",
+    pattern,
+    path,
   ]
-  let domains = [
-    "example.org", "~shop.example.org", "example.org|~shop.example.org", "a.shop.example.org|~shop.example.org|example.org",
-    "~example.org|a.shop.example.org",
+  let options = [
+    "~image,script", "script,~image", "~image,popup", "document", "script,image",
+    "popup", "third-party", "~third-party", "match-case", "domain=example.org|~shop.example.org|a.shop.example.org",
+    "domain=a.shop.example.org|~shop.example.org|example.org,third-party", "domain=~example.org",
+    "domain=12.34.56.78",
   ]
-  let count = gen.below(14) + 1
-  for _ in 0..<count {
-    let choice = gen.below(12)
-    if choice == 0 {
-      lines.push("! comment")
-      continue
+  for _ in 0..<(3 + gen.below(6)) {
+    let marker = gen.pick(["", "", "@@"])
+    let pat = gen.pick(patterns)
+    let opt = if pat.has_suffix("$match-case") || gen.below(4) == 0 {
+      ""
+    } else {
+      "$" + gen.pick(options)
     }
-    if choice == 1 {
-      lines.push("")
-      continue
-    }
-    if choice == 2 && !lines.is_empty() {
-      lines.push(gen.pick(lines))
-      continue
-    }
-    let marker = if gen.below(3) == 0 { "@@||" } else { "||" }
-    let pattern = marker + gen.pick(targets) + gen.pick(selectors)
-    let opts = []
-    if gen.below(2) == 0 {
-      opts.push(gen.pick(types))
-    }
-    if gen.below(3) == 0 {
-      opts.push(gen.pick(["third-party", "~third-party"]))
-    }
-    if gen.below(2) == 0 {
-      opts.push("domain=" + gen.pick(domains))
-    }
-    let extra = if opts.is_empty() { "" } else { "$" + opts.iter().join(",") }
-    lines.push(pattern + extra)
+    lines.push(marker + pat + opt)
+  }
+  for _ in 0..<(1 + gen.below(3)) {
+    let target = gen.pick([
+      "|" + source_url + "|",
+      "||" + source + page_path,
+      "||example.org/news?v=1|",
+      "news^v=2|",
+      "||56.78^",
+      "ad*zone^x",
+      "LOGIN.js",
+      "/news\\?v=[12]$/",
+      "||" + source + "^",
+    ])
+    let opt = gen.pick([
+      "document", "elemhide", "generichide", "genericblock", "generichide,genericblock",
+      "document,genericblock", "elemhide,~third-party", "genericblock,domain=example.org|~shop.example.org|a.shop.example.org",
+      "document,third-party",
+    ])
+    lines.push("@@" + target + "$" + opt)
+  }
+  for _ in 0..<(2 + gen.below(4)) {
+    let scope = gen.pick([
+      "", source, "example.org", "~shop.example.org", "example.org,~shop.example.org,a.shop.example.org",
+      "12.34.56.78",
+    ])
+    lines.push(
+      scope +
+      gen.pick(["##", "#@#"]) +
+      gen.pick([".slot", ".panel", "#id", "div[data-x='a:b']"]),
+    )
+  }
+  if gen.below(3) == 0 {
+    lines.push(gen.pick(lines))
   }
   (lines, req)
 }
@@ -243,17 +404,35 @@ fn compare_scans(
   req : Request,
   state : UInt32,
 ) -> Evidence raise {
-  let (rules, _) = parse_list(text)
-  guard compile(text) is Ok(engine) else {
-    let (_, problems) = parse_list(text)
-    fail("invalid generated rules seed \{state} \{problems[0]}\n\{text}")
-  }
-  let actual = explain(engine, req)
-  let expected = reference_scan(rules, req)
-  if actual != expected {
+  let parsed = read_list(text, false)
+  guard !parsed.diagnostics.any(d => d.severity == Fatal) else {
     fail(
-      "case \{req.id} seed \{state} \{req}\n\{text}\nlinear \{expected}\nindexed \{actual}",
+      "invalid generated rules seed \{state} \{parsed.diagnostics[0]}\n\{text}",
     )
+  }
+  let engine = build_engine(parsed)
+  let rules = parsed.network
+  let source = req.page()
+  let actual = explain(engine, req)
+  let expected = explain_linear(rules, req)
+  let policy = page_policy_linear(rules, source)
+  let css = cosmetics_linear(parsed, source)
+  if actual != expected ||
+    page_policy(engine, source) != policy ||
+    cosmetics(engine, source) != css {
+    fail(
+      "case \{req.id} seed \{state} \{req}\n\{text}\nlinear \{expected} \{css}\nindexed \{actual} \{cosmetics(engine, source)}",
+    )
+  }
+  // A clean policy exercises selectors and direct evidence even when
+  // automatic evaluation would hide them under a document exception.
+  for p in [policy, PagePolicy::none()] {
+    if explain_with_policy(engine, req, p) !=
+      explain_with_policy_linear(rules, req, p) ||
+      cosmetics_with_policy(engine, source, p) !=
+      cosmetics_with_policy_linear(parsed.cosmetic, source, p) {
+      fail("explicit policy \{p}, case \{req.id}, seed \{state}\n\{text}")
+    }
   }
   actual
 }
@@ -290,7 +469,7 @@ test "10000 seeded cases and permutations preserve decisions and exact evidence"
   }
   // Freeze the corpus distribution across targets, including cases
   // where an exception and blocking rule both provide evidence.
-  assert_eq([blocks, allows, misses, overrides], [2655, 4037, 3308, 2417])
+  assert_eq([blocks, allows, misses, overrides], [2015, 5498, 2487, 3290])
 }
 
 ///|

@@ -25,7 +25,7 @@ test "every matching IPv4 anchor reaches evaluation even in promoted buckets" {
         assert_true(visited.contains(rule.line))
       }
     }
-    assert_eq(explain(engine, req), reference_scan(rules, req))
+    assert_eq(explain(engine, req), explain_linear(rules, req))
   }
 }
 
@@ -74,7 +74,7 @@ test "path buckets keep all matching prefixes, tied rules and suffix ancestors" 
         })
         .map(r => r.line)
       assert_eq(actual, expected)
-      assert_eq(explain(engine, req), reference_scan(rules, req))
+      assert_eq(explain(engine, req), explain_linear(rules, req))
     }
   }
 }
@@ -131,7 +131,7 @@ test "large path buckets agree with independent scans before and after permutati
           .filter(r => req.path.to_lower().find(r.prefix) == Some(0))
           .map(r => r.line)
         assert_eq(actual, expected)
-        assert_eq(explain(engine, req), reference_scan(rules, req))
+        assert_eq(explain(engine, req), explain_linear(rules, req))
       }
     }
   }
@@ -162,7 +162,7 @@ test "a shared path retains all 10000 source-specific rules" {
     candidates(engine, req, _ => count += 1)
     assert_eq(count, 10000)
     let result = explain(engine, req)
-    assert_eq(result, reference_scan(rules, req))
+    assert_eq(result, explain_linear(rules, req))
     assert_eq(result.block_line, Some(1))
     if source == "s9999.example.org" {
       assert_true(result.decision is Allow)
@@ -239,7 +239,7 @@ test "repeated URL triples never revisit postings or hide earlier evidence" {
         assert_eq(hits, 1)
       }
     }
-    assert_eq(explain(engine, req), reference_scan(rules, req))
+    assert_eq(explain(engine, req), explain_linear(rules, req))
     assert_eq(
       page_policy(engine, req.page()).generichide_allow_line,
       if path == "/other" {
