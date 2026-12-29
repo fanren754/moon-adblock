@@ -111,8 +111,8 @@ pub fn request(
 }
 
 ///|
-fn valid_host(name : String) -> Bool {
-  if name.length() > 253 || !name.contains(".") {
+fn valid_host(name : String, allow_single~ : Bool = false) -> Bool {
+  if name.length() > 253 || (!allow_single && !name.contains(".")) {
     return false
   }
   let mut final_has_letter = false

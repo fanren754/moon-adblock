@@ -35,7 +35,9 @@ fn parse_domains(
     if domain.contains("*") {
       return Err(fatal(UnsupportedDomain, line, pos))
     }
-    if !valid_host(domain.to_owned()) {
+    // A scope may name a single DNS suffix even though URLs must have
+    // multi-label hosts. Numeric suffixes still require a complete IPv4.
+    if !valid_host(domain.to_owned(), allow_single=true) {
       return Err(fatal(InvalidDomain, line, pos))
     }
     let name = domain.to_lower().to_owned()
@@ -156,8 +158,14 @@ fn parse_rule(
   if !importing && mask == 0U {
     return Err(fatal(ConflictingOption, line, last_type))
   }
+  // ABP permits a domain-scoped option list with no URL constraint.
+  let raw = if target.is_empty() && !domains.is_empty() {
+    "*"[:]
+  } else {
+    target
+  }
   let (compiled, host, prefix) = match
-    compile_pattern(target, sensitive, line, col) {
+    compile_pattern(raw, sensitive, line, col, importing) {
     Ok(value) => value
     Err(d) => return Err(d)
   }

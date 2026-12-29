@@ -37,6 +37,7 @@ fn compile_pattern(
   sensitive : Bool,
   line : Int32,
   column : Int32,
+  importing : Bool,
 ) -> Result[(NetworkPattern, String, String), Diagnostic] {
   if raw.length() > 1 && raw.has_prefix("/") && raw.has_suffix("/") {
     return match
@@ -58,8 +59,16 @@ fn compile_pattern(
   if body.is_empty() {
     return Err(fatal(UnsupportedRule, line, column))
   }
+  // Imported filters can contain a literal pipe between URL characters.
+  // Keep strict mode's typo check and reject adjacent extra anchors.
+  let literal_pipes = importing &&
+    !body.has_prefix("|") &&
+    !body.has_suffix("|")
   if body.find_by(c => {
-      !c.is_ascii_graphic() || c == '|' || c == '#' || c == '\\'
+      !c.is_ascii_graphic() ||
+      (c == '|' && !literal_pipes) ||
+      c == '#' ||
+      c == '\\'
     })
     is Some(pos) {
     return Err(fatal(UnsupportedRule, line, column + offset + pos))

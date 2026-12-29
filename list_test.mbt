@@ -108,3 +108,51 @@ test "long domain exceptions survive import and UTF-16 overflow is accounted" {
   )
   assert_true(@moon_adblock.decide(report.engine, sample()) is Allow)
 }
+
+///|
+test "scoped option-only rules and single DNS labels retain all conditions" {
+  let report = @moon_adblock.compile_list(
+    "$script,third-party,domain=org|~other.org\n@@$generichide,domain=shop.example.org\norg##.badge\nshop.example.org#@#.badge",
+  )
+  assert_true(report.complete)
+  assert_eq(report.stats.allowing, 1)
+  assert_eq(report.stats.blocking, 1)
+  assert_eq(report.stats.skipped_exceptions, 0)
+  let engine = report.engine
+  assert_true(@moon_adblock.decide(engine, sample()) is Block)
+  assert_true(
+    @moon_adblock.decide(engine, sample(source="other.org")) is NoMatch,
+  )
+  assert_true(@moon_adblock.decide(engine, sample(kind=Image)) is NoMatch)
+  assert_true(@moon_adblock.decide(engine, sample(party=FirstParty)) is NoMatch)
+  let css = @moon_adblock.cosmetics(engine, sample().page())
+  assert_eq(css.policy.generichide_allow_line, Some(2))
+  assert_true(css.selectors.is_empty())
+  assert_eq(
+    @moon_adblock.cosmetics(engine, sample(source="other.org").page()).selectors.length(),
+    1,
+  )
+  for
+    bad in [
+      "$script", "@@$generichide", "123##.x", "x$domain=~", "x$domain=-test",
+    ] {
+    assert_false(@moon_adblock.compile_list(bad).complete)
+  }
+}
+
+///|
+test "import matches a literal interior pipe without loosening strict validation" {
+  let text = "/news|daily*story|"
+  let report = @moon_adblock.compile_list(text)
+  assert_true(report.complete)
+  assert_true(
+    @moon_adblock.decide(report.engine, sample(path="/news|daily/story"))
+    is Block,
+  )
+  assert_true(
+    @moon_adblock.decide(report.engine, sample(path="/news/daily/story"))
+    is NoMatch,
+  )
+  assert_true(@moon_adblock.compile(text) is Err(_))
+  assert_false(@moon_adblock.compile_list("|||").complete)
+}
