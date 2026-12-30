@@ -3,17 +3,18 @@
 [简体中文](README.md) | **English**
 
 [![MoonBit CI](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml/badge.svg)](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml)
-[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-0.2.0-blue)](https://mooncakes.io/docs/fanren754/moon_adblock)
+[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-0.2.1-blue)](https://mooncakes.io/docs/fanren754/moon_adblock)
+[![Playground](https://img.shields.io/badge/playground-browser%20studio-orange)](https://fanren754.github.io/moon-adblock/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![Targets](https://img.shields.io/badge/targets-wasm%20%7C%20wasm--gc%20%7C%20js%20%7C%20native-purple)](.github/workflows/ci.yml)
 
 Delete one exception rule and which legitimate scripts break? Add a page-level exemption and which CSS selectors disappear? `moon-adblock` evaluates the same batch of requests and pages against two filter lists, returning every decision or selector change with its original 1-based line numbers.
 
-`fanren754/moon_adblock` v0.2.0 is available via `moon add fanren754/moon_adblock` ([API docs on mooncakes.io](https://mooncakes.io/docs/fanren754/moon_adblock)). It is implemented in pure MoonBit (zero FFI, no network I/O) with only the MoonBit standard library and [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp).
+`fanren754/moon_adblock` v0.2.1 is available via `moon add fanren754/moon_adblock` ([API docs on mooncakes.io](https://mooncakes.io/docs/fanren754/moon_adblock), [Browser Playground](https://fanren754.github.io/moon-adblock/)). It is implemented in pure MoonBit (zero FFI, no network I/O) with only the MoonBit standard library and [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp).
 
 | Verification Highlight | Measured Result |
 | --- | --- |
-| Tests & coverage | On Windows, **251/251 passed** per target in both debug and release with zero warnings and **100% root-library line coverage**. CI runs both modes on Ubuntu, macOS and Windows |
+| Tests & coverage | **260/260 passed** per target in both debug and release with zero warnings and **100% root-library line coverage**. CI runs both modes plus browser module smoke tests on Ubuntu, macOS and Windows |
 | Independent Oracles | **20,800** seeded linear full-scan differential checks + MADB v1 round-trips; eyeo `adblockpluscore` **109/109**; Ghostery `2.20.3` **34 aligned + 4 documented diffs** |
 | Real Subscription Audit | EasyList (`86,492` lines, **0 invalid**) & EasyPrivacy (`58,047` lines) mutually exclusive census + 30 real regexes × 16 inputs = **480/480** across all 4 backends |
 | Native Speedups (5-Round Medians) | Same-host paths **1,325×**, generic wildcard/substring trigram index **411×**, domain-indexed CSS **210×**, MADB v1 snapshot load **1.26×–2.46×** faster than text `compile` |
@@ -23,7 +24,20 @@ Delete one exception rule and which legitimate scripts break? Add a page-level e
 - **Explicit Diagnostics & Replay**: strict all-or-nothing `compile`, explicit partial `compile_list` with mutually exclusive `ListStats` and `skipped_exceptions`, UTF-16 caret source formatters (`format_diagnostic`, `format_report`, `format_changes`, `format_cosmetic_changes`), and injectable `PublicSuffix` / caller-loaded `SuffixTable`.
 - **Sound 3-Tier Index & MADB v1 Snapshots**: host suffix buckets + 32-rule path-prefix binary search + zero-allocation packed-int rarest mandatory trigram inverted index + fallback bucket, plus deterministic checksummed binary snapshots (`Engine::to_bytes` / `Engine::from_bytes`) with zero-allocation validation on load.
 
-[Architecture & Wire Format (ZH)](docs/architecture.md) · [Compatibility & Census (ZH)](docs/compatibility.md) · [Native 5-Round Benchmarks (ZH)](docs/benchmarks.md) · [Public Interface](pkg.generated.mbti) · [Changelog](CHANGELOG.md) · [Agent Guide](AGENTS.md)
+[Browser Playground](https://fanren754.github.io/moon-adblock/) · [Architecture & Wire Format (ZH)](docs/architecture.md) · [Compatibility & Census (ZH)](docs/compatibility.md) · [Native 5-Round Benchmarks (ZH)](docs/benchmarks.md) · [Public Interface](pkg.generated.mbti) · [Changelog](CHANGELOG.md) · [Agent Guide](AGENTS.md)
+
+## Interactive Browser Playground
+
+A zero-backend browser studio (`web/`) powered directly by the compiled MoonBit engine ([cmd/web/main.mbt](cmd/web/main.mbt) → `web/engine.js`, zero external CDNs, excluded from published `mooncakes.io` tarballs via [.moonignore](.moonignore)). Includes 4 realistic presets, live Old vs. New rule diffing, 15 ABP resource types, PSL party resolution, CSS `#@#` hiding/exception provenance, UTF-16 `^` diagnostics, and a live MADB v1 binary snapshot round-trip inspector.
+
+- Live page (built and deployed by [.github/workflows/pages.yml](.github/workflows/pages.yml)): https://fanren754.github.io/moon-adblock/
+- Local rebuild and preview:
+
+```sh
+bash scripts/build-web.sh
+node scripts/smoke-web.mjs
+python3 -m http.server -d web 8080
+```
 
 ## Try the Offline Showcases
 

@@ -2,6 +2,20 @@
 
 All notable changes to `fanren754/moon_adblock` are documented in this file.
 
+## [0.2.1] - 2026-12-30
+
+### Added
+- **CSS `#@#` Exception Line Provenance**:
+  - Added `CosmeticException`, `CosmeticExplanation`, `explain_cosmetics`, `explain_cosmetics_with_policy`, and `format_cosmetic_explanation` to trace both the earliest matching `##` hiding line and the earliest matching `#@#` exception line (including standalone `#@#` exceptions and `$generichide` / `$document` / `$elemhide` policy interaction).
+  - Extended all 20,800 seeded linear full-scan differential checks and MADB v1 snapshot round-trips to verify `explain_cosmetics` field-for-field.
+- **`PageSession` Ergonomics**:
+  - Added `PageSession`, `Engine::session`, `PageSession::child`, and `decide` / `explain` / `cosmetics` / `explain_cosmetics` for single-pass page policy reuse and explicit multi-frame iframe inheritance.
+- **Interactive Browser Playground**:
+  - Added `cmd/web/` (`pkgtype(kind: "foreign_library")` compiling the real MoonBit engine to a zero-dependency browser ES module `web/engine.js`) with `web/` studio UI (4 interactive presets, live diffing, CSS `#@#` provenance, `^` caret diagnostics, MADB v1 snapshot inspector, Chinese/English + dark/light modes), `scripts/build-web.sh`, `scripts/smoke-web.mjs`, `.moonignore` (excluding `/web/` and `/scripts/` from published packages), and `.github/workflows/pages.yml` for GitHub Pages deployment.
+- **Release-Mode 3-OS CI**:
+  - Upgraded `.github/workflows/ci.yml` to run both `moon test --deny-warn --target all` and `moon test --deny-warn --target all --release` across `ubuntu-latest`, `macos-latest`, and `windows-latest`, plus browser bundle build and smoke tests.
+  - Maintained **100% root-library line coverage** (`All source files are fully covered`) across **260** tests per backend.
+
 ## [0.2.0] - 2026-12-30
 
 First public release on [mooncakes.io](https://mooncakes.io/docs/fanren754/moon_adblock).

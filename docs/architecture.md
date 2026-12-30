@@ -154,6 +154,7 @@ flowchart LR
 | `page.mbt`、`cosmetic.mbt` | 页面策略、`PageSession`、CSS 解析、域索引、选择器与例外证据、集合比较 |
 | `snapshot.mbt`、`replay.mbt`、`format.mbt` | 快照读写、网络重放、诊断和变化报告 |
 | `cmd/demo/main.mbt`、`cmd/audit/main.mbt` | 四个匹配场景、候选订阅审计 |
+| `cmd/web/main.mbt`、`cmd/web/web_test.mbt`、`web/` | 浏览器 ES 模块桥接（`evaluate_playground` / `version`）与零后端交互演练场（`web/` 经 `.moonignore` 排除于发包之外） |
 | `readme_test.mbt`、`tools/verify_readme.py` | 在四后端编译执行快速上手测试，并在 CI 中核对 README 代码块与测试源码逐字一致 |
 | `api_test.mbt`、`moon_adblock_test.mbt`、`boundaries_test.mbt` | 公开类型与输出、端到端行为、输入边界 |
 | `list_test.mbt`、`resource_test.mbt`、`pattern_test.mbt` | 导入统计、按序类型运算、模式与正则 |

@@ -3,17 +3,18 @@
 **简体中文** | [English](README.en.md)
 
 [![MoonBit CI](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml/badge.svg)](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml)
-[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-0.2.0-blue)](https://mooncakes.io/docs/fanren754/moon_adblock)
+[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-0.2.1-blue)](https://mooncakes.io/docs/fanren754/moon_adblock)
+[![Playground](https://img.shields.io/badge/playground-browser%20studio-orange)](https://fanren754.github.io/moon-adblock/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![Targets](https://img.shields.io/badge/targets-wasm%20%7C%20wasm--gc%20%7C%20js%20%7C%20native-purple)](.github/workflows/ci.yml)
 
 删掉一条例外，哪些脚本会被误拦？给页面增加豁免，哪些选择器会消失？`moon-adblock` 把同一批请求和页面交给两份规则表，返回发生变化的决策、选择器和对应行号。
 
-`fanren754/moon_adblock` v0.2.0，可通过 `moon add fanren754/moon_adblock` 安装（文档页见 [mooncakes.io](https://mooncakes.io/docs/fanren754/moon_adblock)）。运行依赖仅含 MoonBit 标准库和 [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp)，纯 MoonBit 零 FFI，规则与请求均由调用方提供，库本身不联网。
+`fanren754/moon_adblock` v0.2.1，可通过 `moon add fanren754/moon_adblock` 安装（文档页见 [mooncakes.io](https://mooncakes.io/docs/fanren754/moon_adblock)，浏览器交互演练场见 [Browser Playground](https://fanren754.github.io/moon-adblock/)）。运行依赖仅含 MoonBit 标准库和 [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp)，纯 MoonBit 零 FFI，规则与请求均由调用方提供，库本身不联网。
 
 | 核心实测指标 | 结果 |
 | --- | --- |
-| 测试与覆盖率 | Windows 本地四后端 Debug 和 Release 各 **251/251 通过（0 警告）**，核心库 **100% 行覆盖**。CI 在 Ubuntu、macOS、Windows 上运行两种模式 |
+| 测试与覆盖率 | 四后端 Debug 和 Release 各 **260/260 通过（0 警告）**，核心库 **100% 行覆盖**。CI 在 Ubuntu、macOS、Windows 上运行两种模式并冒烟验证浏览器模块 |
 | 独立一致性核对 | **20,800 次**固定种子全扫差分 + MADB v1 往返；eyeo core **109/109**；Ghostery 2.20.3 **34 一致 + 4 记录差异** |
 | 真实订阅内存审计 | EasyList（86,492 行，**0 非法行**）& EasyPrivacy（58,047 行）互斥分类 + 30 条真实正则 × 16 样本四后端 480/480 |
 | Native 索引与冷启动 | 同域分散路径 **1,325×**、通用通配规则 **411×**、分域 CSS **210×**；MADB v1 快照加载提速 **1.26×–2.46×** |
@@ -24,7 +25,20 @@
 - **索引**按主机和路径前缀缩小候选集。通用普通模式选择最稀有的必现 ASCII 三元组，正则和短模式保留全扫。CSS 按正向来源域建表。
 - **二进制快照**保存已接受的规则和行号。加载时验证 MADB v1 头、校验和与字段，重建索引并重新检查正则。订阅的完整性和诊断需另行保存。
 
-[架构与快照格式](docs/architecture.md) · [兼容性与整表审计](docs/compatibility.md) · [Native 五轮基准](docs/benchmarks.md) · [公开接口](pkg.generated.mbti) · [变更日志](CHANGELOG.md) · [Agent 接入指南](AGENTS.md) · [演示源码](cmd/demo/main.mbt)
+[在线交互演练场](https://fanren754.github.io/moon-adblock/) · [架构与快照格式](docs/architecture.md) · [兼容性与整表审计](docs/compatibility.md) · [Native 五轮基准](docs/benchmarks.md) · [公开接口](pkg.generated.mbti) · [变更日志](CHANGELOG.md) · [Agent 接入指南](AGENTS.md) · [演示源码](cmd/demo/main.mbt)
+
+## 浏览器交互演练场
+
+仓库内置零后端浏览器演练场（`web/`），直接调用由 [cmd/web](cmd/web/main.mbt) 编译出的 MoonBit 引擎模块（`web/engine.js`，不依赖外部 CDN，已通过 [.moonignore](.moonignore) 与 `mooncakes.io` 发包隔离）。提供 4 套一键预设，可实时修改旧/新规则表、切换 15 种资源类型和 PSL 自动推导，即时查看网络决策回归、CSS `#@#` 隐藏与例外行溯源、带 `^` 箭头的源码诊断报告和 MADB v1 二进制快照往返校验。
+
+- 在线访问（由 [.github/workflows/pages.yml](.github/workflows/pages.yml) 自动构建部署）：https://fanren754.github.io/moon-adblock/
+- 本地重建与预览：
+
+```sh
+bash scripts/build-web.sh
+node scripts/smoke-web.mjs
+python3 -m http.server -d web 8080
+```
 
 ## 先跑一次
 
