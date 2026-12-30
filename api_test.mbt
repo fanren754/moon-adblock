@@ -27,3 +27,38 @@ test "public value equality and human-readable evidence" {
   )
   assert_eq(@moon_adblock.compare(old, block, [req])[0].before, e)
 }
+
+///|
+test "Show exposes the values behind network and cosmetic decisions" {
+  let req = sample()
+  let page = req.page()
+  let old = @moon_adblock.compile("").unwrap()
+  let report = @moon_adblock.compile_list(
+    "||example.net^\n##.slot\nbad$unknown",
+  )
+  let change = @moon_adblock.compare(old, report.engine, [req])[0]
+  let css = @moon_adblock.cosmetics(report.engine, page)
+  let diff = @moon_adblock.compare_cosmetics(old, report.engine, [page])[0]
+  let d = report.diagnostics[0]
+  let suffixes = @moon_adblock.SuffixTable::parse("org")
+  assert_eq(Show::to_string(req.resource), "Script")
+  assert_eq(Show::to_string(req.party), "ThirdParty")
+  assert_eq(Show::to_string(change.after.decision), "Block")
+  assert_eq(
+    Show::to_string(@moon_adblock.RequestError::InvalidSource),
+    "InvalidSource",
+  )
+  assert_eq(Show::to_string(d.code), "UnsupportedOption")
+  assert_eq(Show::to_string(d.severity), "Fatal")
+  assert_true(Show::to_string(d).contains("line: 3"))
+  assert_true(Show::to_string(req).contains(req.url))
+  assert_true(Show::to_string(change.after).contains("block_line: Some(1)"))
+  assert_true(Show::to_string(change).contains(req.id))
+  assert_true(Show::to_string(page).contains(page.url))
+  assert_true(Show::to_string(css.policy).contains("elemhide_allow_line"))
+  assert_true(Show::to_string(report.stats).contains("cosmetic_hiding: 1"))
+  assert_true(Show::to_string(css.selectors[0]).contains(".slot"))
+  assert_true(Show::to_string(css).contains(".slot"))
+  assert_true(Show::to_string(diff).contains(".slot"))
+  assert_true(Show::to_string(suffixes).contains("rule_count: 1"))
+}

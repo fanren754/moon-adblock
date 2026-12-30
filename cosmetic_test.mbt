@@ -1,4 +1,14 @@
 ///|
+test "a single hash stays in the network parser and reports its original column" {
+  let text = "example.org#foo\nexample.org###foo"
+  let report = @moon_adblock.compile_list(text)
+  assert_true(
+    report.diagnostics is [{ code: UnsupportedRule, line: 1, column: 12, .. }],
+  )
+  assert_eq(selector_names(report.engine, "https://example.org"), ["#foo"])
+}
+
+///|
 fn selector_names(e : @moon_adblock.Engine, url : String) -> Array[String] {
   @moon_adblock.cosmetics(e, make_page(url)).selectors.map(item => item.selector)
 }
@@ -8,7 +18,8 @@ test "native CSS survives both compilers with exact text, order and earliest lin
   let css = [
     ".card:has(> [data-ad]):not(.pinned)", "section :is(.a, .b) + :where(aside, footer)",
     "#badge ~ [href^='https://a.test/#id']", "[title=\":remove()\"]", ".label\\:style",
-    ".标记[data-emoji='😀']",
+    ".标记[data-emoji='😀']", "a[title=':ReMoVe()']", ".label\\:STYLE(x)", "div:REMOVE-more(x)",
+    ".Ad:HAS(.X)", "span:if", "div:if1(x)",
   ]
   let rules = css.map(s => "##  " + s)
   rules.push("shop.test##" + css[0])
@@ -18,14 +29,18 @@ test "native CSS survives both compilers with exact text, order and earliest lin
   let report = @moon_adblock.compile_list(text)
   assert_true(report.complete)
   assert_eq(report.stats.duplicates, 1)
-  for engine in [@moon_adblock.compile(text).unwrap(), report.engine] {
+  let restored = @moon_adblock.Engine::from_bytes(report.engine.to_bytes()).unwrap()
+  for engine in [@moon_adblock.compile(text).unwrap(), report.engine, restored] {
     let result = @moon_adblock.cosmetics(engine, make_page("https://shop.test"))
     assert_eq(result.selectors.map(s => s.selector), css)
-    assert_eq(result.selectors.map(s => s.line), [1, 2, 3, 4, 5, 6])
+    assert_eq(
+      result.selectors.map(s => s.line),
+      Array::makei(css.length(), i => i + 1),
+    )
     assert_false(result.suppressed_by_policy)
-    assert_eq(@moon_adblock.rule_count(engine), 8)
+    assert_eq(@moon_adblock.rule_count(engine), css.length() + 2)
     assert_eq(@moon_adblock.network_rule_count(engine), 0)
-    assert_eq(@moon_adblock.cosmetic_rule_count(engine), 8)
+    assert_eq(@moon_adblock.cosmetic_rule_count(engine), css.length() + 2)
   }
 }
 
@@ -132,16 +147,18 @@ test "selector diff ignores moved lines, preserves page order and uses each engi
 test "procedural selectors, scriptlets, actions and extended separators never reach CSS" {
   let selectors = [
     "+js(stub)", "^script", "^responseheader(x-test)", "div:-abp-has(.x)", "div:HAS-TEXT(a)",
-    ":is(a:remove())", "div{display:none}", "div:remove/**/()",
+    ":is(a:remove())", "div{display:none}", "div:remove/**/()", "+Js(stub)", "p:-AbP-foo",
+    "p:-eXT-foo", ".标记:ReMoVe \t(x)",
   ]
   for
     name in [
       "style", "remove", "remove-attr", "remove-class", "has-text", "matches-css",
       "matches-css-before", "matches-css-after", "matches-path", "matches-attr",
       "matches-prop", "matches-media", "min-text-length", "xpath", "upward", "watch-attr",
-      "others",
+      "others", "if", "if-not", "contains", "nth-ancestor",
     ] {
     selectors.push("div:" + name + "(x)")
+    selectors.push("div:" + name.to_upper() + "(x)")
   }
   let lines = []
   for selector in selectors {

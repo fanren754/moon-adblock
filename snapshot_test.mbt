@@ -118,6 +118,10 @@ fn expect_snapshot_error(
 
 ///|
 test "every proper prefix, header fields and a flipped payload bit" {
+  assert_eq(
+    Show::to_string(@moon_adblock.SnapshotError::ChecksumMismatch),
+    "ChecksumMismatch",
+  )
   let bytes = @moon_adblock.compile(
       "||example.net^$script\n@@/ad[0-9]+/\n##.slot",
     )
@@ -215,6 +219,15 @@ test "valid checksum cannot forge indices, tags, line numbers, masks or index hi
     framed(b"\x01\x06+js(x)\x00\x01\x01\x00\x01\x00"),
     CorruptPayload,
   )
+  for
+    payload in [
+      b"\x01\x06+Js(x)\x00\x01\x01\x00\x01\x00", // mixed-case scriptlet
+       b"\x01\x03A.b\x00\x01\x01\x02\x01\x01\x01\x00", // uppercase scope
+       b"\x01\x01Z\x01\x01\x00\x01\x01\x00\x00\x00\x00", // insensitive body
+       b"\x03\x05A.B/X\x03a.b\x02/X\x01\x01\x24\x01\x01\x02\x03\x00\x00", // noncanonical hint
+    ] {
+    expect_snapshot_error(framed(payload), CorruptPayload)
+  }
 }
 
 ///|
@@ -238,6 +251,44 @@ test "regex source always goes through the syntax and expansion budgets" {
       InvalidRegex,
     )
   }
+}
+
+///|
+/// Repeat one record with increasing physical lines and a shared pool entry.
+fn repeated_records(count : Int32, fields : Bytes) -> Bytes {
+  let records = @buffer.Buffer()
+  records.write_leb128(count.reinterpret_as_uint())
+  for i in 0..<count {
+    records.write_leb128((i + 1).reinterpret_as_uint())
+    records.write_bytesview(fields)
+  }
+  records.to_bytes()
+}
+
+///|
+test "regex expansion budget counts every use of the same valid pattern" {
+  // Each group costs 512 (508 copies, two parentheses, two quantifiers).
+  // The outer {0} keeps the compiled VM tiny without discounting the precheck.
+  let body = b"(?:a{508}){0}".repeat(8)
+  let pool = b"\x01" + Bytes::from_array([body.length().to_byte()]) + body
+  fn snapshot(n : Int32) -> Bytes {
+    framed(pool + repeated_records(n, b"\x30\x01\x01\x00\x00\x00") + b"\x00")
+  }
+  let engine = @moon_adblock.Engine::from_bytes(snapshot(256)).unwrap()
+  assert_eq(@moon_adblock.network_rule_count(engine), 256)
+  expect_snapshot_error(snapshot(257), InvalidRegex)
+}
+
+///|
+test "expanded references accept exactly 2^26 UTF-16 units and reject the next use" {
+  // One 2^16-unit selector, zero network rules, five bytes per CSS rule at most.
+  let pool = b"\x01\x80\x80\x04" + b"x".repeat(65536) + b"\x00"
+  fn snapshot(n : Int32) -> Bytes {
+    framed(pool + repeated_records(n, b"\x00\x01\x00"))
+  }
+  let engine = @moon_adblock.Engine::from_bytes(snapshot(1024)).unwrap()
+  assert_eq(@moon_adblock.cosmetic_rule_count(engine), 1024)
+  expect_snapshot_error(snapshot(1025), CorruptPayload)
 }
 
 ///|

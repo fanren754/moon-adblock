@@ -1,4 +1,24 @@
 ///|
+test "a structured request distinguishes invalid sources from invalid targets" {
+  for source in ["single", "bad..org", "01.2.3.4", "a".repeat(64) + ".org"] {
+    assert_true(
+      @moon_adblock.request(
+        id="source",
+        host="cdn.example.net",
+        path="/",
+        source~,
+        resource=Script,
+        party=ThirdParty,
+      )
+      is Err(InvalidSource),
+    )
+  }
+  let limit = "a".repeat(63)
+  let name = (limit + ".").repeat(3) + "z".repeat(61)
+  assert_eq(sample(source=name).source, name)
+}
+
+///|
 test "request IDs reject blank and embedded control characters" {
   for id in ["", "   ", "\t\r\n", "\u{3000}"] {
     let value = @moon_adblock.request(
@@ -158,4 +178,44 @@ test "reserved directives report original columns and preserve other diagnostics
   ).unwrap()
   assert_eq(@moon_adblock.rule_count(ok), 1)
   assert_eq(@moon_adblock.explain(ok, sample()).block_line, Some(3))
+}
+
+///|
+test "request enforces the 253-character DNS host ceiling" {
+  let label = "a".repeat(60)
+  // 4 * 60 + 3 dots + ".co" (3) = 246 -> pad final label to exact 253 and 254.
+  let max_host = label +
+    "." +
+    label +
+    "." +
+    label +
+    "." +
+    label +
+    "." +
+    "b".repeat(9)
+  assert_eq(max_host.length(), 253)
+  assert_true(
+    @moon_adblock.request(
+      id="max-host",
+      host=max_host,
+      path="/",
+      source="shop.example.org",
+      resource=Script,
+      party=ThirdParty,
+    )
+    is Ok(_),
+  )
+  let too_long = max_host + "b"
+  assert_eq(too_long.length(), 254)
+  assert_eq(
+    @moon_adblock.request(
+      id="long-host",
+      host=too_long,
+      path="/",
+      source="shop.example.org",
+      resource=Script,
+      party=ThirdParty,
+    ),
+    Err(InvalidHost),
+  )
 }

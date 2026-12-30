@@ -105,6 +105,26 @@ test "indexed and fallback rules retain both original evidence lines" {
 }
 
 ///|
+test "regex escape errors identify the class or the offending escape" {
+  let diagnostics = @moon_adblock.inspect("/[\\/\n/[\\1]/\n/a\\/")
+  assert_true(
+    diagnostics
+    is [
+      { code: InvalidRegex, line: 1, column: 2, .. },
+      { code: UnsupportedRegex, line: 2, column: 3, .. },
+      { code: InvalidRegex, line: 3, column: 3, .. },
+    ],
+  )
+}
+
+///|
+test "lazy quantifiers consume their modifier and still enforce the lower bound" {
+  assert_true(hit("/a+?b$/", "https://x.test/aaab"))
+  assert_false(hit("/a+?b$/", "https://x.test/b"))
+  assert_true(hit("/a*?b$/", "https://x.test/b"))
+}
+
+///|
 test "regular expression syntax and complexity are rejected before activation" {
   for
     pattern in [
