@@ -14,6 +14,78 @@ fn selector_names(e : @moon_adblock.Engine, url : String) -> Array[String] {
 }
 
 ///|
+test "unconditional hides keep the first trimmed selector and return a private copy" {
+  let engine = @moon_adblock.compile("##.ad\n## .ad\n##.footer").unwrap()
+  let page = make_page("https://news.test")
+  let matches = @moon_adblock.cosmetics(engine, page).selectors
+  assert_true(
+    matches
+    is [{ selector: ".ad", line: 1, }, { selector: ".footer", line: 3, }],
+  )
+  matches[0] = matches[1]
+  matches.clear()
+  assert_eq(@moon_adblock.cosmetics(engine, page).selectors.map(m => m.line), [
+    1, 3,
+  ])
+}
+
+///|
+test "scoped hides merge before, between and after generic hides by earliest line" {
+  let engine = @moon_adblock.compile(
+    [
+      "news.test##.first", "##.a", "news.test##.middle", "##.first", "##.b", "news.test##.a",
+      "news.test##.last",
+    ]
+    .iter()
+    .join("\n"),
+  ).unwrap()
+  let css = @moon_adblock.cosmetics(engine, make_page("https://news.test"))
+  assert_eq(css.selectors.map(m => (m.selector, m.line)), [
+    (".first", 1),
+    (".a", 2),
+    (".middle", 3),
+    (".b", 5),
+    (".last", 7),
+  ])
+}
+
+///|
+test "exceptions trace the earliest eligible hide across both generic and domain rules" {
+  let engine = @moon_adblock.compile(
+    [
+      "##.ad", "news.test##.both", "##.both", "#@#.ad", "#@#.both", "~other.test##.negative",
+      "news.test##.local", "@@||news.test/private$generichide",
+    ]
+    .iter()
+    .join("\n"),
+  ).unwrap()
+  let open = @moon_adblock.explain_cosmetics(
+    engine,
+    make_page("https://news.test"),
+  )
+  assert_eq(open.active.map(m => m.line), [6, 7])
+  assert_true(
+    open.exempted
+    is [
+      { selector: ".ad", hide_line: Some(1), allow_line: 4, },
+      { selector: ".both", hide_line: Some(2), allow_line: 5, },
+    ],
+  )
+  let limited = @moon_adblock.explain_cosmetics(
+    engine,
+    make_page("https://news.test/private"),
+  )
+  assert_true(limited.active is [{ selector: ".local", line: 7, }])
+  assert_true(
+    limited.exempted
+    is [
+      { selector: ".ad", hide_line: None, allow_line: 4, },
+      { selector: ".both", hide_line: Some(2), allow_line: 5, },
+    ],
+  )
+}
+
+///|
 test "native CSS survives both compilers with exact text, order and earliest lines" {
   let css = [
     ".card:has(> [data-ad]):not(.pinned)", "section :is(.a, .b) + :where(aside, footer)",

@@ -201,16 +201,22 @@ fn parse_cosmetic(
 }
 
 ///|
-/// Generic rules include negative-only scopes. Every other rule can only
-/// apply under one of its positive domains.
+/// Both text compilation and MADB decoding supply rules in line order.
+/// Keep the first unconditional hide for each selector in that order.
 priv struct CosmeticIndex {
-  generic : Array[CosmeticRule]
+  unconditional_hide : Array[CosmeticMatch]
+  unconditional_hide_lines : Map[String, Int32]
+  generic_scoped_hide : Array[CosmeticRule]
+  generic_allow : Array[CosmeticRule]
   by_domain : Map[String, Array[CosmeticRule]]
 }
 
 ///|
 fn CosmeticIndex::build(rules : Array[CosmeticRule]) -> CosmeticIndex {
-  let generic = []
+  let unconditional_hide : Array[CosmeticMatch] = []
+  let unconditional_hide_lines = Map([])
+  let generic_scoped_hide = []
+  let generic_allow = []
   let by_domain : Map[String, Array[CosmeticRule]] = Map([])
   for rule in rules {
     if rule.is_specific {
@@ -219,11 +225,24 @@ fn CosmeticIndex::build(rules : Array[CosmeticRule]) -> CosmeticIndex {
           by_domain.get_or_init(domain.name, () => []).push(rule)
         }
       }
+    } else if rule.exception {
+      generic_allow.push(rule)
+    } else if rule.domains.is_empty() {
+      if !unconditional_hide_lines.contains(rule.selector) {
+        unconditional_hide_lines[rule.selector] = rule.line
+        unconditional_hide.push({ selector: rule.selector, line: rule.line, })
+      }
     } else {
-      generic.push(rule)
+      generic_scoped_hide.push(rule)
     }
   }
-  { generic, by_domain, }
+  {
+    unconditional_hide,
+    unconditional_hide_lines,
+    generic_scoped_hide,
+    generic_allow,
+    by_domain,
+  }
 }
 
 ///|
@@ -288,17 +307,14 @@ fn query_cosmetics(
     return { policy, selectors: [], suppressed_by_policy: true, }
   }
   // A later domain bucket can contain an earlier line of either kind.
-  let hide_lines : Map[String, Int32] = Map([])
+  let index = engine.cosmetic
+  let generichide = policy.generichide_allow_line is Some(_)
+  let scoped_hide : Map[String, Int32] = Map([])
   let allow_lines : Map[String, Int32] = Map([])
   fn collect(rules : Array[CosmeticRule]) -> Unit {
     for rule in rules {
-      if !rule.exception &&
-        !rule.is_specific &&
-        policy.generichide_allow_line is Some(_) {
-        continue
-      }
       if source_matches(rule.domains, rule.is_specific, page.host) {
-        let lines = if rule.exception { allow_lines } else { hide_lines }
+        let lines = if rule.exception { allow_lines } else { scoped_hide }
         if lines.get(rule.selector) is Some(previous) && previous <= rule.line {
           continue
         }
@@ -306,10 +322,13 @@ fn query_cosmetics(
       }
     }
   }
-  collect(engine.cosmetic.generic)
+  if !generichide {
+    collect(index.generic_scoped_hide)
+  }
+  collect(index.generic_allow)
   let mut suffix = page.host[:]
   while true {
-    if engine.cosmetic.by_domain.get_from_string(suffix) is Some(rules) {
+    if index.by_domain.get_from_string(suffix) is Some(rules) {
       collect(rules)
     }
     if page.is_ip {
@@ -320,17 +339,64 @@ fn query_cosmetics(
       None => break
     }
   }
+  let use_unconditional = !generichide && !index.unconditional_hide.is_empty()
   for selector, allow_line in allow_lines {
-    let hide_line = hide_lines.remove_and_get(selector)
+    let scoped = scoped_hide.remove_and_get(selector)
     if exempted is Some(items) {
+      let hide_line = if use_unconditional &&
+        index.unconditional_hide_lines.get(selector) is Some(line) {
+        earlier(scoped, line)
+      } else {
+        scoped
+      }
       items.push({ selector, hide_line, allow_line, })
     }
   }
-  let selectors : Array[CosmeticMatch] = []
-  for selector, line in hide_lines {
-    selectors.push({ selector, line, })
+  let scoped_matches : Array[CosmeticMatch] = Array(
+    capacity=scoped_hide.length(),
+  )
+  if !use_unconditional {
+    for selector, line in scoped_hide {
+      scoped_matches.push({ selector, line, })
+    }
+    scoped_matches.sort_by((a, b) => a.line.compare(b.line))
+    return { policy, selectors: scoped_matches, suppressed_by_policy: false, }
   }
-  selectors.sort_by((a, b) => a.line.compare(b.line))
+  let overridden = @hashset.HashSet([])
+  for selector, line in scoped_hide {
+    if index.unconditional_hide_lines.get(selector) is Some(first) {
+      if first <= line {
+        continue
+      }
+      overridden.insert(selector)
+    }
+    scoped_matches.push({ selector, line, })
+  }
+  let generic = index.unconditional_hide
+  if allow_lines.is_empty() && scoped_matches.is_empty() {
+    // The public result is mutable. Never expose the engine's array.
+    return { policy, selectors: generic.copy(), suppressed_by_policy: false, }
+  }
+  scoped_matches.sort_by((a, b) => a.line.compare(b.line))
+  let selectors = Array(capacity=generic.length() + scoped_matches.length())
+  let has_allows = !allow_lines.is_empty()
+  let has_overrides = !overridden.is_empty()
+  let mut i = 0
+  for item in generic {
+    if (has_allows && allow_lines.contains(item.selector)) ||
+      (has_overrides && overridden.contains(item.selector)) {
+      continue
+    }
+    while i < scoped_matches.length() && scoped_matches[i].line < item.line {
+      selectors.push(scoped_matches[i])
+      i += 1
+    }
+    selectors.push(item)
+  }
+  while i < scoped_matches.length() {
+    selectors.push(scoped_matches[i])
+    i += 1
+  }
   { policy, selectors, suppressed_by_policy: false, }
 }
 
@@ -339,7 +405,7 @@ fn selector_difference(
   left : Array[CosmeticMatch],
   right : Array[CosmeticMatch],
 ) -> Array[CosmeticMatch] {
-  let keys = Map::from_iter(right.iter().map(r => (r.selector, true)))
+  let keys = @hashset.HashSet::from_iter(right.iter().map(r => r.selector))
   left.filter(r => !keys.contains(r.selector))
 }
 

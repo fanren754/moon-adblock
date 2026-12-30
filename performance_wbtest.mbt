@@ -282,3 +282,82 @@ test "bench scoped selector hits, exceptions and misses" (it : @bench.T) {
     }
   })
 }
+
+///|
+/// Use the same page-policy lookup on both paths. Scan every CSS rule in
+/// source order, retaining the first eligible hide and applying exceptions last.
+fn scan_generic_css_for_bench(engine : Engine, page : Page) -> CosmeticResult {
+  let policy = page_policy(engine, page)
+  let generichide = policy.generichide_allow_line is Some(_)
+  let seen = @hashset.HashSet([])
+  let allowed = @hashset.HashSet([])
+  let hides : Array[CosmeticMatch] = []
+  for rule in engine.cosmetic_rules {
+    if generichide && !rule.is_specific && !rule.exception {
+      continue
+    }
+    if source_matches(rule.domains, rule.is_specific, page.host) {
+      if rule.exception {
+        allowed.insert(rule.selector)
+      } else if !seen.contains(rule.selector) {
+        seen.insert(rule.selector)
+        hides.push({ selector: rule.selector, line: rule.line, })
+      }
+    }
+  }
+  let selectors = if allowed.is_empty() {
+    hides
+  } else {
+    hides.filter(m => !allowed.contains(m.selector))
+  }
+  { policy, selectors, suppressed_by_policy: false, }
+}
+
+///|
+test "bench generic CSS and generichide" (it : @bench.T) {
+  let lines = Array::makei(5000, i => "##.g-\{i}")
+  for i in 0..<4990 {
+    lines.push("s\{i}.example.org##.s-\{i}")
+  }
+  for i in 0..<10 {
+    lines.push("exempt.example.org#@#.g-\{i}")
+  }
+  lines.push("@@||exempt.example.org^$generichide")
+  let text = lines.iter().join("\n")
+  let parsed = read_list(text, false)
+  let engine = compile(text).unwrap()
+  guard cosmetic_rule_count(engine) == 10000 && network_rule_count(engine) == 1 else {
+    abort("expected 10000 CSS rules and one page directive")
+  }
+  let batch = Array::makei(120, i => {
+    let host = match i % 4 {
+      0 => "news.s\{37*i%4990}.example.org"
+      2 => "plain.test"
+      _ => "exempt.example.org"
+    }
+    page(url="https://\{host}/p\{i}").unwrap()
+  })
+  for i, page in batch {
+    let truth = cosmetics_linear(parsed, page)
+    let expected = match i % 4 {
+      0 => 5001
+      2 => 5000
+      _ => 0
+    }
+    guard truth.selectors.length() == expected &&
+      truth == scan_generic_css_for_bench(engine, page) &&
+      truth == cosmetics(engine, page) else {
+      abort("invalid generic CSS benchmark result at \{i}")
+    }
+  }
+  it.bench(name="10000 generic CSS linear /120", count=5U, () => {
+    for page in batch {
+      it.keep(scan_generic_css_for_bench(engine, page))
+    }
+  })
+  it.bench(name="10000 generic CSS indexed /120", count=5U, () => {
+    for page in batch {
+      it.keep(cosmetics(engine, page))
+    }
+  })
+}
