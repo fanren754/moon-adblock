@@ -1,0 +1,8 @@
+_build/
+target/
+.mooncakes/
+.moonagent/
+node_modules/
+/web/
+/scripts/
+*.log

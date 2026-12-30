@@ -55,12 +55,18 @@ jobs:
           moon info
           git diff --exit-code
           test -z "$(git ls-files --others --exclude-standard -- '*.mbti')"
+      - name: Build and smoke-test the browser playground
+        run: |
+          node scripts/smoke-web.mjs
+          bash scripts/build-web.sh
+          node scripts/smoke-web.mjs
       - name: Check package contents
         run: |
           moon package --list 2>&1 | tee _build/package-list.txt
-          if grep -Ei '(^|[/\\])(target|node_modules)[/\\]|(^|[/\\])(easylist|easyprivacy).*\.txt' _build/package-list.txt; then
+          if grep -Ei '^(\.[/\\])?(web|scripts)[/\\]|(^|[/\\])(target|node_modules)[/\\]|(^|[/\\])(easylist|easyprivacy).*\.txt' _build/package-list.txt; then
             exit 1
           fi
+          grep -Eq '^(\.[/\\])?cmd[/\\]web[/\\]moon\.pkg' _build/package-list.txt
 
   oracles:
     if: github.event_name == 'workflow_dispatch'

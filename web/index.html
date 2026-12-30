@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Browser Playground · moon-adblock</title>
+  <link rel="icon" href="moon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11 9.5 9.5 0 1 0 11 11Z"/></symbol>
+    <symbol id="cart" viewBox="0 0 24 24"><path d="M2 3h3l3.1 12h10.5L22 6H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 9h18M3 15h18"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 5.5v13c0 4.7 16 4.7 16 0v-13M4 12c0 4.7 16 4.7 16 0"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M15 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8.5 3v6q0 7-8.5 11Q3.5 18 3.5 11V5Z"/><path d="m8.5 11.5 2.5 2.6 5-5.2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+    <symbol id="Allow" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m7.8 12 2.9 3 5.8-6"/></symbol>
+    <symbol id="Block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m5.4 5.4 13.2 13.2"/></symbol>
+    <symbol id="NoMatch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 12h8"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-6-6 6 6-6 6"/></symbol>
+    <symbol id="stopwatch" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8.5"/><path d="M9 2h6m-3 4V2m6 5 2-2m-8 4v5"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 5H6a2 2 0 0 0-2 2v13q0 2 2 2h12q2 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="8" y="2" width="8" height="5" rx="1.5"/><path d="m8.5 14 2.5 2.5 5-5"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 1 5-5a4.3 4.3 0 1 1 6 6l-4 4M16 14l-5 5a4.3 4.3 0 0 1-6-6l4-4"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="wrap bar">
+      <div class="brand"><img src="moon.svg" width="36" height="36" alt="">moon-adblock</div>
+      <code id="version"></code>
+      <div class="tools">
+        <span class="status"><i></i><span data-t="local"></span></span>
+        <div class="switch" id="language" role="group" aria-label="Language / 语言">
+          <button lang="zh" value="zh">中文</button><button lang="en" value="en">EN</button>
+        </div>
+        <button id="theme" class="icon-button"><svg><use href="#sun"/></svg></button>
+        <a class="icon-button" href="https://github.com/fanren754/moon-adblock" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.7 1.2 3.4.9.1-.7.4-1.2.7-1.5-2.5-.3-5.2-1.3-5.2-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.5.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .8Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div class="orbit" aria-hidden="true"></div>
+      <h1 data-t="title">Browser Playground</h1>
+      <p data-t="subtitle"></p>
+    </div>
+    <nav id="presets" aria-label="Presets / 预设">
+      <button><svg><use href="#cart"/></svg><span data-t="checkout"></span></button>
+      <button><svg><use href="#globe"/></svg><span data-t="masks"></span></button>
+      <button><svg><use href="#layers"/></svg><span data-t="policy"></span></button>
+      <button><svg><use href="#database"/></svg><span data-t="audit"></span></button>
+    </nav>
+    <noscript>Enable JavaScript to run the MoonBit engine.</noscript>
+    <div class="workspace">
+      <div class="column inputs">
+        <section>
+          <div class="heading">
+            <h2><svg><use href="#code"/></svg><span data-t="rules"></span></h2>
+            <div class="switch" id="mode" role="group">
+              <button data-t="import" value="import"></button><button data-t="strict" value="strict"></button>
+            </div>
+          </div>
+          <div class="editor">
+            <div class="caption">
+              <label for="old_rules" data-t="old"></label>
+              <span id="old_count" class="count"></span>
+            </div>
+            <div class="surface">
+              <pre aria-hidden="true" class="gutter"></pre><pre aria-hidden="true" class="syntax"></pre>
+              <textarea id="old_rules" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+            </div>
+          </div>
+          <div class="editor">
+            <div class="caption">
+              <label for="new_rules" data-t="new"></label>
+              <span id="new_count" class="count"></span>
+              <button class="copy" id="copy"><svg><use href="#copy-icon"/></svg><span data-t="copy"></span></button>
+            </div>
+            <div class="surface">
+              <pre aria-hidden="true" class="gutter"></pre><pre aria-hidden="true" class="syntax"></pre>
+              <textarea id="new_rules" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+            </div>
+          </div>
+        </section>
+        <section id="request">
+          <div class="heading">
+            <h2><svg><use href="#sliders"/></svg><span data-t="request"></span></h2>
+            <code id="resolved"></code>
+          </div>
+          <div class="fields">
+            <label><span data-t="target"></span><span class="url"><svg><use href="#link"/></svg><input type="url" id="url" spellcheck="false"></span></label>
+            <label><span data-t="page"></span><span class="url"><svg><use href="#globe"/></svg><input type="url" id="source_url" spellcheck="false"></span></label>
+            <div class="pair">
+              <label><span data-t="resource"></span><select id="resource"></select></label>
+              <label><span data-t="party"></span><select id="party_mode">
+                <option value="auto" data-t="auto"></option>
+                <option value="first">FirstParty</option>
+                <option value="third">ThirdParty</option>
+              </select></label>
+            </div>
+            <details id="psl">
+              <summary><svg><use href="#chevron"/></svg><span data-t="psl"></span></summary>
+              <textarea id="psl_rules" rows="5" spellcheck="false"></textarea>
+            </details>
+          </div>
+        </section>
+      </div>
+      <div class="column results">
+        <div id="error" class="alert" role="alert" hidden></div>
+        <section id="network" hidden>
+          <div class="heading">
+            <h2><svg><use href="#shield"/></svg><span data-t="network"></span></h2>
+            <span class="time"><svg><use href="#stopwatch"/></svg><output id="time"></output></span>
+          </div>
+          <div id="decisions" aria-live="polite"></div>
+          <pre id="network_diff" class="diff"></pre>
+        </section>
+        <section id="css" hidden>
+          <div class="heading">
+            <h2><svg><use href="#layers"/></svg><span data-t="css"></span></h2>
+            <div class="switch" id="css_side" role="group">
+              <button value="before" data-t="before"></button><button value="after" data-t="after"></button>
+            </div>
+          </div>
+          <div id="controls"></div>
+          <div id="selectors"></div>
+          <pre id="css_diff" class="diff"></pre>
+        </section>
+        <section id="diagnostics" hidden>
+          <div class="heading">
+            <h2><svg><use href="#list"/></svg><span data-t="diagnostics"></span></h2>
+            <div class="switch" id="audit_side" role="group">
+              <button value="old" data-t="old"></button><button value="new" data-t="new"></button>
+            </div>
+          </div>
+          <div class="audit-body">
+            <div class="alert" role="status" id="warning" hidden></div>
+            <div id="totals"></div>
+            <div id="chart" aria-hidden="true"></div>
+            <div id="legend"></div>
+            <details id="report">
+              <summary><svg><use href="#chevron"/></svg><span data-t="report"></span></summary>
+              <pre id="report_text"></pre>
+            </details>
+          </div>
+        </section>
+        <section id="snapshot" hidden>
+          <div class="heading">
+            <h2><svg><use href="#database"/></svg><span data-t="snapshot"></span></h2>
+            <span id="verified" class="badge"></span>
+          </div>
+          <div class="binary"><strong id="size"></strong><code id="hex"></code></div>
+          <div id="parity"></div>
+        </section>
+      </div>
+    </div>
+    <footer><span>moon-adblock &nbsp; / &nbsp; MoonBit → JS</span><span data-t="privacy"></span></footer>
+  </main>
+</body>
+</html>
