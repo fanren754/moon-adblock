@@ -10,7 +10,7 @@
 - **索引**按主机和路径前缀缩小候选集。通用普通模式选择最稀有的必现 ASCII 三元组，正则和短模式保留全扫。CSS 按正向来源域建表。
 - **二进制快照**保存已接受的规则和行号。加载时验证 MADB v1 头、校验和与字段，重建索引并重新检查正则。订阅的完整性和诊断需另行保存。
 
-[完整兼容性与快照审计](docs/compatibility.md) · [Native 五轮基准](docs/benchmarks.md) · [公开接口](pkg.generated.mbti) · [演示源码](cmd/demo/main.mbt)
+[架构与快照格式](docs/architecture.md) · [兼容性与整表审计](docs/compatibility.md) · [Native 五轮基准](docs/benchmarks.md) · [公开接口](pkg.generated.mbti) · [演示源码](cmd/demo/main.mbt)
 
 ## 先跑一次
 
@@ -126,7 +126,7 @@ Windows x64，AMD Ryzen 9 8940HX，Native release。每批 120 个预构造请�
 
 ## 验证
 
-本地使用 `moon 0.1.20261218`、`moonc v1.0.0-rc3+59b6157b9`、Node 22.23.4 和原生编译环境。首次在新环境准备依赖可运行 `moon update`。[CI](.github/workflows/ci.yml) 使用最新稳定工具链，在推送到 main、拉取请求和手动触发时运行。
+本地使用 `moon 0.1.20261218`、`moonc v1.0.0-rc3+59b6157b9`、Node 22.23.4 和原生编译环境。首次在新环境准备依赖可运行 `moon update`。[CI](.github/workflows/ci.yml) 在推送到 main、拉取请求和手动触发时，使用最新稳定工具链在 Ubuntu、macOS 和 Windows 上验证。
 
 ```sh
 moon version --all
@@ -147,7 +147,7 @@ moon package --list
 
 ### 重查两个参考实现
 
-手动触发 CI 时还执行以下命令。首次安装需要 npm 仓库或本地缓存。eyeo 锁文件仅固定含独立 core 模块的官方归档及完整性摘要，省去浏览器扩展的运行依赖。请使用 `npm ci` 复现。
+手动触发 CI 时，独立的 Ubuntu 作业还会执行以下命令一次。首次安装需要 npm 仓库或本地缓存。eyeo 锁文件仅固定含独立 core 模块的官方归档及完整性摘要，省去浏览器扩展的运行依赖。请使用 `npm ci` 复现。
 
 ```sh
 npm ci --prefix tools/ghostery --ignore-scripts --no-audit --no-fund
@@ -166,7 +166,7 @@ node tools/abp/verify.mjs
 python tools/verify_lists.py <快照目录>
 ```
 
-脚本验证 SHA-256、整表分类、诊断、30 条正则的 480 个样本和合成查询。两份列表的 `complete` 均为 `false`，分别跳过 1 条和 2 条例外。[审计记录](docs/compatibility.md)列出每项统计、限制与许可。
+脚本验证 SHA-256、整表分类、诊断、MADB v1 逐字节往返、30 条正则的 480 个样本和合成查询。两份列表的 `complete` 均为 `false`，分别跳过 1 条和 2 条例外。[审计记录](docs/compatibility.md)列出每项统计、限制与许可。
 
 ## 许可
 
