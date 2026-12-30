@@ -1,6 +1,6 @@
 name = "fanren754/moon_adblock"
 
-version = "0.2.2"
+version = "0.2.3"
 
 import {
   "moonbitlang/regexp@0.3.7",

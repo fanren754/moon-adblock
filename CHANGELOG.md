@@ -2,6 +2,12 @@
 
 All notable changes to `fanren754/moon_adblock` are documented in this file.
 
+## [0.2.3] - 2026-12-30
+
+### Changed
+- Reduced allocations during option and domain parsing. The trigram index folds ASCII as it scans, packs line numbers and counts into one map, and revisits only generic rules. Queries allocate a deduplication set on the third distinct posting hit.
+- Click a `line:column` in a Browser Playground warning or fatal diagnostic to select the source rule in the corresponding editor.
+
 ## [0.2.2] - 2026-12-30
 
 ### Changed

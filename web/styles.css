@@ -218,6 +218,7 @@ details[open] summary svg { transform: rotate(90deg); }
 #legend i { width: 8px; height: 8px; border-radius: 50%; }
 #legend b { color: var(--ink); font-family: var(--mono); }
 #report_text { overflow: auto; max-height: 330px; padding: 12px; margin-top: 8px; background: var(--well); border-radius: 6px; color: var(--text); font-size: 12px; }
+#report_text .chip { padding: 0 4px; font: inherit; }
 .binary { margin: 0 20px; gap: 14px; flex-wrap: wrap; }
 .binary strong { font: 600 17px var(--mono); }
 .binary code { color: var(--text); font-size: 13px; background: var(--well); padding: 5px 10px; border-radius: 6px; }

@@ -3,21 +3,21 @@
 **简体中文** | [English](README.en.md)
 
 [![MoonBit CI](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml/badge.svg)](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml)
-[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-0.2.2-blue)](https://mooncakes.io/docs/fanren754/moon_adblock)
+[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-0.2.3-blue)](https://mooncakes.io/docs/fanren754/moon_adblock)
 [![Playground](https://img.shields.io/badge/playground-browser%20studio-orange)](https://fanren754.github.io/moon-adblock/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![Targets](https://img.shields.io/badge/targets-wasm%20%7C%20wasm--gc%20%7C%20js%20%7C%20native-purple)](.github/workflows/ci.yml)
 
 删掉一条例外，哪些脚本会被误拦？给页面增加豁免，哪些选择器会消失？`moon-adblock` 把同一批请求和页面交给两份规则表，返回发生变化的决策、选择器和对应行号。
 
-`fanren754/moon_adblock` v0.2.2 用纯 MoonBit 实现，零 FFI，仅依赖标准库和 [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp)。调用方提供规则和请求，库本身不联网。可用 `moon add fanren754/moon_adblock` 安装已发布的版本，或查阅 [mooncakes.io 文档](https://mooncakes.io/docs/fanren754/moon_adblock)。
+`fanren754/moon_adblock` v0.2.3 用纯 MoonBit 实现，零 FFI，仅依赖标准库和 [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp)。调用方提供规则和请求，库本身不联网。可用 `moon add fanren754/moon_adblock` 安装已发布的版本，或查阅 [mooncakes.io 文档](https://mooncakes.io/docs/fanren754/moon_adblock)。
 
 | 核心实测指标 | 结果 |
 | --- | --- |
 | 测试与覆盖率 | 四后端 Debug 和 Release 各 **270/270 通过（0 警告）**，核心库 **100% 行覆盖**。CI 在 Ubuntu、macOS、Windows 上运行两种模式并对浏览器模块做冒烟测试 |
 | 独立一致性核对 | **20,800 次**固定种子全扫差分 + MADB v1 往返；eyeo core **109/109**；Ghostery 2.20.3 **34 一致 + 4 记录差异** |
-| 真实订阅内存审计 | EasyList（86,492 行，**0 非法行**，120 对页面查询仅 **18.66 ms**，较 v0.2.1 提速 **25.9×**）& EasyPrivacy（58,047 行）+ 30 条真实正则 × 16 样本四后端 480/480 |
-| Native 索引与冷启动 | 同域分散路径 **1,325×**、通用通配规则 **405×**、分域 CSS **183×**、通用 CSS / `$generichide` **47×**；MADB v1 快照加载提速 **1.29×–2.34×** |
+| 真实订阅内存审计 | EasyList（86,492 行，**0 非法行**，120 对页面查询仅 **23.73 ms**，较 v0.2.1 提速 **20.4×**）& EasyPrivacy（58,047 行）+ 30 条真实正则 × 16 样本四后端 480/480 |
+| Native 索引与冷启动 | 同域分散路径 **1,455×**、通用通配规则 **440×**、分域 CSS **173×**、通用 CSS / `$generichide` **49.9×**；MADB v1 三组冷启动五轮全快于文本编译（**1.54×–1.93×**） |
 
 - **网络匹配**覆盖子串、星号、分隔符、URL 和主机锚、受限正则、大小写、15 种资源、按序计算的正负类型、第一方与第三方、最具体来源域。
 - **页面与 CSS** 支持 `$document`、`$elemhide`、`$generichide`、`$genericblock`，以及通用和按域限定的 `##` 隐藏与 `#@#` 例外。用 `PageSession` 传递框架策略，可同时查询隐藏行与例外行。
@@ -32,6 +32,7 @@
 演练场提供 5 套预设和 15 种资源类型，可用 PSL 推导请求关系，对比两版规则的网络判定、CSS 选择器及源码诊断。`web/` 直接调用 [cmd/web](cmd/web/main.mbt) 编译出的 `web/engine.js`，无需后端或外部 CDN。[.moonignore](.moonignore) 将网页资源排除在发布包之外。
 
 - 选择“跨框架策略继承”，查看父页面、子框架和合并策略。父页面的 `$genericblock` 让脚本从 `Block` 变为 `NoMatch`，子框架的 `$generichide` 移除 `.ad-slot`，同时保留 `.frame-note` 的 `#@#` 证据。点击行号可选中对应版本的原始规则。
+- 在编译报告中点击警告或致命错误前的 `行号:列号`，可在当前选中的旧版或新版规则中定位到问题行。
 - MADB v1 往返校验会重建相同的会话。快照不超过 64 KiB 时可下载原始 `.madb`，也可依次模拟载荷和魔数损坏，查看 `Engine::from_bytes` 返回的错误。
 - “分享链接”将规则、网址、PSL 和编译模式等输入写入网址片段 `#s=…`。收到链接的人可以读取这些内容。
 
@@ -121,7 +122,7 @@ test "Quick Start" {
 
 ## 排查页面误藏
 
-v0.2.2 提供 `PageSession` 和 CSS 解释接口。引擎预先按行号保存无条件通用 `##` 选择器的首次出现，查询时与按域匹配的结果线性归并。`$generichide` 可用 O(1) 时间跳过无条件和仅含排除域的两组通用隐藏规则，仍需检查域规则和例外。
+v0.2.3 提供 `PageSession` 和 CSS 解释接口。引擎预先按行号保存无条件通用 `##` 选择器的首次出现，查询时与按域匹配的结果线性归并。`$generichide` 可用 O(1) 时间跳过无条件和仅含排除域的两组通用隐藏规则，仍需检查域规则和例外。
 
 对同一页的多个请求，先用 `let session = engine.session(req.page())` 计算一次策略，再调用 `session.decide(req)` 或 `session.explain(req)`。请求的来源应是当前页。对于 iframe，调用 `session.child(frame, party=ThirdParty)`，按实际上下文传入 `party`。子会话使用直接父页作为来源，逐项继承各层最早的例外行。`Document` 导航独立判断目标 URL。
 
@@ -163,15 +164,15 @@ Windows x64，AMD Ryzen 9 8940HX，Native release。每批 120 个预构造请�
 
 | 合成规则 | 全扫 | 索引 | 倍数 |
 | --- | ---: | ---: | ---: |
-| 1,000 条分散主机 | 608.68 | 67.16 | 9.06× |
-| 10,000 条分散主机 | 13,420 | 78.23 | 171.55× |
-| 10,000 条同主机分散路径 | 122,950 | 92.75 | 1325.61× |
-| 1,000 条通用子串与通配符 | 10,270 | 103.12 | 99.59× |
-| 10,000 条通用子串与通配符 | 124,330 | 306.45 | 405.71× |
-| 10,000 条分域 CSS | 20,380 | 111.08 | 183.47× |
-| 10,000 条通用 CSS 与 `$generichide` | 46,570 | 985.23 | 47.27× |
+| 1,000 条分散主机 | 622.29 | 91.94 | 6.77× |
+| 10,000 条分散主机 | 14,020 | 82.48 | 169.98× |
+| 10,000 条同主机分散路径 | 148,870 | 102.27 | 1455.66× |
+| 1,000 条通用子串与通配符 | 11,120 | 119.58 | 92.99× |
+| 10,000 条通用子串与通配符 | 138,600 | 314.86 | 440.20× |
+| 10,000 条分域 CSS | 18,450 | 106.55 | 173.16× |
+| 10,000 条通用 CSS 与 `$generichide` | 52,920 | 1,060.00 | 49.92× |
 
-已在内存中准备好 MADB v1 快照时，10,000 条分散主机规则从文本编译的 31.44 ms 降到加载的 13.46 ms（2.34×，612,362 字节）。同规模通用网络规则和分域 CSS 分别为 1.29×（11.92 ms 降至 9.27 ms）和 1.73×（17.23 ms 降至 9.98 ms）。真实 86,492 行 EasyList 120 对页面查询（1,635,840 个选择器）从 483.285 ms 降至 **18.656 ms**（**25.9×**）。计时包含无临时拷贝校验和索引重建，不含文件读取。
+已在内存中准备好 MADB v1 快照时，10,000 条分散主机规则从文本编译的 40.60 ms 降到加载的 26.38 ms（1.54×，612,362 字节）。同规模通用网络规则和分域 CSS 分别为 1.60×（24.09 ms 降至 15.08 ms）和 1.93×（25.50 ms 降至 13.20 ms），三组在全部五轮中均快于文本编译。真实 86,492 行 EasyList 120 对页面查询（1,635,840 个选择器）从 483.285 ms 降至 **23.729 ms**（**20.4×**）。计时包含无临时拷贝校验和索引重建，不含文件读取。
 
 大量共享前缀、常见三元组或需要按页求值的复杂规则会降低收益。[基准记录](docs/benchmarks.md)包含建表成本、五轮原始均值、范围和复现命令。
 

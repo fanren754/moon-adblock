@@ -216,13 +216,16 @@ function jumpToLine(area, line) {
   highlightTimer = setTimeout(() => surface.classList.remove('highlight'), 1200);
 }
 
-function chip(side, label, line) {
-  const revision = side === 'before' ? 'old' : 'new';
-  const button = element('button', (label ? label + ' ' : '') + 'L' + line, 'chip');
+function lineChip(revision, text, line) {
+  const button = element('button', text, 'chip');
   button.title = t(revision) + ' · L' + line;
-  button.setAttribute('aria-label', t(revision) + ' · ' + button.textContent);
+  button.setAttribute('aria-label', t(revision) + ' · ' + text);
   button.onclick = () => jumpToLine($(revision + '_rules'), line);
   return button;
+}
+
+function chip(side, label, line) {
+  return lineChip(side === 'before' ? 'old' : 'new', (label ? label + ' ' : '') + 'L' + line, line);
 }
 
 function verdict(side, evidence) {
@@ -346,7 +349,19 @@ function renderAudit() {
     label.append(dot, t(key), element('b', stats[key]));
     $('legend').append(label);
   }
-  $('report_text').textContent = audit.report_text;
+  const report = $('report_text');
+  const text = audit.report_text;
+  report.replaceChildren();
+  let start = 0;
+  for (const match of text.matchAll(/^(\d+):(\d+): (Fatal|Warning)\[/gm)) {
+    // Only LF separates report lines. Unicode separators can occur in excerpts.
+    if (match.index > 0 && text[match.index - 1] !== '\n') continue;
+    const [, line, column] = match;
+    const location = line + ':' + column;
+    report.append(text.slice(start, match.index), lineChip(state.audit_side, location, Number(line)));
+    start = match.index + location.length;
+  }
+  report.append(text.slice(start));
 }
 
 function renderSnapshot(data) {
