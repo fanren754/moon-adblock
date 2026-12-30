@@ -44,6 +44,11 @@ jobs:
           moon test --deny-warn --target all
           moon run cmd/demo
           moon run cmd/audit
+          if command -v python3 >/dev/null 2>&1; then
+            python3 tools/verify_readme.py
+          else
+            python tools/verify_readme.py
+          fi
       - name: Verify public interfaces
         run: |
           moon info
@@ -52,7 +57,7 @@ jobs:
       - name: Check package contents
         run: |
           moon package --list 2>&1 | tee _build/package-list.txt
-          if grep -Ei '(^|[/\\])(target|node_modules)[/\\]|(^|[/\\])(easylist|easyprivacy).*\.txt|_embedded_wbtest\.mbt' _build/package-list.txt; then
+          if grep -Ei '(^|[/\\])(target|node_modules)[/\\]|(^|[/\\])(easylist|easyprivacy).*\.txt' _build/package-list.txt; then
             exit 1
           fi
 

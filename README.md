@@ -145,7 +145,7 @@ test -z "$(git ls-files --others --exclude-standard -- '*.mbti')"
 moon package --list
 ```
 
-本地 wasm、wasm-gc、js、native 分别通过 243/243 个测试，核心库通过 `moon coverage analyze -p fanren754/moon_adblock` 实现 100% 行覆盖（零未覆盖行）。[快速上手测试](readme_test.mbt)执行上述代码，[同步测试](cmd/audit/sync_wbtest.mbt)核对 README 代码块与测试源码。[固定种子测试](differential_wbtest.mbt)在 20,800 次扫描中逐字段核对网络证据、页面策略、CSS 和快照往返。提交的 [eyeo](abp_test.mbt) 和 [Ghostery](ghostery_test.mbt) 测试只依赖 MoonBit。缓存模块依赖后可离线运行，JS 后端本身需要 Node。
+本地 wasm、wasm-gc、js、native 分别通过 242/242 个测试，核心库通过 `moon coverage analyze -p fanren754/moon_adblock` 实现 100% 行覆盖（零未覆盖行）。[快速上手测试](readme_test.mbt)执行上述代码，[同步校验脚本](tools/verify_readme.py)核对 README 代码块与测试源码。[固定种子测试](differential_wbtest.mbt)在 20,800 次扫描中逐字段核对网络证据、页面策略、CSS 和快照往返。提交的 [eyeo](abp_test.mbt) 和 [Ghostery](ghostery_test.mbt) 测试只依赖 MoonBit。缓存模块依赖后可离线运行，JS 后端本身需要 Node。
 
 ### 重查两个参考实现
 

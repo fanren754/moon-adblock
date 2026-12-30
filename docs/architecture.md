@@ -139,7 +139,7 @@ flowchart LR
 | `page.mbt`、`cosmetic.mbt` | 页面策略、CSS 解析、域索引、查询与集合比较 |
 | `snapshot.mbt`、`replay.mbt`、`format.mbt` | 快照读写、网络重放、诊断和变化报告 |
 | `cmd/demo/main.mbt`、`cmd/audit/main.mbt` | 四个匹配场景、候选订阅审计 |
-| `readme_test.mbt`、`cmd/audit/sync_wbtest.mbt` | 执行快速上手并核对文档。示例包用 `moon tool embed` 生成仅供测试的 `guide_embedded_wbtest.mbt` 和 `example_embedded_wbtest.mbt` |
+| `readme_test.mbt`、`tools/verify_readme.py` | 在四后端编译执行快速上手测试，并在 CI 中核对 README 代码块与测试源码逐字一致 |
 | `api_test.mbt`、`moon_adblock_test.mbt`、`boundaries_test.mbt` | 公开类型与输出、端到端行为、输入边界 |
 | `list_test.mbt`、`resource_test.mbt`、`pattern_test.mbt` | 导入统计、按序类型运算、模式与正则 |
 | `url_test.mbt`、`psl_test.mbt`、`page_test.mbt`、`cosmetic_test.mbt` | URL、公共后缀、页面策略、CSS |
