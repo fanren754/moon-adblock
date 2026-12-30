@@ -3,19 +3,19 @@
 **简体中文** | [English](README.en.md)
 
 [![MoonBit CI](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml/badge.svg)](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml)
-[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-0.2.3-blue)](https://mooncakes.io/docs/fanren754/moon_adblock)
+[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-0.2.4-blue)](https://mooncakes.io/docs/fanren754/moon_adblock)
 [![Playground](https://img.shields.io/badge/playground-browser%20studio-orange)](https://fanren754.github.io/moon-adblock/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![Targets](https://img.shields.io/badge/targets-wasm%20%7C%20wasm--gc%20%7C%20js%20%7C%20native-purple)](.github/workflows/ci.yml)
 
 删掉一条例外，哪些脚本会被误拦？给页面增加豁免，哪些选择器会消失？`moon-adblock` 把同一批请求和页面交给两份规则表，返回发生变化的决策、选择器和对应行号。
 
-`fanren754/moon_adblock` v0.2.3 用纯 MoonBit 实现，零 FFI，仅依赖标准库和 [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp)。调用方提供规则和请求，库本身不联网。可用 `moon add fanren754/moon_adblock` 安装已发布的版本，或查阅 [mooncakes.io 文档](https://mooncakes.io/docs/fanren754/moon_adblock)。
+`fanren754/moon_adblock` v0.2.4 用纯 MoonBit 实现，零 FFI，仅依赖标准库和 [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp)。调用方提供规则和请求，库本身不联网。可用 `moon add fanren754/moon_adblock` 安装已发布的版本，或查阅 [mooncakes.io 文档](https://mooncakes.io/docs/fanren754/moon_adblock)。
 
 | 核心实测指标 | 结果 |
 | --- | --- |
-| 测试与覆盖率 | 四后端 Debug 和 Release 各 **270/270 通过（0 警告）**，核心库 **100% 行覆盖**。CI 在 Ubuntu、macOS、Windows 上运行两种模式并对浏览器模块做冒烟测试 |
-| 独立一致性核对 | **20,800 次**固定种子全扫差分 + MADB v1 往返；eyeo core **109/109**；Ghostery 2.20.3 **34 一致 + 4 记录差异** |
+| 测试与覆盖率 | 四后端 Debug 和 Release 各 **276/276 通过（0 警告）**，核心库 **100% 行覆盖**。CI 在 Ubuntu、macOS、Windows 上运行两种模式并对浏览器模块做冒烟测试 |
+| 独立一致性核对 | **20,800 次**固定种子全扫差分 + MADB v1 往返；eyeo core **113/113**；Ghostery 2.20.3 **34 一致 + 4 记录差异** |
 | 真实订阅内存审计 | EasyList（86,492 行，**0 非法行**，120 对页面查询仅 **23.73 ms**，较 v0.2.1 提速 **20.4×**）& EasyPrivacy（58,047 行）+ 30 条真实正则 × 16 样本四后端 480/480 |
 | Native 索引与冷启动 | 同域分散路径 **1,455×**、通用通配规则 **440×**、分域 CSS **173×**、通用 CSS / `$generichide` **49.9×**；MADB v1 三组冷启动五轮全快于文本编译（**1.54×–1.93×**） |
 
@@ -122,7 +122,7 @@ test "Quick Start" {
 
 ## 排查页面误藏
 
-v0.2.3 提供 `PageSession` 和 CSS 解释接口。引擎预先按行号保存无条件通用 `##` 选择器的首次出现，查询时与按域匹配的结果线性归并。`$generichide` 可用 O(1) 时间跳过无条件和仅含排除域的两组通用隐藏规则，仍需检查域规则和例外。
+v0.2.4 提供 `PageSession` 和 CSS 解释接口。引擎预先按行号保存无条件通用 `##` 选择器的首次出现，查询时与按域匹配的结果线性归并。`$generichide` 可用 O(1) 时间跳过无条件和仅含排除域的两组通用隐藏规则，仍需检查域规则和例外。
 
 对同一页的多个请求，先用 `let session = engine.session(req.page())` 计算一次策略，再调用 `session.decide(req)` 或 `session.explain(req)`。请求的来源应是当前页。对于 iframe，调用 `session.child(frame, party=ThirdParty)`，按实际上下文传入 `party`。子会话使用直接父页作为来源，逐项继承各层最早的例外行。`Document` 导航独立判断目标 URL。
 
@@ -212,7 +212,7 @@ npm ci --prefix tools/abp --ignore-scripts --no-audit --no-fund
 node tools/abp/verify.mjs
 ```
 
-两个验证器默认只读，按需加 `--write` 重建测试后审阅差异。eyeo core 0.11.1 的 109 例通过。Ghostery 2.20.3 有 34 例一致，另 4 例涉及三层来源域名中被排除子域下的正项。本库采用最具体域优先，结果与 eyeo 一致。
+两个验证器默认只读，按需加 `--write` 重建测试后审阅差异。eyeo core 0.11.1 的 113 例通过。Ghostery 2.20.3 有 34 例一致，另 4 例涉及三层来源域名中被排除子域下的正项。本库采用最具体域优先，结果与 eyeo 一致。
 
 ### 审计固定快照
 

@@ -2,7 +2,7 @@
 /// Version of the engine compiled into the browser module.
 #export_name("version")
 pub fn version() -> String {
-  "0.2.3"
+  "0.2.4"
 }
 
 ///|

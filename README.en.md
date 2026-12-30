@@ -3,19 +3,19 @@
 [简体中文](README.md) | **English**
 
 [![MoonBit CI](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml/badge.svg)](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml)
-[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-0.2.3-blue)](https://mooncakes.io/docs/fanren754/moon_adblock)
+[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-0.2.4-blue)](https://mooncakes.io/docs/fanren754/moon_adblock)
 [![Playground](https://img.shields.io/badge/playground-browser%20studio-orange)](https://fanren754.github.io/moon-adblock/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![Targets](https://img.shields.io/badge/targets-wasm%20%7C%20wasm--gc%20%7C%20js%20%7C%20native-purple)](.github/workflows/ci.yml)
 
 Delete one exception rule and which legitimate scripts break? Add a page-level exemption and which CSS selectors disappear? `moon-adblock` evaluates the same batch of requests and pages against two filter lists, returning every decision or selector change with its original 1-based line numbers.
 
-`fanren754/moon_adblock` v0.2.3 runs entirely in MoonBit with zero FFI and no network I/O. Its only dependencies are the standard library and [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp). Install the published package with `moon add fanren754/moon_adblock` or browse the [API docs on mooncakes.io](https://mooncakes.io/docs/fanren754/moon_adblock).
+`fanren754/moon_adblock` v0.2.4 runs entirely in MoonBit with zero FFI and no network I/O. Its only dependencies are the standard library and [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp). Install the published package with `moon add fanren754/moon_adblock` or browse the [API docs on mooncakes.io](https://mooncakes.io/docs/fanren754/moon_adblock).
 
 | Verification Highlight | Measured Result |
 | --- | --- |
-| Tests & coverage | **270/270 passed** per target in both debug and release with zero warnings and **100% root-library line coverage**. CI runs both modes plus browser module smoke tests on Ubuntu, macOS and Windows |
-| Independent Oracles | **20,800** seeded linear full-scan differential checks + MADB v1 round-trips; eyeo `adblockpluscore` **109/109**; Ghostery `2.20.3` **34 aligned + 4 documented diffs** |
+| Tests & coverage | **276/276 passed** per target in both debug and release with zero warnings and **100% root-library line coverage**. CI runs both modes plus browser module smoke tests on Ubuntu, macOS and Windows |
+| Independent Oracles | **20,800** seeded linear full-scan differential checks + MADB v1 round-trips; eyeo `adblockpluscore` **113/113**; Ghostery `2.20.3` **34 aligned + 4 documented diffs** |
 | Real Subscription Audit | EasyList (`86,492` lines, **0 invalid**, 120-pair query **23.73 ms**, **20.4×** faster than v0.2.1) & EasyPrivacy (`58,047` lines) + 30 real regexes × 16 inputs = **480/480** across all 4 backends |
 | Native Speedups (5-Round Medians) | Same-host paths **1,455×**, generic wildcard/substring trigram index **440×**, domain-indexed CSS **173×**, generic CSS & `$generichide` **49.9×**, MADB v1 snapshot load **1.54×–1.93×** faster than text `compile` on all 5 rounds |
 
@@ -111,7 +111,7 @@ test "Quick Start" {
 
 ## Trace a hidden element
 
-v0.2.3 includes `PageSession` and the cosmetic explanation APIs. The engine pre-indexes the earliest unconditional generic `##` line for each selector and merges that ordered list with sorted scoped matches in a linear pass. `$generichide` skips the unconditional and exclusion-only hide lists in O(1). The query still checks domain rules and exceptions.
+v0.2.4 includes `PageSession` and the cosmetic explanation APIs. The engine pre-indexes the earliest unconditional generic `##` line for each selector and merges that ordered list with sorted scoped matches in a linear pass. `$generichide` skips the unconditional and exclusion-only hide lists in O(1). The query still checks domain rules and exceptions.
 
 Create `let session = engine.session(req.page())` once per page. Use `session.decide(req)` and `session.explain(req)` for requests from that page. For an iframe, call `session.child(frame, party=ThirdParty)` with the frame's actual party. The child uses the immediate parent as its source and inherits the earliest matching line for each directive. `Document` navigations evaluate their own target URL independently.
 

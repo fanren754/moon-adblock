@@ -1,4 +1,4 @@
-# v0.2.3 兼容性与整表审计
+# v0.2.4 兼容性与整表审计
 
 `moon-adblock` 实现 [Adblock Plus 静态规则](https://help.adblockplus.org/adblock-plus-help-center/how-to-write-filters)的一个子集。下面区分可执行规则、显式诊断和调用方负责的行为。示例均为合成输入。两份固定快照都只能部分导入，跳过例外可能造成误拦。
 
@@ -8,8 +8,8 @@
 | --- | --- | --- |
 | 输入 | 首行 BOM、LF、CRLF、空行、`!` 注释、行首尾空格与制表符、精确去重 | 裸 CR、超过 65,536 个 UTF-16 单元的行、`!#` 指令。导入时隔离未求值条件的整个分支，含嵌套与 else |
 | 目标与页面 | HTTP(S)、WS(S)，ASCII 多标签 DNS、规范点分 IPv4，显式十进制端口 1–65535，路径与查询保留原大小写和编码。剥离片段，缺路径补 `/` | 用户信息、IPv6、单标签 URL 主机、空白、反斜线、非 ASCII URL。国际化主机需预先编码。无浏览器 URL 规范化或重定向 |
-| 普通模式 | 子串、任意位置 `*` 和 `^`、URL 首尾单竖线、主机开头或点后的双竖线、`match-case`。含 `domain=` 的空目标按全 URL 处理 | 字母、数字、`%`、`-`、`_`、点不属于分隔符。`^` 也可匹配输入末尾。拒绝片段、非 ASCII、空白、反斜线和无范围的空目标。内部字面竖线仅导入接受 |
-| 正则 | 斜线包围的正则及选项，匹配完整 URL 上任意位置，默认忽略大小写 | 受下表的方言与预算约束。格式、语法和预算问题分别诊断 |
+| 普通模式 | 子串、任意位置 `*` 和 `^`、URL 首尾单竖线、主机开头或点后的双竖线、`match-case`。末尾 `^|` 按 ABP 语义去掉多余右锚；含 `domain=` 的空目标按全 URL 处理 | 字母、数字、`%`、`-`、`_`、点不属于分隔符。`^` 也可匹配输入末尾。拒绝片段、非 ASCII、空白、反斜线和无范围的空目标。内部字面竖线仅导入接受 |
+| 正则 | 斜线包围的正则及选项，匹配完整 URL 上任意位置，默认忽略大小写；以 `/` 结尾的值或动作选项（如 `$removeparam=/.../`、`$csp=.../`）正常按选项拆分并诊断 | 受下表的方言与预算约束。格式、语法和预算问题分别诊断 |
 | 资源类型 | 13 种常规类型、`popup`、`document`，正负选项从左到右计算 | 选项名小写，拒绝未列出的别名。弹窗和文档不在常规集合中 |
 | 站点条件 | `third-party`、`~third-party`、竖线分隔的 `domain=`，`~` 排除，最具体的 DNS 后缀优先。可用单标签 DNS 范围，数值地址只接受完整 IPv4 | 实体通配域报 `UnsupportedDomain`。非法标签、空段、IPv6 范围报 `InvalidDomain`。重复 party、domain 选项或 match-case 报冲突 |
 | 例外与页面 | `@@`、`document`、`elemhide`、`generichide`、`genericblock`。页面按完整 URL 求策略，可显式传入或合并 | 只有例外可以授权页面。仅含隐藏或通用拦截标志的拦截规则不会拦截普通请求。无自动框架树 |
@@ -77,7 +77,7 @@ shop.test##.ad
 
 ## 独立对照
 
-- [eyeo](../tools/abp/verify.mjs) 固定 `@eyeo/webext-ad-filtering-solution@5.0.0` 所附 `adblockpluscore 0.11.1`。109 个合成案例核对过滤器匹配、四个页面标志和选择器集合。适配层使用 `URLRequest`、`Filter.matches`、`CombinedMatcher` 和 `ElemHide`，按库的合并约定计算原始行号与继承。`CombinedMatcher` 把 DOCUMENT 当作仅放行的位，显式文档拦截一例核对单条过滤器的类型谓词。短通用模式的最小长度限制也有差别，本库允许短模式。三层域名的正负覆盖全部一致。
+- [eyeo](../tools/abp/verify.mjs) 固定 `@eyeo/webext-ad-filtering-solution@5.0.0` 所附 `adblockpluscore 0.11.1`。113 个合成案例核对过滤器匹配、末尾 `^|`、四个页面标志和选择器集合。适配层使用 `URLRequest`、`Filter.matches`、`CombinedMatcher` 和 `ElemHide`，按库的合并约定计算原始行号与继承。`CombinedMatcher` 把 DOCUMENT 当作仅放行的位，显式文档拦截一例核对单条过滤器的类型谓词。短通用模式的最小长度限制也有差别，本库允许短模式。三层域名的正负覆盖全部一致。
 - [Ghostery 2.20.3](../tools/ghostery/verify.mjs) 比较布尔拦截结果，38 例中 34 例相同。它的未拦截结果无法区分 `Allow` 与 `NoMatch`。下表四例均以正向父域、排除子域、重新包含孙域为条件，差异单独断言。
 - [白盒全扫](../differential_wbtest.mbt) 使用 Xorshift32 种子 `0x20261227`。10,000 组输入各运行原序和 Fisher–Yates 乱序，另有 400 组混合模式及其反序。共 20,800 次扫描，每次逐字段核对 `Evidence`、`PagePolicy`、`CosmeticResult` 和 `CosmeticExplanation`，并在 MADB v1 往返后再次核对。原序有 2,015 个 Block、5,498 个 Allow、2,487 个 NoMatch，3,290 个同时有两类证据。参照共享解析器、数据结构和正则 VM，独立使用位置动态规划、来源祖先遍历和两遍选择器扫描，不读取索引。
 

@@ -4768,16 +4768,17 @@ var _M0FP29fanren75413moon__adblock20invalid__plain__unitN6recordS9790 = new _M0
 var _M0FP29fanren75413moon__adblock20invalid__plain__unitN6recordS9791 = new _M0TPC16string10StringView("|", 0, 1);
 var _M0MP29fanren75413moon__adblock14SnapshotReader13network__ruleN6constrS9834 = 0;
 var _M0MP29fanren75413moon__adblock14SnapshotReader13network__ruleN6constrS9835 = 1;
-var _M0FP29fanren75413moon__adblock21unsupported__selectorN6recordS9878 = new _M0TPC16string10StringView("^", 0, 1);
-var _M0FP29fanren75413moon__adblock21unsupported__selectorN6recordS9879 = new _M0TPC16string10StringView("/*", 0, 2);
-var _M0MP29fanren75413moon__adblock14SnapshotReader14cosmetic__ruleN6recordS9896 = new _M0TPC16string10StringView("\r\n", 0, 2);
-var _M0MP29fanren75413moon__adblock6Engine11from__bytesN6recordS10011 = new _M0TPC15bytes9BytesView($bytes_literal$0, 0, 4);
-var _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10012 = new _M0DTPB6ResultGRP29fanren75413moon__adblock6EngineRP29fanren75413moon__adblock13SnapshotErrorE3Err(3);
-var _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10013 = new _M0DTPB6ResultGRP29fanren75413moon__adblock6EngineRP29fanren75413moon__adblock13SnapshotErrorE3Err(4);
-var _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10014 = new _M0DTPB6ResultGRP29fanren75413moon__adblock6EngineRP29fanren75413moon__adblock13SnapshotErrorE3Err(2);
-var _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10015 = new _M0DTPB6ResultGRP29fanren75413moon__adblock6EngineRP29fanren75413moon__adblock13SnapshotErrorE3Err(1);
-var _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10016 = new _M0DTPB6ResultGRP29fanren75413moon__adblock6EngineRP29fanren75413moon__adblock13SnapshotErrorE3Err(0);
-var _M0FP49fanren75413moon__adblock3cmd3web11header__hexN6recordS11275 = new _M0TPC16string10StringView(" ", 0, 1);
+var _M0MP29fanren75413moon__adblock14SnapshotReader13network__ruleN6recordS9836 = new _M0TPC16string10StringView("^", 0, 1);
+var _M0FP29fanren75413moon__adblock21unsupported__selectorN6recordS9879 = new _M0TPC16string10StringView("^", 0, 1);
+var _M0FP29fanren75413moon__adblock21unsupported__selectorN6recordS9880 = new _M0TPC16string10StringView("/*", 0, 2);
+var _M0MP29fanren75413moon__adblock14SnapshotReader14cosmetic__ruleN6recordS9897 = new _M0TPC16string10StringView("\r\n", 0, 2);
+var _M0MP29fanren75413moon__adblock6Engine11from__bytesN6recordS10012 = new _M0TPC15bytes9BytesView($bytes_literal$0, 0, 4);
+var _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10013 = new _M0DTPB6ResultGRP29fanren75413moon__adblock6EngineRP29fanren75413moon__adblock13SnapshotErrorE3Err(3);
+var _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10014 = new _M0DTPB6ResultGRP29fanren75413moon__adblock6EngineRP29fanren75413moon__adblock13SnapshotErrorE3Err(4);
+var _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10015 = new _M0DTPB6ResultGRP29fanren75413moon__adblock6EngineRP29fanren75413moon__adblock13SnapshotErrorE3Err(2);
+var _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10016 = new _M0DTPB6ResultGRP29fanren75413moon__adblock6EngineRP29fanren75413moon__adblock13SnapshotErrorE3Err(1);
+var _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10017 = new _M0DTPB6ResultGRP29fanren75413moon__adblock6EngineRP29fanren75413moon__adblock13SnapshotErrorE3Err(0);
+var _M0FP49fanren75413moon__adblock3cmd3web11header__hexN6recordS11316 = new _M0TPC16string10StringView(" ", 0, 1);
 var _M0FPC15debug14print__contentN6recordS5242 = new _M0TPC16string10StringView("\n", 0, 1);
 var _M0MPC16string6String4trimN6recordS1641 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
 var _M0FPC15debug15compact__middleN6recordS5121 = new _M0TPC16string10StringView("", 0, 0);
@@ -4789,8 +4790,8 @@ var _M0FPC15debug14compact__linesN6recordS5135 = new _M0TPC16string10StringView(
 var _M0FPC15debug14compact__linesN6recordS5136 = new _M0TPC16string10StringView("(", 0, 1);
 var _M0FPC15debug14compact__linesN6recordS5137 = new _M0TPC16string10StringView(" ", 0, 1);
 var _M0FPC15debug19bracket__seq__linesN6recordS5185 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP29fanren75413moon__adblock16pattern__matchesN6recordS10180 = new _M0TPC16string10StringView("*^", 0, 2);
-var _M0MP29fanren75413moon__adblock9RuleIndex5visitN6recordS10248 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP29fanren75413moon__adblock16pattern__matchesN6recordS10181 = new _M0TPC16string10StringView("*^", 0, 2);
+var _M0MP29fanren75413moon__adblock9RuleIndex5visitN6recordS10249 = new _M0TPC16string10StringView(".", 0, 1);
 var _M0FP29fanren75413moon__adblock12validate__idN6constrS9538 = 0;
 var _M0FP29fanren75413moon__adblock12validate__idN6constrS9539 = 1;
 var _M0FP29fanren75413moon__adblock10parse__urlN6recordS9471 = new _M0TPC16string10StringView("#", 0, 1);
@@ -4799,132 +4800,136 @@ var _M0FP29fanren75413moon__adblock10parse__urlN6recordS9473 = new _M0TPC16strin
 var _M0FP29fanren75413moon__adblock10parse__urlN6recordS9474 = new _M0TPC16string10StringView("/", 0, 1);
 var _M0FP29fanren75413moon__adblock16parse__url__pairN6constrS9559 = new _M0DTPB6ResultGURP29fanren75413moon__adblock9ParsedUrlRP29fanren75413moon__adblock9ParsedUrlERP29fanren75413moon__adblock12RequestErrorE3Err(6);
 var _M0FP29fanren75413moon__adblock16parse__url__pairN6constrS9560 = new _M0DTPB6ResultGURP29fanren75413moon__adblock9ParsedUrlRP29fanren75413moon__adblock9ParsedUrlERP29fanren75413moon__adblock12RequestErrorE3Err(5);
-var _M0IP29fanren75413moon__adblock11SuffixTableP29fanren75413moon__adblock12PublicSuffix19registrable__domainN6recordS10381 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0MP49fanren75413moon__adblock3cmd3web5Input7requestN6constrS11232 = new _M0DTPB6ResultGRP29fanren75413moon__adblock7RequestsE3Err("Invalid resource");
-var _M0MP49fanren75413moon__adblock3cmd3web5Input7requestN6constrS11233 = new _M0DTPB6ResultGRP29fanren75413moon__adblock7RequestsE3Err("Invalid party_mode");
-var _M0MP49fanren75413moon__adblock3cmd3web5Input7requestN2idS11234 = "request";
+var _M0IP29fanren75413moon__adblock11SuffixTableP29fanren75413moon__adblock12PublicSuffix19registrable__domainN6recordS10382 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0MP49fanren75413moon__adblock3cmd3web5Input7requestN6constrS11273 = new _M0DTPB6ResultGRP29fanren75413moon__adblock7RequestsE3Err("Invalid resource");
+var _M0MP49fanren75413moon__adblock3cmd3web5Input7requestN6constrS11274 = new _M0DTPB6ResultGRP29fanren75413moon__adblock7RequestsE3Err("Invalid party_mode");
+var _M0MP49fanren75413moon__adblock3cmd3web5Input7requestN2idS11275 = "request";
 var _M0IPC14json13DecodeContextPB4Show6outputN6recordS5007 = new _M0TPC16string10StringView("~/", 0, 2);
 var _M0MPB4Iter4takeN6constrS3054GRP29fanren75413moon__adblock10DiagnosticE = 0;
 var _M0MPB4Iter4takeN6constrS3055GRP29fanren75413moon__adblock10DiagnosticE = 0;
-var _M0FP29fanren75413moon__adblock12list__headerN6recordS10548 = new _M0TPC16string10StringView("[Adblock Plus]", 0, 14);
-var _M0FP29fanren75413moon__adblock12list__headerN6recordS10549 = new _M0TPC16string10StringView("[Adblock Plus ", 0, 14);
-var _M0FP29fanren75413moon__adblock12list__headerN6recordS10550 = new _M0TPC16string10StringView("]", 0, 1);
-var _M0FP29fanren75413moon__adblock12list__headerN6recordS10551 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10519 = new _M0TPC16string10StringView("#", 0, 1);
-var _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10520 = new _M0TPC16string10StringView("/|!@", 0, 4);
-var _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10521 = new _M0TPC16string10StringView("@", 0, 1);
-var _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10522 = new _M0TPC16string10StringView("#", 0, 1);
-var _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10523 = new _M0TPC16string10StringView("?#", 0, 2);
-var _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10524 = new _M0TPC16string10StringView("$#", 0, 2);
-var _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10525 = new _M0TPC16string10StringView("%#", 0, 2);
-var _M0FP29fanren75413moon__adblock11option__bitN6constrS10033 = 65536;
-var _M0FP29fanren75413moon__adblock11option__bitN6constrS10034 = 32768;
-var _M0FP29fanren75413moon__adblock11option__bitN6constrS10035 = 131072;
-var _M0FP29fanren75413moon__adblock14split__patternN6recordS10438 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP29fanren75413moon__adblock14split__patternN6recordS10439 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP29fanren75413moon__adblock14split__patternN6recordS10440 = new _M0TPC16string10StringView("/$", 0, 2);
-var _M0FP29fanren75413moon__adblock14split__patternN6recordS10441 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP29fanren75413moon__adblock14split__patternN6recordS10442 = new _M0TPC16string10StringView("$", 0, 1);
-var _M0FP29fanren75413moon__adblock14parse__domainsN6recordS10565 = new _M0TPC16string10StringView("~", 0, 1);
-var _M0FP29fanren75413moon__adblock14parse__domainsN6recordS10566 = new _M0TPC16string10StringView("*", 0, 1);
-var _M0FP29fanren75413moon__adblock15parse__cosmeticN6recordS10593 = new _M0TPC16string10StringView(",", 0, 1);
-var _M0FP29fanren75413moon__adblock12index__hintsN5tupleS10467 = { _0: "", _1: "" };
-var _M0FP29fanren75413moon__adblock16compile__patternN6recordS10479 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP29fanren75413moon__adblock16compile__patternN6recordS10480 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP29fanren75413moon__adblock16compile__patternN6recordS10481 = new _M0TPC16string10StringView("|", 0, 1);
-var _M0FP29fanren75413moon__adblock16compile__patternN6recordS10482 = new _M0TPC16string10StringView("||", 0, 2);
-var _M0FP29fanren75413moon__adblock16compile__patternN6recordS10483 = new _M0TPC16string10StringView("|", 0, 1);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10612 = new _M0TPC16string10StringView("[Adblock", 0, 8);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10613 = new _M0TPC16string10StringView("@@", 0, 2);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10614 = new _M0TPC16string10StringView("$", 0, 1);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10615 = new _M0TPC16string10StringView(",", 0, 1);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10616 = new _M0TPC16string10StringView("redirect=", 0, 9);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10617 = new _M0TPC16string10StringView("redirect-rule=", 0, 14);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10618 = new _M0TPC16string10StringView("csp=", 0, 4);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10619 = new _M0TPC16string10StringView("rewrite=", 0, 8);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10620 = new _M0TPC16string10StringView("removeparam=", 0, 12);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10621 = new _M0TPC16string10StringView("removeparam", 0, 11);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10622 = new _M0TPC16string10StringView("~", 0, 1);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10623 = new _M0TPC16string10StringView("|", 0, 1);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10624 = new _M0TPC16string10StringView("third-party", 0, 11);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6constrS10625 = 1;
-var _M0FP29fanren75413moon__adblock11parse__ruleN6constrS10626 = 0;
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10627 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10628 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10629 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10630 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10631 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10632 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10633 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10634 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10635 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10636 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10637 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10638 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10639 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10640 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10641 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10642 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10643 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10644 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10645 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10646 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10647 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10648 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10649 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10650 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10651 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10652 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10653 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10654 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10655 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10656 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10657 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10658 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10659 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10660 = new _M0TPC16string10StringView("domain=", 0, 7);
-var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10661 = new _M0TPC16string10StringView("*", 0, 1);
-var _M0FP29fanren75413moon__adblock10read__listN6recordS10765 = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0FP29fanren75413moon__adblock10read__listN6recordS10766 = new _M0TPC16string10StringView("\r", 0, 1);
-var _M0FP29fanren75413moon__adblock10read__listN6recordS10767 = new _M0TPC16string10StringView("﻿", 0, 1);
-var _M0FP29fanren75413moon__adblock10read__listN6recordS10768 = new _M0TPC16string10StringView(" \t", 0, 2);
-var _M0FP29fanren75413moon__adblock10read__listN6recordS10769 = new _M0TPC16string10StringView(" \t", 0, 2);
-var _M0FP29fanren75413moon__adblock10read__listN6recordS10770 = new _M0TPC16string10StringView("!#", 0, 2);
-var _M0FP29fanren75413moon__adblock10read__listN6recordS10771 = new _M0TPC16string10StringView("!#if", 0, 4);
-var _M0FP29fanren75413moon__adblock10read__listN6recordS10772 = new _M0TPC16string10StringView("!#endif", 0, 7);
-var _M0FP29fanren75413moon__adblock10read__listN6recordS10773 = new _M0TPC16string10StringView("\r", 0, 1);
-var _M0FP29fanren75413moon__adblock10read__listN6recordS10774 = new _M0TPC16string10StringView("!", 0, 1);
-var _M0FP29fanren75413moon__adblock10read__listN6recordS10775 = new _M0TPC16string10StringView("@@", 0, 2);
-var _M0FP29fanren75413moon__adblock17diagnostic__linesN6recordS11013 = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0FP29fanren75413moon__adblock17diagnostic__linesN6recordS11014 = new _M0TPC16string10StringView("\r", 0, 1);
-var _M0FP29fanren75413moon__adblock18render__diagnosticN6recordS10977 = new _M0TPC16string10StringView("﻿", 0, 1);
-var _M0FP29fanren75413moon__adblock22format__report_2einnerN6recordS11041 = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0FP49fanren75413moon__adblock3cmd3web17compile__revisionN6recordS11249 = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0FP29fanren75413moon__adblock16query__cosmeticsN6recordS10862 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0FP29fanren75413moon__adblock4pageN6constrS10842 = new _M0DTPB6ResultGRP29fanren75413moon__adblock4PageRP29fanren75413moon__adblock12RequestErrorE3Err(5);
-var _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11207 = new _M0DTPB6ResultGORP49fanren75413moon__adblock3cmd3web5FramesE3Err("InvalidIframeUrl");
-var _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11208 = new _M0DTPB6ResultGORP49fanren75413moon__adblock3cmd3web5FramesE3Err("Invalid iframe_party_mode");
-var _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11209 = new _M0DTPB6ResultGORP49fanren75413moon__adblock3cmd3web5FramesE3Err("InvalidIframeUrl");
-var _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11210 = new _M0DTPB6ResultGORP49fanren75413moon__adblock3cmd3web5FramesE3Err("InvalidSourceUrl");
-var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10338 = new _M0TPC16string10StringView("﻿", 0, 1);
-var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10339 = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10340 = new _M0TPC16string10StringView("//", 0, 2);
-var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10341 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP29fanren75413moon__adblock12list__headerN6recordS10594 = new _M0TPC16string10StringView("[Adblock Plus]", 0, 14);
+var _M0FP29fanren75413moon__adblock12list__headerN6recordS10595 = new _M0TPC16string10StringView("[Adblock Plus ", 0, 14);
+var _M0FP29fanren75413moon__adblock12list__headerN6recordS10596 = new _M0TPC16string10StringView("]", 0, 1);
+var _M0FP29fanren75413moon__adblock12list__headerN6recordS10597 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10565 = new _M0TPC16string10StringView("#", 0, 1);
+var _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10566 = new _M0TPC16string10StringView("/|!@", 0, 4);
+var _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10567 = new _M0TPC16string10StringView("@", 0, 1);
+var _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10568 = new _M0TPC16string10StringView("#", 0, 1);
+var _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10569 = new _M0TPC16string10StringView("?#", 0, 2);
+var _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10570 = new _M0TPC16string10StringView("$#", 0, 2);
+var _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10571 = new _M0TPC16string10StringView("%#", 0, 2);
+var _M0FP29fanren75413moon__adblock11option__bitN6constrS10034 = 65536;
+var _M0FP29fanren75413moon__adblock11option__bitN6constrS10035 = 32768;
+var _M0FP29fanren75413moon__adblock11option__bitN6constrS10036 = 131072;
+var _M0FP29fanren75413moon__adblock18is__action__optionN6recordS10441 = new _M0TPC16string10StringView("redirect=", 0, 9);
+var _M0FP29fanren75413moon__adblock18is__action__optionN6recordS10442 = new _M0TPC16string10StringView("redirect-rule=", 0, 14);
+var _M0FP29fanren75413moon__adblock18is__action__optionN6recordS10443 = new _M0TPC16string10StringView("csp=", 0, 4);
+var _M0FP29fanren75413moon__adblock18is__action__optionN6recordS10444 = new _M0TPC16string10StringView("rewrite=", 0, 8);
+var _M0FP29fanren75413moon__adblock18is__action__optionN6recordS10445 = new _M0TPC16string10StringView("removeparam=", 0, 12);
+var _M0FP29fanren75413moon__adblock28has__trailing__value__optionN6recordS10447 = new _M0TPC16string10StringView(",", 0, 1);
+var _M0FP29fanren75413moon__adblock28has__trailing__value__optionN6recordS10448 = new _M0TPC16string10StringView("=", 0, 1);
+var _M0FP29fanren75413moon__adblock28has__trailing__value__optionN6recordS10449 = new _M0TPC16string10StringView("=", 0, 1);
+var _M0FP29fanren75413moon__adblock14split__patternN6recordS10466 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP29fanren75413moon__adblock14split__patternN6recordS10467 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP29fanren75413moon__adblock14split__patternN6recordS10468 = new _M0TPC16string10StringView("/$", 0, 2);
+var _M0FP29fanren75413moon__adblock14split__patternN6recordS10469 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP29fanren75413moon__adblock14split__patternN6recordS10470 = new _M0TPC16string10StringView("$", 0, 1);
+var _M0FP29fanren75413moon__adblock14parse__domainsN6recordS10611 = new _M0TPC16string10StringView("~", 0, 1);
+var _M0FP29fanren75413moon__adblock14parse__domainsN6recordS10612 = new _M0TPC16string10StringView("*", 0, 1);
+var _M0FP29fanren75413moon__adblock15parse__cosmeticN6recordS10639 = new _M0TPC16string10StringView(",", 0, 1);
+var _M0FP29fanren75413moon__adblock12index__hintsN5tupleS10511 = { _0: "", _1: "" };
+var _M0FP29fanren75413moon__adblock16compile__patternN6recordS10523 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP29fanren75413moon__adblock16compile__patternN6recordS10524 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP29fanren75413moon__adblock16compile__patternN6recordS10525 = new _M0TPC16string10StringView("|", 0, 1);
+var _M0FP29fanren75413moon__adblock16compile__patternN6recordS10526 = new _M0TPC16string10StringView("^", 0, 1);
+var _M0FP29fanren75413moon__adblock16compile__patternN6recordS10527 = new _M0TPC16string10StringView("||", 0, 2);
+var _M0FP29fanren75413moon__adblock16compile__patternN6recordS10528 = new _M0TPC16string10StringView("|", 0, 1);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10658 = new _M0TPC16string10StringView("[Adblock", 0, 8);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10659 = new _M0TPC16string10StringView("@@", 0, 2);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10660 = new _M0TPC16string10StringView("$", 0, 1);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10661 = new _M0TPC16string10StringView(",", 0, 1);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10662 = new _M0TPC16string10StringView("removeparam", 0, 11);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10663 = new _M0TPC16string10StringView("~", 0, 1);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10664 = new _M0TPC16string10StringView("|", 0, 1);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10665 = new _M0TPC16string10StringView("third-party", 0, 11);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6constrS10666 = 1;
+var _M0FP29fanren75413moon__adblock11parse__ruleN6constrS10667 = 0;
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10668 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10669 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10670 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10671 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10672 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10673 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10674 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10675 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10676 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10677 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10678 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10679 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10680 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10681 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10682 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10683 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10684 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10685 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10686 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10687 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10688 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10689 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10690 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10691 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10692 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10693 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10694 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10695 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10696 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10697 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10698 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10699 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10700 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10701 = new _M0TPC16string10StringView("domain=", 0, 7);
+var _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10702 = new _M0TPC16string10StringView("*", 0, 1);
+var _M0FP29fanren75413moon__adblock10read__listN6recordS10806 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP29fanren75413moon__adblock10read__listN6recordS10807 = new _M0TPC16string10StringView("\r", 0, 1);
+var _M0FP29fanren75413moon__adblock10read__listN6recordS10808 = new _M0TPC16string10StringView("﻿", 0, 1);
+var _M0FP29fanren75413moon__adblock10read__listN6recordS10809 = new _M0TPC16string10StringView(" \t", 0, 2);
+var _M0FP29fanren75413moon__adblock10read__listN6recordS10810 = new _M0TPC16string10StringView(" \t", 0, 2);
+var _M0FP29fanren75413moon__adblock10read__listN6recordS10811 = new _M0TPC16string10StringView("!#", 0, 2);
+var _M0FP29fanren75413moon__adblock10read__listN6recordS10812 = new _M0TPC16string10StringView("!#if", 0, 4);
+var _M0FP29fanren75413moon__adblock10read__listN6recordS10813 = new _M0TPC16string10StringView("!#endif", 0, 7);
+var _M0FP29fanren75413moon__adblock10read__listN6recordS10814 = new _M0TPC16string10StringView("\r", 0, 1);
+var _M0FP29fanren75413moon__adblock10read__listN6recordS10815 = new _M0TPC16string10StringView("!", 0, 1);
+var _M0FP29fanren75413moon__adblock10read__listN6recordS10816 = new _M0TPC16string10StringView("@@", 0, 2);
+var _M0FP29fanren75413moon__adblock17diagnostic__linesN6recordS11054 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP29fanren75413moon__adblock17diagnostic__linesN6recordS11055 = new _M0TPC16string10StringView("\r", 0, 1);
+var _M0FP29fanren75413moon__adblock18render__diagnosticN6recordS11018 = new _M0TPC16string10StringView("﻿", 0, 1);
+var _M0FP29fanren75413moon__adblock22format__report_2einnerN6recordS11082 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP49fanren75413moon__adblock3cmd3web17compile__revisionN6recordS11290 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP29fanren75413moon__adblock16query__cosmeticsN6recordS10903 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP29fanren75413moon__adblock4pageN6constrS10883 = new _M0DTPB6ResultGRP29fanren75413moon__adblock4PageRP29fanren75413moon__adblock12RequestErrorE3Err(5);
+var _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11248 = new _M0DTPB6ResultGORP49fanren75413moon__adblock3cmd3web5FramesE3Err("InvalidIframeUrl");
+var _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11249 = new _M0DTPB6ResultGORP49fanren75413moon__adblock3cmd3web5FramesE3Err("Invalid iframe_party_mode");
+var _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11250 = new _M0DTPB6ResultGORP49fanren75413moon__adblock3cmd3web5FramesE3Err("InvalidIframeUrl");
+var _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11251 = new _M0DTPB6ResultGORP49fanren75413moon__adblock3cmd3web5FramesE3Err("InvalidSourceUrl");
+var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10339 = new _M0TPC16string10StringView("﻿", 0, 1);
+var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10340 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10341 = new _M0TPC16string10StringView("//", 0, 2);
 var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10342 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10343 = new _M0TPC16string10StringView("*", 0, 1);
-var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10344 = new _M0TPC16string10StringView("!", 0, 1);
-var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10345 = new _M0TPC16string10StringView("*.", 0, 2);
+var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10343 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10344 = new _M0TPC16string10StringView("*", 0, 1);
+var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10345 = new _M0TPC16string10StringView("!", 0, 1);
+var _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10346 = new _M0TPC16string10StringView("*.", 0, 2);
 var _M0FPC28internal7strconv17parse__scientificN8exp__numS4078 = 0n;
 var _M0MP29fanren75413moon__adblock6Engine9to__bytesN5tupleS9608 = { _0: "", _1: 0 };
 var _M0MP29fanren75413moon__adblock6Engine9to__bytesN7_2abindS9609 = [_M0MP29fanren75413moon__adblock6Engine9to__bytesN5tupleS9608];
 var _M0MP29fanren75413moon__adblock6Engine9to__bytesN6recordS9610 = new _M0TPC15bytes9BytesView($bytes_literal$1, 0, 8);
-var _M0FP49fanren75413moon__adblock3cmd3web14snapshot__jsonN6recordS11278 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP29fanren75413moon__adblock29format__cosmetic__explanationN6recordS11075 = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0FP29fanren75413moon__adblock25format__cosmetic__changesN6recordS11111 = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0FP49fanren75413moon__adblock3cmd3web14evidence__textN6recordS11324 = new _M0TPC16string10StringView(", ", 0, 2);
-var _M0FP29fanren75413moon__adblock16format__evidenceN6recordS11060 = new _M0TPC16string10StringView(", ", 0, 2);
-var _M0FP29fanren75413moon__adblock15format__changesN6recordS11071 = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0FP49fanren75413moon__adblock3cmd3web8evaluateN6recordS11342 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP49fanren75413moon__adblock3cmd3web14snapshot__jsonN6recordS11319 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP29fanren75413moon__adblock29format__cosmetic__explanationN6recordS11116 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP29fanren75413moon__adblock25format__cosmetic__changesN6recordS11152 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP49fanren75413moon__adblock3cmd3web14evidence__textN6recordS11365 = new _M0TPC16string10StringView(", ", 0, 2);
+var _M0FP29fanren75413moon__adblock16format__evidenceN6recordS11101 = new _M0TPC16string10StringView(", ", 0, 2);
+var _M0FP29fanren75413moon__adblock15format__changesN6recordS11112 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP49fanren75413moon__adblock3cmd3web8evaluateN6recordS11383 = new _M0TPC16string10StringView("\n", 0, 1);
 function _M0MPC16string10StringView12unsafe__view(self, start, end) {
   return new _M0TPC16string10StringView(self.str, self.start + start | 0, self.start + end | 0);
 }
@@ -22015,36 +22020,36 @@ function _M0MP211moonbitlang6regexp6Regexp7execute(self, input) {
   }
   return new _M0TP211moonbitlang6regexp11MatchResult(input, captures, self.map, before, after);
 }
-function _M0IP29fanren75413moon__adblock8EvidencePB2Eq5equal(_x_871, _x_872) {
-  return _M0IP29fanren75413moon__adblock8DecisionPB2Eq5equal(_x_871.decision, _x_872.decision) && _M0IPC16option6OptionPB2Eq5equalGiE(_x_871.block_line, _x_872.block_line) && _M0IPC16option6OptionPB2Eq5equalGiE(_x_871.allow_line, _x_872.allow_line);
+function _M0IP29fanren75413moon__adblock8EvidencePB2Eq5equal(_x_883, _x_884) {
+  return _M0IP29fanren75413moon__adblock8DecisionPB2Eq5equal(_x_883.decision, _x_884.decision) && _M0IPC16option6OptionPB2Eq5equalGiE(_x_883.block_line, _x_884.block_line) && _M0IPC16option6OptionPB2Eq5equalGiE(_x_883.allow_line, _x_884.allow_line);
 }
-function _M0IP29fanren75413moon__adblock19CosmeticExplanationPB2Eq5equal(_x_865, _x_866) {
-  return _M0IP29fanren75413moon__adblock10PagePolicyPB2Eq5equal(_x_865.policy, _x_866.policy) && _M0IPC15array5ArrayPB2Eq5equalGRP29fanren75413moon__adblock13CosmeticMatchE(_x_865.active, _x_866.active) && _M0IPC15array5ArrayPB2Eq5equalGRP29fanren75413moon__adblock17CosmeticExceptionE(_x_865.exempted, _x_866.exempted) && _x_865.suppressed_by_policy === _x_866.suppressed_by_policy;
+function _M0IP29fanren75413moon__adblock19CosmeticExplanationPB2Eq5equal(_x_877, _x_878) {
+  return _M0IP29fanren75413moon__adblock10PagePolicyPB2Eq5equal(_x_877.policy, _x_878.policy) && _M0IPC15array5ArrayPB2Eq5equalGRP29fanren75413moon__adblock13CosmeticMatchE(_x_877.active, _x_878.active) && _M0IPC15array5ArrayPB2Eq5equalGRP29fanren75413moon__adblock17CosmeticExceptionE(_x_877.exempted, _x_878.exempted) && _x_877.suppressed_by_policy === _x_878.suppressed_by_policy;
 }
-function _M0IP29fanren75413moon__adblock8SeverityPB2Eq5equal(_x_835, _x_836) {
-  if (_x_835 === 0) {
-    if (_x_836 === 0) {
+function _M0IP29fanren75413moon__adblock8SeverityPB2Eq5equal(_x_847, _x_848) {
+  if (_x_847 === 0) {
+    if (_x_848 === 0) {
       return true;
     } else {
       return false;
     }
   } else {
-    if (_x_836 === 1) {
+    if (_x_848 === 1) {
       return true;
     } else {
       return false;
     }
   }
 }
-function _M0IP29fanren75413moon__adblock8SeverityPC15debug5Debug8to__repr(_x_833) {
-  if (_x_833 === 0) {
+function _M0IP29fanren75413moon__adblock8SeverityPC15debug5Debug8to__repr(_x_845) {
+  if (_x_845 === 0) {
     return _M0MPC15debug4Repr4ctor("Warning", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([], 0));
   } else {
     return _M0MPC15debug4Repr4ctor("Fatal", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([], 0));
   }
 }
-function _M0IP29fanren75413moon__adblock13SnapshotErrorPC15debug5Debug8to__repr(_x_827) {
-  switch (_x_827) {
+function _M0IP29fanren75413moon__adblock13SnapshotErrorPC15debug5Debug8to__repr(_x_839) {
+  switch (_x_839) {
     case 0: {
       return _M0MPC15debug4Repr4ctor("Truncated", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([], 0));
     }
@@ -22065,118 +22070,118 @@ function _M0IP29fanren75413moon__adblock13SnapshotErrorPC15debug5Debug8to__repr(
     }
   }
 }
-function _M0IP29fanren75413moon__adblock10DiagnosticPB2Eq5equal(_x_823, _x_824) {
-  return _M0IP29fanren75413moon__adblock8SeverityPB2Eq5equal(_x_823.severity, _x_824.severity) && _M0IP29fanren75413moon__adblock14DiagnosticCodePB2Eq5equal(_x_823.code, _x_824.code) && _x_823.line === _x_824.line && _x_823.column === _x_824.column;
+function _M0IP29fanren75413moon__adblock10DiagnosticPB2Eq5equal(_x_835, _x_836) {
+  return _M0IP29fanren75413moon__adblock8SeverityPB2Eq5equal(_x_835.severity, _x_836.severity) && _M0IP29fanren75413moon__adblock14DiagnosticCodePB2Eq5equal(_x_835.code, _x_836.code) && _x_835.line === _x_836.line && _x_835.column === _x_836.column;
 }
-function _M0IP29fanren75413moon__adblock14DiagnosticCodePB2Eq5equal(_x_817, _x_818) {
-  switch (_x_817) {
+function _M0IP29fanren75413moon__adblock14DiagnosticCodePB2Eq5equal(_x_829, _x_830) {
+  switch (_x_829) {
     case 0: {
-      if (_x_818 === 0) {
+      if (_x_830 === 0) {
         return true;
       } else {
         return false;
       }
     }
     case 1: {
-      if (_x_818 === 1) {
+      if (_x_830 === 1) {
         return true;
       } else {
         return false;
       }
     }
     case 2: {
-      if (_x_818 === 2) {
+      if (_x_830 === 2) {
         return true;
       } else {
         return false;
       }
     }
     case 3: {
-      if (_x_818 === 3) {
+      if (_x_830 === 3) {
         return true;
       } else {
         return false;
       }
     }
     case 4: {
-      if (_x_818 === 4) {
+      if (_x_830 === 4) {
         return true;
       } else {
         return false;
       }
     }
     case 5: {
-      if (_x_818 === 5) {
+      if (_x_830 === 5) {
         return true;
       } else {
         return false;
       }
     }
     case 6: {
-      if (_x_818 === 6) {
+      if (_x_830 === 6) {
         return true;
       } else {
         return false;
       }
     }
     case 7: {
-      if (_x_818 === 7) {
+      if (_x_830 === 7) {
         return true;
       } else {
         return false;
       }
     }
     case 8: {
-      if (_x_818 === 8) {
+      if (_x_830 === 8) {
         return true;
       } else {
         return false;
       }
     }
     case 9: {
-      if (_x_818 === 9) {
+      if (_x_830 === 9) {
         return true;
       } else {
         return false;
       }
     }
     case 10: {
-      if (_x_818 === 10) {
+      if (_x_830 === 10) {
         return true;
       } else {
         return false;
       }
     }
     case 11: {
-      if (_x_818 === 11) {
+      if (_x_830 === 11) {
         return true;
       } else {
         return false;
       }
     }
     case 12: {
-      if (_x_818 === 12) {
+      if (_x_830 === 12) {
         return true;
       } else {
         return false;
       }
     }
     case 13: {
-      if (_x_818 === 13) {
+      if (_x_830 === 13) {
         return true;
       } else {
         return false;
       }
     }
     case 14: {
-      if (_x_818 === 14) {
+      if (_x_830 === 14) {
         return true;
       } else {
         return false;
       }
     }
     default: {
-      if (_x_818 === 15) {
+      if (_x_830 === 15) {
         return true;
       } else {
         return false;
@@ -22184,8 +22189,8 @@ function _M0IP29fanren75413moon__adblock14DiagnosticCodePB2Eq5equal(_x_817, _x_8
     }
   }
 }
-function _M0IP29fanren75413moon__adblock14DiagnosticCodePC15debug5Debug8to__repr(_x_815) {
-  switch (_x_815) {
+function _M0IP29fanren75413moon__adblock14DiagnosticCodePC15debug5Debug8to__repr(_x_827) {
+  switch (_x_827) {
     case 0: {
       return _M0MPC15debug4Repr4ctor("UnsupportedRule", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([], 0));
     }
@@ -22236,30 +22241,30 @@ function _M0IP29fanren75413moon__adblock14DiagnosticCodePC15debug5Debug8to__repr
     }
   }
 }
-function _M0IP29fanren75413moon__adblock5PartyPB2Eq5equal(_x_811, _x_812) {
-  if (_x_811 === 0) {
-    if (_x_812 === 0) {
+function _M0IP29fanren75413moon__adblock5PartyPB2Eq5equal(_x_823, _x_824) {
+  if (_x_823 === 0) {
+    if (_x_824 === 0) {
       return true;
     } else {
       return false;
     }
   } else {
-    if (_x_812 === 1) {
+    if (_x_824 === 1) {
       return true;
     } else {
       return false;
     }
   }
 }
-function _M0IP29fanren75413moon__adblock5PartyPC15debug5Debug8to__repr(_x_809) {
-  if (_x_809 === 0) {
+function _M0IP29fanren75413moon__adblock5PartyPC15debug5Debug8to__repr(_x_821) {
+  if (_x_821 === 0) {
     return _M0MPC15debug4Repr4ctor("FirstParty", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([], 0));
   } else {
     return _M0MPC15debug4Repr4ctor("ThirdParty", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([], 0));
   }
 }
-function _M0IP29fanren75413moon__adblock12RequestErrorPC15debug5Debug8to__repr(_x_803) {
-  switch (_x_803) {
+function _M0IP29fanren75413moon__adblock12RequestErrorPC15debug5Debug8to__repr(_x_815) {
+  switch (_x_815) {
     case 0: {
       return _M0MPC15debug4Repr4ctor("EmptyId", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([], 0));
     }
@@ -22283,24 +22288,24 @@ function _M0IP29fanren75413moon__adblock12RequestErrorPC15debug5Debug8to__repr(_
     }
   }
 }
-function _M0IP29fanren75413moon__adblock8DecisionPB2Eq5equal(_x_793, _x_794) {
-  switch (_x_793) {
+function _M0IP29fanren75413moon__adblock8DecisionPB2Eq5equal(_x_805, _x_806) {
+  switch (_x_805) {
     case 0: {
-      if (_x_794 === 0) {
+      if (_x_806 === 0) {
         return true;
       } else {
         return false;
       }
     }
     case 1: {
-      if (_x_794 === 1) {
+      if (_x_806 === 1) {
         return true;
       } else {
         return false;
       }
     }
     default: {
-      if (_x_794 === 2) {
+      if (_x_806 === 2) {
         return true;
       } else {
         return false;
@@ -22308,8 +22313,8 @@ function _M0IP29fanren75413moon__adblock8DecisionPB2Eq5equal(_x_793, _x_794) {
     }
   }
 }
-function _M0IP29fanren75413moon__adblock8DecisionPC15debug5Debug8to__repr(_x_791) {
-  switch (_x_791) {
+function _M0IP29fanren75413moon__adblock8DecisionPC15debug5Debug8to__repr(_x_803) {
+  switch (_x_803) {
     case 0: {
       return _M0MPC15debug4Repr4ctor("Block", new _M0TPB5ArrayGUOsRPC15debug4ReprEE([], 0));
     }
@@ -22321,11 +22326,11 @@ function _M0IP29fanren75413moon__adblock8DecisionPC15debug5Debug8to__repr(_x_791
     }
   }
 }
-function _M0IP29fanren75413moon__adblock17CosmeticExceptionPB2Eq5equal(_x_787, _x_788) {
-  return _x_787.selector === _x_788.selector && _M0IPC16option6OptionPB2Eq5equalGiE(_x_787.hide_line, _x_788.hide_line) && _x_787.allow_line === _x_788.allow_line;
+function _M0IP29fanren75413moon__adblock17CosmeticExceptionPB2Eq5equal(_x_799, _x_800) {
+  return _x_799.selector === _x_800.selector && _M0IPC16option6OptionPB2Eq5equalGiE(_x_799.hide_line, _x_800.hide_line) && _x_799.allow_line === _x_800.allow_line;
 }
-function _M0IP29fanren75413moon__adblock10PagePolicyPB2Eq5equal(_x_763, _x_764) {
-  return _M0IPC16option6OptionPB2Eq5equalGiE(_x_763.document_allow_line, _x_764.document_allow_line) && _M0IPC16option6OptionPB2Eq5equalGiE(_x_763.elemhide_allow_line, _x_764.elemhide_allow_line) && _M0IPC16option6OptionPB2Eq5equalGiE(_x_763.generichide_allow_line, _x_764.generichide_allow_line) && _M0IPC16option6OptionPB2Eq5equalGiE(_x_763.genericblock_allow_line, _x_764.genericblock_allow_line);
+function _M0IP29fanren75413moon__adblock10PagePolicyPB2Eq5equal(_x_775, _x_776) {
+  return _M0IPC16option6OptionPB2Eq5equalGiE(_x_775.document_allow_line, _x_776.document_allow_line) && _M0IPC16option6OptionPB2Eq5equalGiE(_x_775.elemhide_allow_line, _x_776.elemhide_allow_line) && _M0IPC16option6OptionPB2Eq5equalGiE(_x_775.generichide_allow_line, _x_776.generichide_allow_line) && _M0IPC16option6OptionPB2Eq5equalGiE(_x_775.genericblock_allow_line, _x_776.genericblock_allow_line);
 }
 function _M0FP29fanren75413moon__adblock11valid__ipv4(host) {
   let count = 0;
@@ -23921,21 +23926,25 @@ function _M0MP29fanren75413moon__adblock14SnapshotReader13network__rule(self, pr
       _L: {
         _L$2: {
           if (!(body === "")) {
-            const _bind$10 = _M0FP29fanren75413moon__adblock20invalid__plain__unit(new _M0TPC16string10StringView(body, 0, body.length), true);
-            if (_bind$10 === undefined) {
-              _L$3: {
-                if (sensitive) {
-                  break _L$3;
-                } else {
-                  if (_M0FP29fanren75413moon__adblock20is__ascii__lowercase(new _M0TPC16string10StringView(body, 0, body.length))) {
+            if (!(right && _M0MPC16string6String11has__suffix(body, _M0MP29fanren75413moon__adblock14SnapshotReader13network__ruleN6recordS9836))) {
+              const _bind$10 = _M0FP29fanren75413moon__adblock20invalid__plain__unit(new _M0TPC16string10StringView(body, 0, body.length), true);
+              if (_bind$10 === undefined) {
+                _L$3: {
+                  if (sensitive) {
                     break _L$3;
                   } else {
-                    break _L$2;
+                    if (_M0FP29fanren75413moon__adblock20is__ascii__lowercase(new _M0TPC16string10StringView(body, 0, body.length))) {
+                      break _L$3;
+                    } else {
+                      break _L$2;
+                    }
                   }
                 }
-              }
-              if (_M0FP29fanren75413moon__adblock21matches__index__hints(anchor, body, host, prefix)) {
-                pattern = new _M0DTP29fanren75413moon__adblock14NetworkPattern5Plain(anchor, body, right, sensitive);
+                if (_M0FP29fanren75413moon__adblock21matches__index__hints(anchor, body, host, prefix)) {
+                  pattern = new _M0DTP29fanren75413moon__adblock14NetworkPattern5Plain(anchor, body, right, sensitive);
+                } else {
+                  break _L$2;
+                }
               } else {
                 break _L$2;
               }
@@ -24044,7 +24053,7 @@ function _M0FP29fanren75413moon__adblock20procedural__selector(op) {
   return false;
 }
 function _M0FP29fanren75413moon__adblock21unsupported__selector(selector) {
-  if (_M0FP29fanren75413moon__adblock18has__lower__prefix(selector, "+js(") || _M0MPC16string10StringView11has__prefix(selector, _M0FP29fanren75413moon__adblock21unsupported__selectorN6recordS9878)) {
+  if (_M0FP29fanren75413moon__adblock18has__lower__prefix(selector, "+js(") || _M0MPC16string10StringView11has__prefix(selector, _M0FP29fanren75413moon__adblock21unsupported__selectorN6recordS9879)) {
     return true;
   }
   let quote = 0;
@@ -24104,7 +24113,7 @@ function _M0FP29fanren75413moon__adblock21unsupported__selector(selector) {
                           const _bind$5 = selector.start;
                           const _bind$6 = selector.end;
                           const _bind$7 = _M0MPC16string6String28unsafe__clamp__start__offset(_bind$4, _bind$5, _bind$6, i);
-                          _tmp$42 = _M0MPC16string10StringView11has__prefix(new _M0TPC16string10StringView(_bind$4, _bind$7, _bind$6), _M0FP29fanren75413moon__adblock21unsupported__selectorN6recordS9879);
+                          _tmp$42 = _M0MPC16string10StringView11has__prefix(new _M0TPC16string10StringView(_bind$4, _bind$7, _bind$6), _M0FP29fanren75413moon__adblock21unsupported__selectorN6recordS9880);
                         } else {
                           _tmp$42 = false;
                         }
@@ -24166,7 +24175,7 @@ function _M0MP29fanren75413moon__adblock14SnapshotReader14cosmetic__rule(self, p
         let _tmp$40;
         const _bind$6 = _M0MPC16string10StringView8trim__by(new _M0TPC16string10StringView(selector, 0, selector.length), (c) => _M0MPC14char4Char14is__whitespace(c));
         if ((_bind$6.end - _bind$6.start | 0) === selector.length) {
-          _tmp$40 = !_M0MPC16string6String13contains__any(selector, _M0MP29fanren75413moon__adblock14SnapshotReader14cosmetic__ruleN6recordS9896) && !_M0FP29fanren75413moon__adblock21unsupported__selector(new _M0TPC16string10StringView(selector, 0, selector.length));
+          _tmp$40 = !_M0MPC16string6String13contains__any(selector, _M0MP29fanren75413moon__adblock14SnapshotReader14cosmetic__ruleN6recordS9897) && !_M0FP29fanren75413moon__adblock21unsupported__selector(new _M0TPC16string10StringView(selector, 0, selector.length));
         } else {
           _tmp$40 = false;
         }
@@ -24578,7 +24587,7 @@ function _M0MP29fanren75413moon__adblock14SnapshotReader6engine(self) {
 }
 function _M0MP29fanren75413moon__adblock6Engine11from__bytes(data) {
   if (data.length >= 12) {
-    if (_M0MPC15bytes5Bytes11has__prefix(data, _M0MP29fanren75413moon__adblock6Engine11from__bytesN6recordS10011)) {
+    if (_M0MPC15bytes5Bytes11has__prefix(data, _M0MP29fanren75413moon__adblock6Engine11from__bytesN6recordS10012)) {
       if ((4 >>> 0 < data.length ? data[4] : $oob()) === 0 && (5 >>> 0 < data.length ? data[5] : $oob()) === 1) {
         if ((6 >>> 0 < data.length ? data[6] : $oob()) === 0 && (7 >>> 0 < data.length ? data[7] : $oob()) === 0) {
           const _p = 8 >>> 0 < data.length ? data[8] : $oob();
@@ -24614,19 +24623,19 @@ function _M0MP29fanren75413moon__adblock6Engine11from__bytes(data) {
             }
             return new _M0DTPB6ResultGRP29fanren75413moon__adblock6EngineRP29fanren75413moon__adblock13SnapshotErrorE2Ok(engine);
           } else {
-            return _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10012;
+            return _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10013;
           }
         } else {
-          return _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10013;
+          return _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10014;
         }
       } else {
-        return _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10014;
+        return _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10015;
       }
     } else {
-      return _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10015;
+      return _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10016;
     }
   } else {
-    return _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10016;
+    return _M0MP29fanren75413moon__adblock6Engine11from__bytesN6constrS10017;
   }
 }
 function _M0IP29fanren75413moon__adblock5PartyPB4Show10to__string(self) {
@@ -25100,7 +25109,7 @@ function _M0FP29fanren75413moon__adblock11option__bit(name) {
                                     if (_x$11 === 100) {
                                       const _x$12 = name.str.charCodeAt(name.start + 10 | 0);
                                       if (_x$12 === 101) {
-                                        return _M0FP29fanren75413moon__adblock11option__bitN6constrS10033;
+                                        return _M0FP29fanren75413moon__adblock11option__bitN6constrS10034;
                                       } else {
                                         break _L$2;
                                       }
@@ -25321,7 +25330,7 @@ function _M0FP29fanren75413moon__adblock11option__bit(name) {
                                     if (_x$8 === 100) {
                                       const _x$9 = name.str.charCodeAt(name.start + 7 | 0);
                                       if (_x$9 === 101) {
-                                        return _M0FP29fanren75413moon__adblock11option__bitN6constrS10034;
+                                        return _M0FP29fanren75413moon__adblock11option__bitN6constrS10035;
                                       } else {
                                         break _L$2;
                                       }
@@ -25374,7 +25383,7 @@ function _M0FP29fanren75413moon__adblock11option__bit(name) {
                                             if (_x$11 === 99) {
                                               const _x$12 = name.str.charCodeAt(name.start + 11 | 0);
                                               if (_x$12 === 107) {
-                                                return _M0FP29fanren75413moon__adblock11option__bitN6constrS10035;
+                                                return _M0FP29fanren75413moon__adblock11option__bitN6constrS10036;
                                               } else {
                                                 break _L$2;
                                               }
@@ -25517,7 +25526,7 @@ function _M0FP29fanren75413moon__adblock16pattern__matches(pattern, original, fo
         return _M0FP29fanren75413moon__adblock4glob(_body, url, 0, false, _right);
       }
       case 0: {
-        return !_M0MPC16string6String13contains__any(_body, _M0FP29fanren75413moon__adblock16pattern__matchesN6recordS10180) ? (_right ? _M0MPC16string6String11has__suffix(url, new _M0TPC16string10StringView(_body, 0, _body.length)) : _M0MPC16string6String8contains(url, new _M0TPC16string10StringView(_body, 0, _body.length))) : _M0FP29fanren75413moon__adblock4glob(_body, url, 0, true, _right);
+        return !_M0MPC16string6String13contains__any(_body, _M0FP29fanren75413moon__adblock16pattern__matchesN6recordS10181) ? (_right ? _M0MPC16string6String11has__suffix(url, new _M0TPC16string10StringView(_body, 0, _body.length)) : _M0MPC16string6String8contains(url, new _M0TPC16string10StringView(_body, 0, _body.length))) : _M0FP29fanren75413moon__adblock4glob(_body, url, 0, true, _right);
       }
       default: {
         const end = host_start + host_length | 0;
@@ -25722,7 +25731,7 @@ function _M0MP29fanren75413moon__adblock9RuleIndex5visit(self, host, path, folde
     if (exact_host_only) {
       break;
     }
-    const _bind$7 = _M0MPC16string10StringView11split__once(suffix, _M0MP29fanren75413moon__adblock9RuleIndex5visitN6recordS10248);
+    const _bind$7 = _M0MPC16string10StringView11split__once(suffix, _M0MP29fanren75413moon__adblock9RuleIndex5visitN6recordS10249);
     if (_bind$7 === undefined) {
       break;
     } else {
@@ -25931,8 +25940,8 @@ function _M0MP29fanren75413moon__adblock11SuffixTable5parse(text) {
   const wildcard = _M0MPB3Map3MapGsbE(new _M0TPB9ArrayViewGUsbEE(_bind$4, 0, 0), undefined);
   const _bind$5 = [];
   const exceptions = _M0MPB3Map3MapGsbE(new _M0TPB9ArrayViewGUsbEE(_bind$5, 0, 0), undefined);
-  const body = _M0MPC16option6Option10unwrap__orGRPC16string10StringViewE(_M0MPC16string6String13strip__prefix(text, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10338), new _M0TPC16string10StringView(text, 0, text.length));
-  const _it = _M0MPC16string10StringView5split(body, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10339);
+  const body = _M0MPC16option6Option10unwrap__orGRPC16string10StringViewE(_M0MPC16string6String13strip__prefix(text, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10339), new _M0TPC16string10StringView(text, 0, text.length));
+  const _it = _M0MPC16string10StringView5split(body, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10340);
   while (true) {
     const _bind$6 = _M0MPB4Iter4nextGRP29fanren75413moon__adblock10DiagnosticE(_it);
     if (_bind$6 === undefined) {
@@ -25970,7 +25979,7 @@ function _M0MP29fanren75413moon__adblock11SuffixTable5parse(text) {
         trimmed = _p;
         break;
       }
-      if ((trimmed.end - trimmed.start | 0) === 0 || _M0MPC16string10StringView11has__prefix(trimmed, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10340)) {
+      if ((trimmed.end - trimmed.start | 0) === 0 || _M0MPC16string10StringView11has__prefix(trimmed, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10341)) {
         continue;
       }
       const _p = trimmed.str;
@@ -26032,7 +26041,7 @@ function _M0MP29fanren75413moon__adblock11SuffixTable5parse(text) {
       let table;
       let name;
       _L: {
-        if (_M0MPC16string10StringView11has__prefix(token, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10344)) {
+        if (_M0MPC16string10StringView11has__prefix(token, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10345)) {
           const _bind$11 = token.str;
           const _bind$12 = token.start;
           const _bind$13 = token.end;
@@ -26041,7 +26050,7 @@ function _M0MP29fanren75413moon__adblock11SuffixTable5parse(text) {
           name = new _M0TPC16string10StringView(_bind$11, _bind$14, _bind$13);
           break _L;
         } else {
-          if (_M0MPC16string10StringView11has__prefix(token, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10345)) {
+          if (_M0MPC16string10StringView11has__prefix(token, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10346)) {
             const _bind$11 = token.str;
             const _bind$12 = token.start;
             const _bind$13 = token.end;
@@ -26056,8 +26065,8 @@ function _M0MP29fanren75413moon__adblock11SuffixTable5parse(text) {
           }
         }
       }
-      const key = _M0MPC16option6Option10unwrap__orGRPC16string10StringViewE(_M0MPC16string10StringView13strip__prefix(name, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10341), name);
-      if (!((key.end - key.start | 0) === 0) && (!_M0MPC16string10StringView11has__prefix(key, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10342) && _M0IP016_24default__implPB2Eq10not__equalGRPC16string10StringViewE(key, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10343))) {
+      const key = _M0MPC16option6Option10unwrap__orGRPC16string10StringViewE(_M0MPC16string10StringView13strip__prefix(name, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10342), name);
+      if (!((key.end - key.start | 0) === 0) && (!_M0MPC16string10StringView11has__prefix(key, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10343) && _M0IP016_24default__implPB2Eq10not__equalGRPC16string10StringViewE(key, _M0MP29fanren75413moon__adblock11SuffixTable5parseN6recordS10344))) {
         _M0MPB3Map3setGsbE(table, _M0MPC16string10StringView9to__owned(key), true);
       }
       continue;
@@ -26081,7 +26090,7 @@ function _M0IP29fanren75413moon__adblock11SuffixTableP29fanren75413moon__adblock
     } else {
       return _M0MPC16string10StringView9to__owned(suffix);
     }
-    const parent = _M0MPC16string10StringView11split__once(suffix, _M0IP29fanren75413moon__adblock11SuffixTableP29fanren75413moon__adblock12PublicSuffix19registrable__domainN6recordS10381);
+    const parent = _M0MPC16string10StringView11split__once(suffix, _M0IP29fanren75413moon__adblock11SuffixTableP29fanren75413moon__adblock12PublicSuffix19registrable__domainN6recordS10382);
     if (!matched) {
       _L: {
         _L$2: {
@@ -26190,12 +26199,120 @@ function _M0FP29fanren75413moon__adblock29request__from__url__with__pslGRP29fanr
     return new _M0DTPB6ResultGRP29fanren75413moon__adblock7RequestRP29fanren75413moon__adblock12RequestErrorE2Ok(_M0FP29fanren75413moon__adblock13make__request(id, _target, _source, resource, party));
   }
 }
+function _M0FP29fanren75413moon__adblock16is__option__name(name) {
+  if (!((name.end - name.start | 0) === 0)) {
+    const _p = _M0MPC16string10StringView4iter(name);
+    let _tmp$37;
+    while (true) {
+      const _p$2 = _M0MPB4Iter4nextGcE(_p);
+      if (_p$2 === -1) {
+        _tmp$37 = true;
+        break;
+      } else {
+        const _p$3 = _p$2;
+        const _p$4 = _p$3;
+        if (_M0MPC14char4Char21is__ascii__alphabetic(_p$4) || (_M0MPC14char4Char16is__ascii__digit(_p$4) || (_p$4 === 45 || (_p$4 === 95 || _p$4 === 126)))) {
+        } else {
+          _tmp$37 = false;
+          break;
+        }
+        continue;
+      }
+    }
+    return _tmp$37;
+  } else {
+    return false;
+  }
+}
+function _M0FP29fanren75413moon__adblock18is__action__option(token) {
+  return _M0MPC16string10StringView11has__prefix(token, _M0FP29fanren75413moon__adblock18is__action__optionN6recordS10441) || (_M0MPC16string10StringView11has__prefix(token, _M0FP29fanren75413moon__adblock18is__action__optionN6recordS10442) || (_M0MPC16string10StringView11has__prefix(token, _M0FP29fanren75413moon__adblock18is__action__optionN6recordS10443) || (_M0MPC16string10StringView11has__prefix(token, _M0FP29fanren75413moon__adblock18is__action__optionN6recordS10444) || _M0MPC16string10StringView11has__prefix(token, _M0FP29fanren75413moon__adblock18is__action__optionN6recordS10445))));
+}
+function _M0FP29fanren75413moon__adblock28has__trailing__value__option(options) {
+  let last = options;
+  let has_prev = false;
+  const _it = _M0MPC16string10StringView5split(options, _M0FP29fanren75413moon__adblock28has__trailing__value__optionN6recordS10447);
+  while (true) {
+    const _bind$3 = _M0MPB4Iter4nextGRP29fanren75413moon__adblock10DiagnosticE(_it);
+    if (_bind$3 === undefined) {
+      break;
+    } else {
+      const _Some = _bind$3;
+      const _part = _Some;
+      if (has_prev) {
+        const _bind$4 = _M0MPC16string10StringView11split__once(last, _M0FP29fanren75413moon__adblock28has__trailing__value__optionN6recordS10448);
+        let name;
+        if (_bind$4 === undefined) {
+          name = last;
+        } else {
+          const _Some$2 = _bind$4;
+          const _x = _Some$2;
+          name = _x._0;
+        }
+        if (!_M0FP29fanren75413moon__adblock16is__option__name(name)) {
+          return false;
+        }
+      }
+      if (_M0FP29fanren75413moon__adblock18is__action__option(_part)) {
+        return true;
+      }
+      last = _part;
+      has_prev = true;
+      continue;
+    }
+  }
+  const _bind$3 = _M0MPC16string10StringView11split__once(last, _M0FP29fanren75413moon__adblock28has__trailing__value__optionN6recordS10449);
+  if (_bind$3 === undefined) {
+    return false;
+  } else {
+    const _Some = _bind$3;
+    const _x = _Some;
+    const _name = _x._0;
+    return _M0FP29fanren75413moon__adblock16is__option__name(_name);
+  }
+}
 function _M0FP29fanren75413moon__adblock14split__pattern(text) {
-  if (_M0MPC16string10StringView11has__prefix(text, _M0FP29fanren75413moon__adblock14split__patternN6recordS10438) && (text.end - text.start | 0) > 1) {
-    if (_M0MPC16string10StringView11has__suffix(text, _M0FP29fanren75413moon__adblock14split__patternN6recordS10439)) {
+  if (_M0MPC16string10StringView11has__prefix(text, _M0FP29fanren75413moon__adblock14split__patternN6recordS10466) && (text.end - text.start | 0) > 1) {
+    if (_M0MPC16string10StringView11has__suffix(text, _M0FP29fanren75413moon__adblock14split__patternN6recordS10467)) {
+      let _tmp$37 = (text.end - text.start | 0) - 1 | 0;
+      while (true) {
+        const i = _tmp$37;
+        if (i > 0) {
+          let _tmp$38;
+          if (i < 0 || i >= (text.end - text.start | 0)) {
+            $panic();
+          }
+          if (text.str.charCodeAt(text.start + i | 0) === 36) {
+            const _bind$3 = i + 1 | 0;
+            const _bind$4 = text.str;
+            const _bind$5 = text.start;
+            const _bind$6 = text.end;
+            const _bind$7 = _M0MPC16string6String28unsafe__clamp__start__offset(_bind$4, _bind$5, _bind$6, _bind$3);
+            _tmp$38 = _M0FP29fanren75413moon__adblock28has__trailing__value__option(new _M0TPC16string10StringView(_bind$4, _bind$7, _bind$6));
+          } else {
+            _tmp$38 = false;
+          }
+          if (_tmp$38) {
+            const _bind$3 = text.str;
+            const _bind$4 = text.start;
+            const _bind$5 = text.end;
+            const _bind$6 = _M0MPC16string6String26unsafe__clamp__end__offset(_bind$3, _bind$4, _bind$4, _bind$5, i);
+            const _tmp$39 = new _M0TPC16string10StringView(_bind$3, _bind$4, _bind$6);
+            const _bind$7 = i + 1 | 0;
+            const _bind$8 = text.str;
+            const _bind$9 = text.start;
+            const _bind$10 = text.end;
+            const _bind$11 = _M0MPC16string6String28unsafe__clamp__start__offset(_bind$8, _bind$9, _bind$10, _bind$7);
+            return { _0: _tmp$39, _1: new _M0TPC16string10StringView(_bind$8, _bind$11, _bind$10) };
+          }
+          _tmp$37 = i - 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
       return { _0: text, _1: undefined };
     }
-    const _bind$3 = _M0MPC16string10StringView9rev__find(text, _M0FP29fanren75413moon__adblock14split__patternN6recordS10440);
+    const _bind$3 = _M0MPC16string10StringView9rev__find(text, _M0FP29fanren75413moon__adblock14split__patternN6recordS10468);
     if (_bind$3 === undefined) {
     } else {
       const _Some = _bind$3;
@@ -26206,7 +26323,7 @@ function _M0FP29fanren75413moon__adblock14split__pattern(text) {
         const _bind$6 = text.start;
         const _bind$7 = text.end;
         const _bind$8 = _M0MPC16string6String28unsafe__clamp__start__offset(_bind$5, _bind$6, _bind$7, _bind$4);
-        if (!_M0MPC16string10StringView11has__prefix(new _M0TPC16string10StringView(_bind$5, _bind$8, _bind$7), _M0FP29fanren75413moon__adblock14split__patternN6recordS10441)) {
+        if (!_M0MPC16string10StringView11has__prefix(new _M0TPC16string10StringView(_bind$5, _bind$8, _bind$7), _M0FP29fanren75413moon__adblock14split__patternN6recordS10469)) {
           const _bind$9 = _i + 1 | 0;
           const _bind$10 = text.str;
           const _bind$11 = text.start;
@@ -26223,7 +26340,7 @@ function _M0FP29fanren75413moon__adblock14split__pattern(text) {
       }
     }
   }
-  const _bind$3 = _M0MPC16string10StringView11split__once(text, _M0FP29fanren75413moon__adblock14split__patternN6recordS10442);
+  const _bind$3 = _M0MPC16string10StringView11split__once(text, _M0FP29fanren75413moon__adblock14split__patternN6recordS10470);
   if (_bind$3 === undefined) {
     return { _0: text, _1: undefined };
   } else {
@@ -26248,11 +26365,11 @@ function _M0FP29fanren75413moon__adblock12index__hints(anchor, body) {
     const _bind$10 = _M0MPC16string6String28unsafe__clamp__start__offset(_bind$7, _bind$8, _bind$9, n);
     return { _0: _tmp$37, _1: _M0MPC16string10StringView9to__owned(_M0MPC16string10StringView9to__lower(_M0FP29fanren75413moon__adblock12hint__prefix(new _M0TPC16string10StringView(_bind$7, _bind$10, _bind$9)))) };
   } else {
-    return _M0FP29fanren75413moon__adblock12index__hintsN5tupleS10467;
+    return _M0FP29fanren75413moon__adblock12index__hintsN5tupleS10511;
   }
 }
 function _M0FP29fanren75413moon__adblock16compile__pattern(raw, sensitive, line, column, importing) {
-  if ((raw.end - raw.start | 0) > 1 && (_M0MPC16string10StringView11has__prefix(raw, _M0FP29fanren75413moon__adblock16compile__patternN6recordS10479) && _M0MPC16string10StringView11has__suffix(raw, _M0FP29fanren75413moon__adblock16compile__patternN6recordS10480))) {
+  if ((raw.end - raw.start | 0) > 1 && (_M0MPC16string10StringView11has__prefix(raw, _M0FP29fanren75413moon__adblock16compile__patternN6recordS10523) && _M0MPC16string10StringView11has__suffix(raw, _M0FP29fanren75413moon__adblock16compile__patternN6recordS10524))) {
     const _bind$3 = (raw.end - raw.start | 0) - 1 | 0;
     const _bind$4 = raw.str;
     const _bind$5 = raw.start;
@@ -26275,12 +26392,12 @@ function _M0FP29fanren75413moon__adblock16compile__pattern(raw, sensitive, line,
   let anchor;
   let offset;
   _L: {
-    if (_M0MPC16string10StringView11has__prefix(raw, _M0FP29fanren75413moon__adblock16compile__patternN6recordS10482)) {
+    if (_M0MPC16string10StringView11has__prefix(raw, _M0FP29fanren75413moon__adblock16compile__patternN6recordS10527)) {
       anchor = 2;
       offset = 2;
       break _L;
     } else {
-      if (_M0MPC16string10StringView11has__prefix(raw, _M0FP29fanren75413moon__adblock16compile__patternN6recordS10483)) {
+      if (_M0MPC16string10StringView11has__prefix(raw, _M0FP29fanren75413moon__adblock16compile__patternN6recordS10528)) {
         anchor = 1;
         offset = 1;
         break _L;
@@ -26291,14 +26408,15 @@ function _M0FP29fanren75413moon__adblock16compile__pattern(raw, sensitive, line,
       }
     }
   }
-  const right = (raw.end - raw.start | 0) > offset && _M0MPC16string10StringView11has__suffix(raw, _M0FP29fanren75413moon__adblock16compile__patternN6recordS10481);
-  const end = right ? (raw.end - raw.start | 0) - 1 | 0 : raw.end - raw.start | 0;
+  const has_pipe = (raw.end - raw.start | 0) > offset && _M0MPC16string10StringView11has__suffix(raw, _M0FP29fanren75413moon__adblock16compile__patternN6recordS10525);
+  const end = has_pipe ? (raw.end - raw.start | 0) - 1 | 0 : raw.end - raw.start | 0;
   const _bind$3 = raw.str;
   const _bind$4 = raw.start;
   const _bind$5 = raw.end;
   const _bind$6 = _M0MPC16string6String28unsafe__clamp__start__offset(_bind$3, _bind$4, _bind$5, offset);
   const _bind$7 = _M0MPC16string6String26unsafe__clamp__end__offset(_bind$3, _bind$4, _bind$6, _bind$5, end);
   const body = new _M0TPC16string10StringView(_bind$3, _bind$6, _bind$7);
+  const right = has_pipe && !_M0MPC16string10StringView11has__suffix(body, _M0FP29fanren75413moon__adblock16compile__patternN6recordS10526);
   if ((body.end - body.start | 0) === 0) {
     return new _M0DTPB6ResultGURP29fanren75413moon__adblock14NetworkPatternssERP29fanren75413moon__adblock10DiagnosticE3Err(_M0FP29fanren75413moon__adblock5fatal(0, line, column));
   }
@@ -26318,7 +26436,7 @@ function _M0FP29fanren75413moon__adblock16compile__pattern(raw, sensitive, line,
 }
 function _M0FP29fanren75413moon__adblock15cosmetic__parts(text) {
   _L: {
-    const _bind$3 = _M0MPC16string10StringView11split__once(text, _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10519);
+    const _bind$3 = _M0MPC16string10StringView11split__once(text, _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10565);
     if (_bind$3 === undefined) {
       break _L;
     } else {
@@ -26326,8 +26444,8 @@ function _M0FP29fanren75413moon__adblock15cosmetic__parts(text) {
       const _x = _Some;
       const _scope = _x._0;
       const _rest = _x._1;
-      if (!_M0MPC16string10StringView13contains__any(_scope, _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10520)) {
-        const exception = _M0MPC16string10StringView11has__prefix(_rest, _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10521);
+      if (!_M0MPC16string10StringView13contains__any(_scope, _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10566)) {
+        const exception = _M0MPC16string10StringView11has__prefix(_rest, _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10567);
         let tail;
         if (exception) {
           const _bind$4 = _rest.str;
@@ -26338,14 +26456,14 @@ function _M0FP29fanren75413moon__adblock15cosmetic__parts(text) {
         } else {
           tail = _rest;
         }
-        if (_M0MPC16string10StringView11has__prefix(tail, _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10522)) {
+        if (_M0MPC16string10StringView11has__prefix(tail, _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10568)) {
           const _bind$4 = tail.str;
           const _bind$5 = tail.start;
           const _bind$6 = tail.end;
           const _bind$7 = _M0MPC16string6String28unsafe__clamp__start__offset(_bind$4, _bind$5, _bind$6, 1);
           return new _M0TP29fanren75413moon__adblock13CosmeticParts(_scope, new _M0TPC16string10StringView(_bind$4, _bind$7, _bind$6), exception, false);
         } else {
-          if (_M0MPC16string10StringView11has__prefix(tail, _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10523) || (_M0MPC16string10StringView11has__prefix(tail, _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10524) || _M0MPC16string10StringView11has__prefix(tail, _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10525))) {
+          if (_M0MPC16string10StringView11has__prefix(tail, _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10569) || (_M0MPC16string10StringView11has__prefix(tail, _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10570) || _M0MPC16string10StringView11has__prefix(tail, _M0FP29fanren75413moon__adblock15cosmetic__partsN6recordS10571))) {
             const _bind$4 = tail.str;
             const _bind$5 = tail.start;
             const _bind$6 = tail.end;
@@ -26394,22 +26512,22 @@ function _M0FP29fanren75413moon__adblock15is__unsupported(code) {
   }
 }
 function _M0FP29fanren75413moon__adblock12list__header(text) {
-  if (_M0IPC16string10StringViewPB2Eq5equal(text, _M0FP29fanren75413moon__adblock12list__headerN6recordS10548)) {
+  if (_M0IPC16string10StringViewPB2Eq5equal(text, _M0FP29fanren75413moon__adblock12list__headerN6recordS10594)) {
     return true;
   }
-  const _bind$3 = _M0MPC16string10StringView13strip__prefix(text, _M0FP29fanren75413moon__adblock12list__headerN6recordS10549);
+  const _bind$3 = _M0MPC16string10StringView13strip__prefix(text, _M0FP29fanren75413moon__adblock12list__headerN6recordS10595);
   if (_bind$3 === undefined) {
     return false;
   } else {
     const _Some = _bind$3;
     const _rest = _Some;
-    const _bind$4 = _M0MPC16string10StringView13strip__suffix(_rest, _M0FP29fanren75413moon__adblock12list__headerN6recordS10550);
+    const _bind$4 = _M0MPC16string10StringView13strip__suffix(_rest, _M0FP29fanren75413moon__adblock12list__headerN6recordS10596);
     if (_bind$4 === undefined) {
       return false;
     } else {
       const _Some$2 = _bind$4;
       const _version = _Some$2;
-      const _it = _M0MPC16string10StringView5split(_version, _M0FP29fanren75413moon__adblock12list__headerN6recordS10551);
+      const _it = _M0MPC16string10StringView5split(_version, _M0FP29fanren75413moon__adblock12list__headerN6recordS10597);
       while (true) {
         const _bind$5 = _M0MPB4Iter4nextGRP29fanren75413moon__adblock10DiagnosticE(_it);
         if (_bind$5 === undefined) {
@@ -26465,7 +26583,7 @@ function _M0FP29fanren75413moon__adblock14parse__domains(text, delimiter, line, 
     } else {
       const _Some = _bind$4;
       const _item = _Some;
-      const excluded = _M0MPC16string10StringView11has__prefix(_item, _M0FP29fanren75413moon__adblock14parse__domainsN6recordS10565);
+      const excluded = _M0MPC16string10StringView11has__prefix(_item, _M0FP29fanren75413moon__adblock14parse__domainsN6recordS10611);
       let domain;
       if (excluded) {
         const _bind$5 = _item.str;
@@ -26476,7 +26594,7 @@ function _M0FP29fanren75413moon__adblock14parse__domains(text, delimiter, line, 
       } else {
         domain = _item;
       }
-      if (_M0MPC16string10StringView8contains(domain, _M0FP29fanren75413moon__adblock14parse__domainsN6recordS10566)) {
+      if (_M0MPC16string10StringView8contains(domain, _M0FP29fanren75413moon__adblock14parse__domainsN6recordS10612)) {
         return new _M0DTPB6ResultGURPB5ArrayGRP29fanren75413moon__adblock6DomainEORP29fanren75413moon__adblock10DiagnosticERP29fanren75413moon__adblock10DiagnosticE3Err(_M0FP29fanren75413moon__adblock5fatal(10, line, pos));
       }
       if (!_M0FP29fanren75413moon__adblock19valid__host_2einner(domain, true)) {
@@ -26525,7 +26643,7 @@ function _M0FP29fanren75413moon__adblock15parse__cosmetic(parts, line, column, i
   if ((_p.end - _p.start | 0) === 0) {
     _bind$4 = { _0: new _M0TPB5ArrayGRP29fanren75413moon__adblock6DomainE([], 0), _1: undefined };
   } else {
-    const _bind$5 = _M0FP29fanren75413moon__adblock14parse__domains(parts.scope, _M0FP29fanren75413moon__adblock15parse__cosmeticN6recordS10593, line, column, importing);
+    const _bind$5 = _M0FP29fanren75413moon__adblock14parse__domains(parts.scope, _M0FP29fanren75413moon__adblock15parse__cosmeticN6recordS10639, line, column, importing);
     if (_bind$5.$tag === 1) {
       const _Ok = _bind$5;
       _bind$4 = _Ok._0;
@@ -26575,11 +26693,11 @@ function _M0FP29fanren75413moon__adblock11parse__rule(text, line, column, import
     const _parts = _Some;
     return _M0FP29fanren75413moon__adblock15parse__cosmetic(_parts, line, column, importing);
   }
-  if (_M0MPC16string10StringView11has__prefix(text, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10612)) {
+  if (_M0MPC16string10StringView11has__prefix(text, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10658)) {
     return new _M0DTPB6ResultGURP29fanren75413moon__adblock10ParsedRuleORP29fanren75413moon__adblock10DiagnosticERP29fanren75413moon__adblock10DiagnosticE3Err(_M0FP29fanren75413moon__adblock5fatal(0, line, column));
   }
   let warning = undefined;
-  const exception = _M0MPC16string10StringView11has__prefix(text, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10613);
+  const exception = _M0MPC16string10StringView11has__prefix(text, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10659);
   let pattern;
   if (exception) {
     const _bind$4 = text.str;
@@ -26598,7 +26716,7 @@ function _M0FP29fanren75413moon__adblock11parse__rule(text, line, column, import
   } else {
     const _Some = _options;
     const _raw = _Some;
-    if (_M0MPC16string10StringView8contains(_raw, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10614)) {
+    if (_M0MPC16string10StringView8contains(_raw, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10660)) {
       return new _M0DTPB6ResultGURP29fanren75413moon__adblock10ParsedRuleORP29fanren75413moon__adblock10DiagnosticERP29fanren75413moon__adblock10DiagnosticE3Err(_M0FP29fanren75413moon__adblock5fatal(0, line, col + (_target.end - _target.start | 0) | 0));
     }
   }
@@ -26614,7 +26732,7 @@ function _M0FP29fanren75413moon__adblock11parse__rule(text, line, column, import
     const _Some = _options;
     const _tokens = _Some;
     let pos = (col + (_target.end - _target.start | 0) | 0) + 1 | 0;
-    const _it = _M0MPC16string10StringView5split(_tokens, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10615);
+    const _it = _M0MPC16string10StringView5split(_tokens, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10661);
     while (true) {
       const _bind$5 = _M0MPB4Iter4nextGRP29fanren75413moon__adblock10DiagnosticE(_it);
       if (_bind$5 === undefined) {
@@ -26622,7 +26740,7 @@ function _M0FP29fanren75413moon__adblock11parse__rule(text, line, column, import
       } else {
         const _Some$2 = _bind$5;
         const _token = _Some$2;
-        if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10616) || (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10617) || (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10618) || (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10619) || (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10620) || _M0IPC16string10StringViewPB2Eq5equal(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10621)))))) {
+        if (_M0FP29fanren75413moon__adblock18is__action__option(_token) || _M0IPC16string10StringViewPB2Eq5equal(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10662)) {
           return new _M0DTPB6ResultGURP29fanren75413moon__adblock10ParsedRuleORP29fanren75413moon__adblock10DiagnosticERP29fanren75413moon__adblock10DiagnosticE3Err(_M0FP29fanren75413moon__adblock5fatal(3, line, pos));
         }
         _L: {
@@ -26657,70 +26775,70 @@ function _M0FP29fanren75413moon__adblock11parse__rule(text, line, column, import
                                           }
                                           sensitive = true;
                                         } else {
-                                          if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10627)) {
+                                          if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10668)) {
                                             break _L$4;
                                           } else {
                                             break _L$2;
                                           }
                                         }
                                       } else {
-                                        if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10628)) {
+                                        if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10669)) {
                                           break _L$4;
                                         } else {
                                           break _L$2;
                                         }
                                       }
                                     } else {
-                                      if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10629)) {
+                                      if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10670)) {
                                         break _L$4;
                                       } else {
                                         break _L$2;
                                       }
                                     }
                                   } else {
-                                    if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10630)) {
+                                    if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10671)) {
                                       break _L$4;
                                     } else {
                                       break _L$2;
                                     }
                                   }
                                 } else {
-                                  if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10631)) {
+                                  if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10672)) {
                                     break _L$4;
                                   } else {
                                     break _L$2;
                                   }
                                 }
                               } else {
-                                if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10632)) {
+                                if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10673)) {
                                   break _L$4;
                                 } else {
                                   break _L$2;
                                 }
                               }
                             } else {
-                              if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10633)) {
+                              if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10674)) {
                                 break _L$4;
                               } else {
                                 break _L$2;
                               }
                             }
                           } else {
-                            if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10634)) {
+                            if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10675)) {
                               break _L$4;
                             } else {
                               break _L$2;
                             }
                           }
                         } else {
-                          if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10635)) {
+                          if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10676)) {
                             break _L$4;
                           } else {
                             break _L$2;
                           }
                         }
                       } else {
-                        if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10636)) {
+                        if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10677)) {
                           break _L$4;
                         } else {
                           break _L$2;
@@ -26752,77 +26870,77 @@ function _M0FP29fanren75413moon__adblock11parse__rule(text, line, column, import
                                             if (_x$11 === 121) {
                                               break _L$6;
                                             } else {
-                                              if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10637)) {
+                                              if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10678)) {
                                                 break _L$4;
                                               } else {
                                                 break _L$2;
                                               }
                                             }
                                           } else {
-                                            if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10638)) {
+                                            if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10679)) {
                                               break _L$4;
                                             } else {
                                               break _L$2;
                                             }
                                           }
                                         } else {
-                                          if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10639)) {
+                                          if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10680)) {
                                             break _L$4;
                                           } else {
                                             break _L$2;
                                           }
                                         }
                                       } else {
-                                        if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10640)) {
+                                        if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10681)) {
                                           break _L$4;
                                         } else {
                                           break _L$2;
                                         }
                                       }
                                     } else {
-                                      if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10641)) {
+                                      if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10682)) {
                                         break _L$4;
                                       } else {
                                         break _L$2;
                                       }
                                     }
                                   } else {
-                                    if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10642)) {
+                                    if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10683)) {
                                       break _L$4;
                                     } else {
                                       break _L$2;
                                     }
                                   }
                                 } else {
-                                  if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10643)) {
+                                  if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10684)) {
                                     break _L$4;
                                   } else {
                                     break _L$2;
                                   }
                                 }
                               } else {
-                                if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10644)) {
+                                if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10685)) {
                                   break _L$4;
                                 } else {
                                   break _L$2;
                                 }
                               }
                             } else {
-                              if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10645)) {
+                              if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10686)) {
                                 break _L$4;
                               } else {
                                 break _L$2;
                               }
                             }
                           } else {
-                            if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10646)) {
+                            if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10687)) {
                               break _L$4;
                             } else {
                               break _L$2;
                             }
                           }
                         } else {
-                          if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10647)) {
+                          if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10688)) {
                             break _L$4;
                           } else {
                             break _L$2;
@@ -26856,91 +26974,91 @@ function _M0FP29fanren75413moon__adblock11parse__rule(text, line, column, import
                                                 if (_x$12 === 121) {
                                                   break _L$6;
                                                 } else {
-                                                  if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10648)) {
+                                                  if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10689)) {
                                                     break _L$4;
                                                   } else {
                                                     break _L$2;
                                                   }
                                                 }
                                               } else {
-                                                if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10649)) {
+                                                if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10690)) {
                                                   break _L$4;
                                                 } else {
                                                   break _L$2;
                                                 }
                                               }
                                             } else {
-                                              if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10650)) {
+                                              if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10691)) {
                                                 break _L$4;
                                               } else {
                                                 break _L$2;
                                               }
                                             }
                                           } else {
-                                            if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10651)) {
+                                            if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10692)) {
                                               break _L$4;
                                             } else {
                                               break _L$2;
                                             }
                                           }
                                         } else {
-                                          if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10652)) {
+                                          if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10693)) {
                                             break _L$4;
                                           } else {
                                             break _L$2;
                                           }
                                         }
                                       } else {
-                                        if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10653)) {
+                                        if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10694)) {
                                           break _L$4;
                                         } else {
                                           break _L$2;
                                         }
                                       }
                                     } else {
-                                      if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10654)) {
+                                      if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10695)) {
                                         break _L$4;
                                       } else {
                                         break _L$2;
                                       }
                                     }
                                   } else {
-                                    if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10655)) {
+                                    if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10696)) {
                                       break _L$4;
                                     } else {
                                       break _L$2;
                                     }
                                   }
                                 } else {
-                                  if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10656)) {
+                                  if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10697)) {
                                     break _L$4;
                                   } else {
                                     break _L$2;
                                   }
                                 }
                               } else {
-                                if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10657)) {
+                                if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10698)) {
                                   break _L$4;
                                 } else {
                                   break _L$2;
                                 }
                               }
                             } else {
-                              if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10658)) {
+                              if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10699)) {
                                 break _L$4;
                               } else {
                                 break _L$2;
                               }
                             }
                           } else {
-                            if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10659)) {
+                            if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10700)) {
                               break _L$4;
                             } else {
                               break _L$2;
                             }
                           }
                         } else {
-                          if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10660)) {
+                          if (_M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10701)) {
                             break _L$4;
                           } else {
                             break _L$2;
@@ -26955,7 +27073,7 @@ function _M0FP29fanren75413moon__adblock11parse__rule(text, line, column, import
                   } else {
                     return new _M0DTPB6ResultGURP29fanren75413moon__adblock10ParsedRuleORP29fanren75413moon__adblock10DiagnosticERP29fanren75413moon__adblock10DiagnosticE3Err(_M0FP29fanren75413moon__adblock5fatal(13, line, pos));
                   }
-                  party = _M0IPC16string10StringViewPB2Eq5equal(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10624) ? _M0FP29fanren75413moon__adblock11parse__ruleN6constrS10625 : _M0FP29fanren75413moon__adblock11parse__ruleN6constrS10626;
+                  party = _M0IPC16string10StringViewPB2Eq5equal(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10665) ? _M0FP29fanren75413moon__adblock11parse__ruleN6constrS10666 : _M0FP29fanren75413moon__adblock11parse__ruleN6constrS10667;
                 }
                 break _L$3;
               }
@@ -26967,7 +27085,7 @@ function _M0FP29fanren75413moon__adblock11parse__rule(text, line, column, import
               const _bind$7 = _token.start;
               const _bind$8 = _token.end;
               const _bind$9 = _M0MPC16string6String28unsafe__clamp__start__offset(_bind$6, _bind$7, _bind$8, 7);
-              const _bind$10 = _M0FP29fanren75413moon__adblock14parse__domains(new _M0TPC16string10StringView(_bind$6, _bind$9, _bind$8), _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10623, line, pos + 7 | 0, importing);
+              const _bind$10 = _M0FP29fanren75413moon__adblock14parse__domains(new _M0TPC16string10StringView(_bind$6, _bind$9, _bind$8), _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10664, line, pos + 7 | 0, importing);
               if (_bind$10.$tag === 0) {
                 const _Err = _bind$10;
                 const _d = _Err._0;
@@ -26983,7 +27101,7 @@ function _M0FP29fanren75413moon__adblock11parse__rule(text, line, column, import
             }
             break _L;
           }
-          const negated = _M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10622);
+          const negated = _M0MPC16string10StringView11has__prefix(_token, _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10663);
           let name;
           if (negated) {
             const _bind$6 = _token.str;
@@ -27031,7 +27149,7 @@ function _M0FP29fanren75413moon__adblock11parse__rule(text, line, column, import
     _tmp$37 = false;
   }
   if (_tmp$37) {
-    raw = _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10661;
+    raw = _M0FP29fanren75413moon__adblock11parse__ruleN6recordS10702;
   } else {
     raw = _target;
   }
@@ -27099,7 +27217,7 @@ function _M0FP29fanren75413moon__adblock10read__list(text, importing) {
   let invalid = 0;
   let skipped_exceptions = 0;
   let depth = 0;
-  const _it = _M0MPC16string6String5split(text, _M0FP29fanren75413moon__adblock10read__listN6recordS10765);
+  const _it = _M0MPC16string6String5split(text, _M0FP29fanren75413moon__adblock10read__listN6recordS10806);
   while (true) {
     const _bind$4 = _M0MPB4Iter4nextGRP29fanren75413moon__adblock10DiagnosticE(_it);
     if (_bind$4 === undefined) {
@@ -27113,24 +27231,24 @@ function _M0FP29fanren75413moon__adblock10read__list(text, importing) {
       line = line + 1 | 0;
       const has_lf = (offset + (_raw.end - _raw.start | 0) | 0) < text.length;
       offset = offset + ((_raw.end - _raw.start | 0) + 1 | 0) | 0;
-      const end = has_lf && _M0MPC16string10StringView11has__suffix(_raw, _M0FP29fanren75413moon__adblock10read__listN6recordS10766) ? (_raw.end - _raw.start | 0) - 1 | 0 : _raw.end - _raw.start | 0;
-      const start = line === 1 && _M0MPC16string10StringView11has__prefix(_raw, _M0FP29fanren75413moon__adblock10read__listN6recordS10767) ? 1 : 0;
+      const end = has_lf && _M0MPC16string10StringView11has__suffix(_raw, _M0FP29fanren75413moon__adblock10read__listN6recordS10807) ? (_raw.end - _raw.start | 0) - 1 | 0 : _raw.end - _raw.start | 0;
+      const start = line === 1 && _M0MPC16string10StringView11has__prefix(_raw, _M0FP29fanren75413moon__adblock10read__listN6recordS10808) ? 1 : 0;
       const _bind$5 = _raw.str;
       const _bind$6 = _raw.start;
       const _bind$7 = _raw.end;
       const _bind$8 = _M0MPC16string6String28unsafe__clamp__start__offset(_bind$5, _bind$6, _bind$7, start);
       const _bind$9 = _M0MPC16string6String26unsafe__clamp__end__offset(_bind$5, _bind$6, _bind$8, _bind$7, end);
       const body = new _M0TPC16string10StringView(_bind$5, _bind$8, _bind$9);
-      const trimmed = _M0MPC16string10StringView12trim_2einner(body, _M0FP29fanren75413moon__adblock10read__listN6recordS10768);
+      const trimmed = _M0MPC16string10StringView12trim_2einner(body, _M0FP29fanren75413moon__adblock10read__listN6recordS10809);
       const _tmp$37 = (start + 1 | 0) + (_bind$9 - _bind$8 | 0) | 0;
-      const _bind$10 = _M0MPC16string10StringView19trim__start_2einner(body, _M0FP29fanren75413moon__adblock10read__listN6recordS10769);
+      const _bind$10 = _M0MPC16string10StringView19trim__start_2einner(body, _M0FP29fanren75413moon__adblock10read__listN6recordS10810);
       const column = _tmp$37 - (_bind$10.end - _bind$10.start | 0) | 0;
-      const directive = _M0MPC16string10StringView11has__prefix(trimmed, _M0FP29fanren75413moon__adblock10read__listN6recordS10770);
+      const directive = _M0MPC16string10StringView11has__prefix(trimmed, _M0FP29fanren75413moon__adblock10read__listN6recordS10811);
       if (importing && directive) {
-        if (_M0MPC16string10StringView11has__prefix(trimmed, _M0FP29fanren75413moon__adblock10read__listN6recordS10771)) {
+        if (_M0MPC16string10StringView11has__prefix(trimmed, _M0FP29fanren75413moon__adblock10read__listN6recordS10812)) {
           depth = depth + 1 | 0;
         } else {
-          if (_M0IPC16string10StringViewPB2Eq5equal(trimmed, _M0FP29fanren75413moon__adblock10read__listN6recordS10772) && depth > 0) {
+          if (_M0IPC16string10StringViewPB2Eq5equal(trimmed, _M0FP29fanren75413moon__adblock10read__listN6recordS10813) && depth > 0) {
             depth = depth - 1 | 0;
           }
         }
@@ -27139,7 +27257,7 @@ function _M0FP29fanren75413moon__adblock10read__list(text, importing) {
       if ((_bind$9 - _bind$8 | 0) > 65536) {
         result = new _M0DTPB6ResultGRP29fanren75413moon__adblock10ParsedRuleRP29fanren75413moon__adblock10DiagnosticE3Err(_M0FP29fanren75413moon__adblock5fatal(14, line, start + 65537 | 0));
       } else {
-        const _bind$11 = _M0MPC16string10StringView4find(body, _M0FP29fanren75413moon__adblock10read__listN6recordS10773);
+        const _bind$11 = _M0MPC16string10StringView4find(body, _M0FP29fanren75413moon__adblock10read__listN6recordS10814);
         if (_bind$11 === undefined) {
           if ((trimmed.end - trimmed.start | 0) === 0) {
             blank = blank + 1 | 0;
@@ -27148,7 +27266,7 @@ function _M0FP29fanren75413moon__adblock10read__list(text, importing) {
             if (directive) {
               result = new _M0DTPB6ResultGRP29fanren75413moon__adblock10ParsedRuleRP29fanren75413moon__adblock10DiagnosticE3Err(_M0FP29fanren75413moon__adblock5fatal(0, line, column));
             } else {
-              if (_M0MPC16string10StringView11has__prefix(trimmed, _M0FP29fanren75413moon__adblock10read__listN6recordS10774)) {
+              if (_M0MPC16string10StringView11has__prefix(trimmed, _M0FP29fanren75413moon__adblock10read__listN6recordS10815)) {
                 comments = comments + 1 | 0;
                 continue;
               } else {
@@ -27228,7 +27346,7 @@ function _M0FP29fanren75413moon__adblock10read__list(text, importing) {
         }
         _L: {
           _L$2: {
-            if (_M0MPC16string10StringView11has__prefix(trimmed, _M0FP29fanren75413moon__adblock10read__listN6recordS10775)) {
+            if (_M0MPC16string10StringView11has__prefix(trimmed, _M0FP29fanren75413moon__adblock10read__listN6recordS10816)) {
               break _L$2;
             } else {
               const _bind$11 = _M0FP29fanren75413moon__adblock15cosmetic__parts(trimmed);
@@ -27255,7 +27373,7 @@ function _M0FP29fanren75413moon__adblock10read__list(text, importing) {
 function _M0FP29fanren75413moon__adblock4page(url) {
   const _bind$3 = _M0FP29fanren75413moon__adblock10parse__url(url);
   if (_bind$3 === undefined) {
-    return _M0FP29fanren75413moon__adblock4pageN6constrS10842;
+    return _M0FP29fanren75413moon__adblock4pageN6constrS10883;
   } else {
     const _Some = _bind$3;
     const _parsed = _Some;
@@ -27284,7 +27402,7 @@ function _M0MP29fanren75413moon__adblock11PageSession5child(self, page, party) {
 function _M0MP29fanren75413moon__adblock11PageSession7explain(self, req) {
   return _M0FP29fanren75413moon__adblock21explain__with__policy(self.engine, req, self.policy);
 }
-function _M0FP29fanren75413moon__adblock16query__cosmeticsN7collectS10861(page, scoped_hide, allow_lines, rules) {
+function _M0FP29fanren75413moon__adblock16query__cosmeticsN7collectS10902(page, scoped_hide, allow_lines, rules) {
   const _bind$3 = rules.len;
   const _bind$4 = rules.buf;
   let _tmp$37 = 0;
@@ -27340,9 +27458,9 @@ function _M0FP29fanren75413moon__adblock16query__cosmetics(engine, page, policy,
   const _bind$5 = [];
   const allow_lines = _M0MPB3Map3MapGsiE(new _M0TPB9ArrayViewGUsiEE(_bind$5, 0, 0), undefined);
   if (!generichide) {
-    _M0FP29fanren75413moon__adblock16query__cosmeticsN7collectS10861(page, scoped_hide, allow_lines, index.generic_scoped_hide);
+    _M0FP29fanren75413moon__adblock16query__cosmeticsN7collectS10902(page, scoped_hide, allow_lines, index.generic_scoped_hide);
   }
-  _M0FP29fanren75413moon__adblock16query__cosmeticsN7collectS10861(page, scoped_hide, allow_lines, index.generic_allow);
+  _M0FP29fanren75413moon__adblock16query__cosmeticsN7collectS10902(page, scoped_hide, allow_lines, index.generic_allow);
   const _bind$6 = page.host;
   let suffix = new _M0TPC16string10StringView(_bind$6, 0, _bind$6.length);
   while (true) {
@@ -27351,12 +27469,12 @@ function _M0FP29fanren75413moon__adblock16query__cosmetics(engine, page, policy,
     } else {
       const _Some = _bind$7;
       const _rules = _Some;
-      _M0FP29fanren75413moon__adblock16query__cosmeticsN7collectS10861(page, scoped_hide, allow_lines, _rules);
+      _M0FP29fanren75413moon__adblock16query__cosmeticsN7collectS10902(page, scoped_hide, allow_lines, _rules);
     }
     if (page.is_ip) {
       break;
     }
-    const _bind$8 = _M0MPC16string10StringView11split__once(suffix, _M0FP29fanren75413moon__adblock16query__cosmeticsN6recordS10862);
+    const _bind$8 = _M0MPC16string10StringView11split__once(suffix, _M0FP29fanren75413moon__adblock16query__cosmeticsN6recordS10903);
     if (_bind$8 === undefined) {
       break;
     } else {
@@ -27605,7 +27723,7 @@ function _M0FP29fanren75413moon__adblock18render__diagnostic(d, raw) {
   } else {
     const _Some = raw;
     const _line = _Some;
-    const bom = d.line === 1 && _M0MPC16string10StringView11has__prefix(_line, _M0FP29fanren75413moon__adblock18render__diagnosticN6recordS10977) ? 1 : 0;
+    const bom = d.line === 1 && _M0MPC16string10StringView11has__prefix(_line, _M0FP29fanren75413moon__adblock18render__diagnosticN6recordS11018) ? 1 : 0;
     const _bind$3 = _line.str;
     const _bind$4 = _line.start;
     const _bind$5 = _line.end;
@@ -27750,7 +27868,7 @@ function _M0FP29fanren75413moon__adblock17diagnostic__lines(source, diagnostics,
   const lines = _M0MPB3Map3MapGiRPC16string10StringViewE(new _M0TPB9ArrayViewGUiRPC16string10StringViewEE(_bind$4, 0, 0), undefined);
   let number = 0;
   let offset = 0;
-  const _it = _M0MPC16string6String5split(source, _M0FP29fanren75413moon__adblock17diagnostic__linesN6recordS11013);
+  const _it = _M0MPC16string6String5split(source, _M0FP29fanren75413moon__adblock17diagnostic__linesN6recordS11054);
   while (true) {
     const _bind$5 = _M0MPB4Iter4nextGRP29fanren75413moon__adblock10DiagnosticE(_it);
     if (_bind$5 === undefined) {
@@ -27766,7 +27884,7 @@ function _M0FP29fanren75413moon__adblock17diagnostic__lines(source, diagnostics,
       if (_M0MPC17hashset7HashSet8containsGiE(wanted, number)) {
         const _tmp$38 = number;
         let _tmp$39;
-        if (offset < source.length && _M0MPC16string10StringView11has__suffix(_raw, _M0FP29fanren75413moon__adblock17diagnostic__linesN6recordS11014)) {
+        if (offset < source.length && _M0MPC16string10StringView11has__suffix(_raw, _M0FP29fanren75413moon__adblock17diagnostic__linesN6recordS11055)) {
           const _bind$6 = (_raw.end - _raw.start | 0) - 1 | 0;
           const _bind$7 = _raw.str;
           const _bind$8 = _raw.start;
@@ -27873,7 +27991,7 @@ function _M0FP29fanren75413moon__adblock22format__report_2einner(source, report,
     _M0MPB13StringBuilder13write__objectGiE(_string_builder$6, total - count | 0);
     _M0MPC15array5Array4pushGRP411moonbitlang6regexp8internal2vm6ThreadE(rows, _string_builder$6.val);
   }
-  return _M0MPB4Iter4joinGsE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(rows), _M0FP29fanren75413moon__adblock22format__report_2einnerN6recordS11041);
+  return _M0MPB4Iter4joinGsE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(rows), _M0FP29fanren75413moon__adblock22format__report_2einnerN6recordS11082);
 }
 function _M0FP29fanren75413moon__adblock16format__evidence(e) {
   const lines = new _M0TPB5ArrayGsE([], 0);
@@ -27899,7 +28017,7 @@ function _M0FP29fanren75413moon__adblock16format__evidence(e) {
     _M0MPB13StringBuilder13write__objectGiE(_string_builder, _line);
     _M0MPC15array5Array4pushGRP411moonbitlang6regexp8internal2vm6ThreadE(lines, _string_builder.val);
   }
-  return lines.len === 0 ? _M0IP29fanren75413moon__adblock8DecisionPB4Show10to__string(e.decision) : `${_M0IP29fanren75413moon__adblock8DecisionPB4Show10to__string(e.decision)} (${_M0MPB4Iter4joinGsE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(lines), _M0FP29fanren75413moon__adblock16format__evidenceN6recordS11060)})`;
+  return lines.len === 0 ? _M0IP29fanren75413moon__adblock8DecisionPB4Show10to__string(e.decision) : `${_M0IP29fanren75413moon__adblock8DecisionPB4Show10to__string(e.decision)} (${_M0MPB4Iter4joinGsE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(lines), _M0FP29fanren75413moon__adblock16format__evidenceN6recordS11101)})`;
 }
 function _M0FP29fanren75413moon__adblock15format__changes(changes) {
   if (changes.len === 0) {
@@ -27915,7 +28033,7 @@ function _M0FP29fanren75413moon__adblock15format__changes(changes) {
     _string_builder.val = `${_string_builder.val}${_p$2}`;
     _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0FP29fanren75413moon__adblock16format__evidence(c.after));
     return _string_builder.val;
-  }), _M0FP29fanren75413moon__adblock15format__changesN6recordS11071);
+  }), _M0FP29fanren75413moon__adblock15format__changesN6recordS11112);
 }
 function _M0FP29fanren75413moon__adblock29format__cosmetic__explanation(explanation) {
   const rows = new _M0TPB5ArrayGsE([], 0);
@@ -28024,7 +28142,7 @@ function _M0FP29fanren75413moon__adblock29format__cosmetic__explanation(explanat
   if (rows.len === 0) {
     return "No cosmetic matches.";
   }
-  return _M0MPB4Iter4joinGsE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(rows), _M0FP29fanren75413moon__adblock29format__cosmetic__explanationN6recordS11075);
+  return _M0MPB4Iter4joinGsE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(rows), _M0FP29fanren75413moon__adblock29format__cosmetic__explanationN6recordS11116);
 }
 function _M0FP29fanren75413moon__adblock25format__cosmetic__changes(changes) {
   if (changes.len === 0) {
@@ -28089,7 +28207,7 @@ function _M0FP29fanren75413moon__adblock25format__cosmetic__changes(changes) {
       break;
     }
   }
-  return _M0MPB4Iter4joinGsE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(rows), _M0FP29fanren75413moon__adblock25format__cosmetic__changesN6recordS11111);
+  return _M0MPB4Iter4joinGsE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(rows), _M0FP29fanren75413moon__adblock25format__cosmetic__changesN6recordS11152);
 }
 function _M0IP49fanren75413moon__adblock3cmd3web5InputPC14json8FromJson10from__json(_x_124, _x_125) {
   let _de_url_135 = undefined;
@@ -28350,7 +28468,7 @@ function _M0IP49fanren75413moon__adblock3cmd3web5InputPC14json8FromJson10from__j
   return new _M0DTPC16result6ResultGRP49fanren75413moon__adblock3cmd3web5InputRPC14json15JsonDecodeErrorE2Ok(new _M0TP49fanren75413moon__adblock3cmd3web5Input(_de_old_rules_129$2, _de_new_rules_128$2, _de_url_135$2, _de_source_url_133$2, _de_resource_132$2, _de_party_mode_130$2, _de_psl_rules_131$2, _de_strict_mode_134$2, _de_iframe_url_127$2, _de_iframe_party_mode_126$2));
 }
 function _M0FP49fanren75413moon__adblock3cmd3web7version() {
-  return "0.2.3";
+  return "0.2.4";
 }
 function _M0MP49fanren75413moon__adblock3cmd3web5Input5frame(self, suffixes) {
   const url = _M0MPC16string10StringView9to__owned(_M0MPC16string6String8trim__by(_M0MPC16option6Option10unwrap__orGRPC16string10StringViewE(self.iframe_url, ""), (c) => _M0MPC14char4Char14is__whitespace(c)));
@@ -28374,7 +28492,7 @@ function _M0MP49fanren75413moon__adblock3cmd3web5Input5frame(self, suffixes) {
             const _Ok$3 = _bind$6;
             party = _Ok$3._0;
           } else {
-            return _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11207;
+            return _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11248;
           }
           break;
         }
@@ -28387,15 +28505,15 @@ function _M0MP49fanren75413moon__adblock3cmd3web5Input5frame(self, suffixes) {
           break;
         }
         default: {
-          return _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11208;
+          return _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11249;
         }
       }
       return new _M0DTPB6ResultGORP49fanren75413moon__adblock3cmd3web5FramesE2Ok(new _M0TP49fanren75413moon__adblock3cmd3web5Frame(_parent, _page, party));
     } else {
-      return _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11209;
+      return _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11250;
     }
   } else {
-    return _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11210;
+    return _M0MP49fanren75413moon__adblock3cmd3web5Input5frameN6constrS11251;
   }
 }
 function _M0FP49fanren75413moon__adblock3cmd3web10line__json(line) {
@@ -28480,7 +28598,7 @@ function _M0MP49fanren75413moon__adblock3cmd3web5Input7request(self, source_url,
       break;
     }
     default: {
-      return _M0MP49fanren75413moon__adblock3cmd3web5Input7requestN6constrS11232;
+      return _M0MP49fanren75413moon__adblock3cmd3web5Input7requestN6constrS11273;
     }
   }
   const url = self.url;
@@ -28490,7 +28608,7 @@ function _M0MP49fanren75413moon__adblock3cmd3web5Input7request(self, source_url,
       const _bind$4 = self.party_mode;
       switch (_bind$4) {
         case "auto": {
-          req = _M0FP29fanren75413moon__adblock29request__from__url__with__pslGRP29fanren75413moon__adblock11SuffixTableE(_M0MP49fanren75413moon__adblock3cmd3web5Input7requestN2idS11234, url, source_url, resource, suffixes);
+          req = _M0FP29fanren75413moon__adblock29request__from__url__with__pslGRP29fanren75413moon__adblock11SuffixTableE(_M0MP49fanren75413moon__adblock3cmd3web5Input7requestN2idS11275, url, source_url, resource, suffixes);
           break;
         }
         case "first": {
@@ -28500,12 +28618,12 @@ function _M0MP49fanren75413moon__adblock3cmd3web5Input7request(self, source_url,
           break _L$2;
         }
         default: {
-          return _M0MP49fanren75413moon__adblock3cmd3web5Input7requestN6constrS11233;
+          return _M0MP49fanren75413moon__adblock3cmd3web5Input7requestN6constrS11274;
         }
       }
       break _L;
     }
-    req = _M0FP29fanren75413moon__adblock18request__from__url(_M0MP49fanren75413moon__adblock3cmd3web5Input7requestN2idS11234, url, source_url, resource, self.party_mode === "first" ? 0 : 1);
+    req = _M0FP29fanren75413moon__adblock18request__from__url(_M0MP49fanren75413moon__adblock3cmd3web5Input7requestN2idS11275, url, source_url, resource, self.party_mode === "first" ? 0 : 1);
   }
   return _M0MPB6Result8map__errGRP29fanren75413moon__adblock7RequestRP29fanren75413moon__adblock12RequestErrorsE(req, (e) => _M0IP29fanren75413moon__adblock12RequestErrorPB4Show10to__string(e));
 }
@@ -28535,7 +28653,7 @@ function _M0FP49fanren75413moon__adblock3cmd3web17compile__revision(source, stri
       const _errors = _Err._0;
       diagnostics = _errors;
       if (_M0IP016_24default__implPB2Eq10not__equalGRPB5ArrayGRP29fanren75413moon__adblock10DiagnosticEE(_errors, audit.diagnostics)) {
-        const excerpts = _M0MPB4Iter4joinGsE(_M0MPB4Iter3mapGRP29fanren75413moon__adblock13CosmeticMatchUsbEE(_M0MPB4Iter4takeGRP29fanren75413moon__adblock10DiagnosticE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(_errors), 20), (d) => _M0FP29fanren75413moon__adblock18format__diagnostic(source, d)), _M0FP49fanren75413moon__adblock3cmd3web17compile__revisionN6recordS11249);
+        const excerpts = _M0MPB4Iter4joinGsE(_M0MPB4Iter3mapGRP29fanren75413moon__adblock13CosmeticMatchUsbEE(_M0MPB4Iter4takeGRP29fanren75413moon__adblock10DiagnosticE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(_errors), 20), (d) => _M0FP29fanren75413moon__adblock18format__diagnostic(source, d)), _M0FP49fanren75413moon__adblock3cmd3web17compile__revisionN6recordS11290);
         report = `Strict compile failed\n${excerpts}\n\nImport audit\n${report}`;
       }
       engine = undefined;
@@ -28632,11 +28750,11 @@ function _M0FP49fanren75413moon__adblock3cmd3web11header__hex(bytes) {
       break;
     }
   }
-  return _M0MPB4Iter4joinGsE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(_p), _M0FP49fanren75413moon__adblock3cmd3web11header__hexN6recordS11275);
+  return _M0MPB4Iter4joinGsE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(_p), _M0FP49fanren75413moon__adblock3cmd3web11header__hexN6recordS11316);
 }
 function _M0FP49fanren75413moon__adblock3cmd3web14snapshot__json(engine, restore_session, req, evidence, css) {
   const bytes = _M0MP29fanren75413moon__adblock6Engine9to__bytes(engine);
-  const bytes_hex = bytes.length <= 65536 ? _M0MPC14json4Json4JsonGsE(_M0MPB4Iter4joinGsE(_M0MPB4Iter3mapGysE(_M0MPC15bytes5Bytes4iter(bytes), (b) => _M0MPC14byte4Byte7to__hex(b)), _M0FP49fanren75413moon__adblock3cmd3web14snapshot__jsonN6recordS11278)) : _M0DTPC14json4Json4Null__;
+  const bytes_hex = bytes.length <= 65536 ? _M0MPC14json4Json4JsonGsE(_M0MPB4Iter4joinGsE(_M0MPB4Iter3mapGysE(_M0MPC15bytes5Bytes4iter(bytes), (b) => _M0MPC14byte4Byte7to__hex(b)), _M0FP49fanren75413moon__adblock3cmd3web14snapshot__jsonN6recordS11319)) : _M0DTPC14json4Json4Null__;
   let same_bytes;
   let same_network;
   let same_css;
@@ -28794,7 +28912,7 @@ function _M0FP49fanren75413moon__adblock3cmd3web14evidence__text(e) {
     _M0MPB13StringBuilder13write__objectGiE(_string_builder, _n);
     _M0MPC15array5Array4pushGRP411moonbitlang6regexp8internal2vm6ThreadE(lines, _string_builder.val);
   }
-  return lines.len === 0 ? decision : `${decision} (${_M0MPB4Iter4joinGsE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(lines), _M0FP49fanren75413moon__adblock3cmd3web14evidence__textN6recordS11324)})`;
+  return lines.len === 0 ? decision : `${decision} (${_M0MPB4Iter4joinGsE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(lines), _M0FP49fanren75413moon__adblock3cmd3web14evidence__textN6recordS11365)})`;
 }
 function _M0FP49fanren75413moon__adblock3cmd3web10difference(left, right) {
   const keys = _M0MPB3Map10from__iterGsbE(_M0MPB4Iter3mapGRP29fanren75413moon__adblock13CosmeticMatchUsbEE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(right), (m) => ({ _0: m.selector, _1: true })));
@@ -28816,7 +28934,7 @@ function _M0FP49fanren75413moon__adblock3cmd3web10difference(left, right) {
     }
   }
 }
-function _M0FP49fanren75413moon__adblock3cmd3web8evaluateN9effectiveS11341(frame, parent) {
+function _M0FP49fanren75413moon__adblock3cmd3web8evaluateN9effectiveS11382(frame, parent) {
   if (frame === undefined) {
     return parent;
   } else {
@@ -28944,8 +29062,8 @@ function _M0FP49fanren75413moon__adblock3cmd3web8evaluate(input) {
         }
         const old_parent = _M0MP29fanren75413moon__adblock6Engine7session(_old, root_page);
         const new_parent = _M0MP29fanren75413moon__adblock6Engine7session(_new, root_page);
-        const before = _M0FP49fanren75413moon__adblock3cmd3web8evaluateN9effectiveS11341(frame, old_parent);
-        const after = _M0FP49fanren75413moon__adblock3cmd3web8evaluateN9effectiveS11341(frame, new_parent);
+        const before = _M0FP49fanren75413moon__adblock3cmd3web8evaluateN9effectiveS11382(frame, old_parent);
+        const after = _M0FP49fanren75413moon__adblock3cmd3web8evaluateN9effectiveS11382(frame, new_parent);
         let iframe;
         if (frame === undefined) {
           iframe = _M0DTPC14json4Json4Null__;
@@ -29023,11 +29141,11 @@ function _M0FP49fanren75413moon__adblock3cmd3web8evaluate(input) {
               break;
             }
           }
-          cosmetic_text = _M0MPB4Iter4joinGsE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(rows), _M0FP49fanren75413moon__adblock3cmd3web8evaluateN6recordS11342);
+          cosmetic_text = _M0MPB4Iter4joinGsE(_M0MPC15array5Array4iterGRP29fanren75413moon__adblock10DiagnosticE(rows), _M0FP49fanren75413moon__adblock3cmd3web8evaluateN6recordS11383);
         } else {
           cosmetic_text = _M0FP29fanren75413moon__adblock25format__cosmetic__changes(new _M0TPB5ArrayGRP29fanren75413moon__adblock14CosmeticChangeE([], 0));
         }
-        const _bind$7 = [{ _0: "ok", _1: _M0DTPC14json4Json4True__ }, { _0: "error", _1: _M0DTPC14json4Json4Null__ }, { _0: "resolved_party", _1: _M0MPC14json4Json4JsonGsE(_M0IP29fanren75413moon__adblock5PartyPB4Show10to__string(req.party)) }, { _0: "iframe", _1: iframe }, { _0: "old_compile", _1: _old_compile }, { _0: "new_compile", _1: _new_compile }, { _0: "before_evidence", _1: _M0FP49fanren75413moon__adblock3cmd3web14evidence__json(original) }, { _0: "after_evidence", _1: _M0FP49fanren75413moon__adblock3cmd3web14evidence__json(evidence) }, { _0: "page_policy_before", _1: _M0FP49fanren75413moon__adblock3cmd3web12policy__json(before.policy) }, { _0: "page_policy_after", _1: _M0FP49fanren75413moon__adblock3cmd3web12policy__json(after.policy) }, { _0: "cosmetics_before", _1: _M0FP49fanren75413moon__adblock3cmd3web9css__json(old_css) }, { _0: "cosmetics_after", _1: _M0FP49fanren75413moon__adblock3cmd3web9css__json(css) }, { _0: "network_changes_text", _1: _M0MPC14json4Json4JsonGsE(network_text) }, { _0: "cosmetic_changes_text", _1: _M0MPC14json4Json4JsonGsE(cosmetic_text) }, { _0: "decision_changed", _1: _M0MPC14json4Json4JsonGbE(decision_changed) }, { _0: "cosmetic_changed", _1: _M0MPC14json4Json4JsonGbE(cosmetic_changed) }, { _0: "snapshot", _1: _M0FP49fanren75413moon__adblock3cmd3web14snapshot__json(_new, (restored) => _M0FP49fanren75413moon__adblock3cmd3web8evaluateN9effectiveS11341(frame, _M0MP29fanren75413moon__adblock6Engine7session(restored, root_page)), req, evidence, css) }];
+        const _bind$7 = [{ _0: "ok", _1: _M0DTPC14json4Json4True__ }, { _0: "error", _1: _M0DTPC14json4Json4Null__ }, { _0: "resolved_party", _1: _M0MPC14json4Json4JsonGsE(_M0IP29fanren75413moon__adblock5PartyPB4Show10to__string(req.party)) }, { _0: "iframe", _1: iframe }, { _0: "old_compile", _1: _old_compile }, { _0: "new_compile", _1: _new_compile }, { _0: "before_evidence", _1: _M0FP49fanren75413moon__adblock3cmd3web14evidence__json(original) }, { _0: "after_evidence", _1: _M0FP49fanren75413moon__adblock3cmd3web14evidence__json(evidence) }, { _0: "page_policy_before", _1: _M0FP49fanren75413moon__adblock3cmd3web12policy__json(before.policy) }, { _0: "page_policy_after", _1: _M0FP49fanren75413moon__adblock3cmd3web12policy__json(after.policy) }, { _0: "cosmetics_before", _1: _M0FP49fanren75413moon__adblock3cmd3web9css__json(old_css) }, { _0: "cosmetics_after", _1: _M0FP49fanren75413moon__adblock3cmd3web9css__json(css) }, { _0: "network_changes_text", _1: _M0MPC14json4Json4JsonGsE(network_text) }, { _0: "cosmetic_changes_text", _1: _M0MPC14json4Json4JsonGsE(cosmetic_text) }, { _0: "decision_changed", _1: _M0MPC14json4Json4JsonGbE(decision_changed) }, { _0: "cosmetic_changed", _1: _M0MPC14json4Json4JsonGbE(cosmetic_changed) }, { _0: "snapshot", _1: _M0FP49fanren75413moon__adblock3cmd3web14snapshot__json(_new, (restored) => _M0FP49fanren75413moon__adblock3cmd3web8evaluateN9effectiveS11382(frame, _M0MP29fanren75413moon__adblock6Engine7session(restored, root_page)), req, evidence, css) }];
         const _p = _M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$7, 0, 17), undefined);
         return new _M0DTPC14json4Json6Object(_p);
       }

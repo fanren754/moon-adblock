@@ -2,6 +2,12 @@
 
 All notable changes to `fanren754/moon_adblock` are documented in this file.
 
+## [0.2.4] - 2026-12-30
+
+### Fixed
+- **ABP trailing-slash value/action options**: Rules framed by slashes that carry a trailing value or action option ending in `/` (such as `@@/ads/$removeparam=/foo/`, `@@/ads/$script,removeparam=/a{1,2}/`, or `@@/ads/$csp=default-src 'self'; img-src https://a.test/`) are now split at `$` and diagnosed properly (`UnsupportedAction` / `UnsupportedOption` / `InvalidDomain`, incrementing `skipped_exceptions` for `@@` lines) instead of being parsed as bare regex literals.
+- **ABP trailing `^|` parity with eyeo `adblockpluscore`**: Plain rules ending in `^|` (such as `banner42^|` and `||example.net/banner42^|`) now drop the redundant right anchor after the separator placeholder, matching eyeo `adblockpluscore 0.11.1` across 4 newly added oracle fixtures (**113/113** total). MADB v1 `Engine::from_bytes` rejects forged snapshots with `right = true` on a body ending in `^`.
+
 ## [0.2.3] - 2026-12-30
 
 ### Changed

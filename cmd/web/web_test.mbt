@@ -407,7 +407,7 @@ test "partial audit partitions lines and keeps skipped exceptions visible" {
 
 ///|
 test "MADB header, bytes and both replays come from the candidate" {
-  assert_eq(@web.version(), "0.2.3")
+  assert_eq(@web.version(), "0.2.4")
   for new in ["", "login\n##.ad\nshop.co.uk#@#.ad\n##.local"] {
     let result = play(new~)
     assert_true(
