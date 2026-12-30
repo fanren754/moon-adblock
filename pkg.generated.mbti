@@ -28,11 +28,17 @@ pub fn[P : PublicSuffix] derive_party(url~ : String, source_url~ : String, P) ->
 
 pub fn explain(Engine, Request) -> Evidence
 
+pub fn explain_cosmetics(Engine, Page) -> CosmeticExplanation
+
+pub fn explain_cosmetics_with_policy(Engine, Page, PagePolicy) -> CosmeticExplanation
+
 pub fn explain_with_policy(Engine, Request, PagePolicy) -> Evidence
 
 pub fn format_changes(Array[Change]) -> String
 
 pub fn format_cosmetic_changes(Array[CosmeticChange]) -> String
+
+pub fn format_cosmetic_explanation(CosmeticExplanation) -> String
 
 pub fn format_diagnostic(String, Diagnostic) -> String
 
@@ -74,6 +80,23 @@ pub struct CosmeticChange {
   removed : Array[CosmeticMatch]
 }
 pub impl Show for CosmeticChange
+
+#derive(Eq, @debug.Debug)
+pub struct CosmeticException {
+  selector : String
+  hide_line : Int32?
+  allow_line : Int32
+}
+pub impl Show for CosmeticException
+
+#derive(Eq, @debug.Debug)
+pub struct CosmeticExplanation {
+  policy : PagePolicy
+  active : Array[CosmeticMatch]
+  exempted : Array[CosmeticException]
+  suppressed_by_policy : Bool
+}
+pub impl Show for CosmeticExplanation
 
 #derive(Eq, @debug.Debug)
 pub struct CosmeticMatch {

@@ -17,6 +17,27 @@ pub struct CosmeticResult {
 }
 
 ///|
+/// Earliest matching #@# line and the first eligible ## line for the same
+/// selector. The hiding line is absent for a standalone exception.
+#derive(Eq, @debug.Debug)
+pub struct CosmeticException {
+  selector : String
+  hide_line : Int32?
+  allow_line : Int32
+}
+
+///|
+/// Active selectors in hiding-line order and exemptions in exception-line
+/// order. Whole-page suppression leaves both arrays empty.
+#derive(Eq, @debug.Debug)
+pub struct CosmeticExplanation {
+  policy : PagePolicy
+  active : Array[CosmeticMatch]
+  exempted : Array[CosmeticException]
+  suppressed_by_policy : Bool
+}
+
+///|
 /// Selector set changes. Added lines belong to the new engine, removed
 /// lines to the old one.
 #derive(Eq, @debug.Debug)
@@ -219,12 +240,56 @@ pub fn cosmetics_with_policy(
   page : Page,
   policy : PagePolicy,
 ) -> CosmeticResult {
+  query_cosmetics(engine, page, policy, None)
+}
+
+///|
+/// Explain basic CSS hiding and exceptions under the page's own policy.
+pub fn explain_cosmetics(engine : Engine, page : Page) -> CosmeticExplanation {
+  explain_cosmetics_with_policy(engine, page, page_policy(engine, page))
+}
+
+///|
+/// Explain CSS with a precomputed or inherited policy. Generic hiding
+/// exceptions skip only generic ## rules, preserving every matching #@#.
+pub fn explain_cosmetics_with_policy(
+  engine : Engine,
+  page : Page,
+  policy : PagePolicy,
+) -> CosmeticExplanation {
+  let exempted : Array[CosmeticException] = []
+  let result = query_cosmetics(engine, page, policy, Some(exempted))
+  exempted.sort_by((a, b) => {
+    if a.allow_line == b.allow_line {
+      a.selector.lexical_compare(b.selector)
+    } else {
+      a.allow_line.compare(b.allow_line)
+    }
+  })
+  {
+    policy,
+    active: result.selectors,
+    exempted,
+    suppressed_by_policy: result.suppressed_by_policy,
+  }
+}
+
+///|
+/// Both queries share candidate selection and reduction. Only explanation
+/// callers need to materialize and sort the cancelled selectors.
+fn query_cosmetics(
+  engine : Engine,
+  page : Page,
+  policy : PagePolicy,
+  exempted : Array[CosmeticException]?,
+) -> CosmeticResult {
   if policy.document_allow_line is Some(_) ||
     policy.elemhide_allow_line is Some(_) {
     return { policy, selectors: [], suppressed_by_policy: true, }
   }
-  // Line numbers start at one, so zero can mark an exception permanently.
-  let first : Map[String, Int32] = Map([])
+  // A later domain bucket can contain an earlier line of either kind.
+  let hide_lines : Map[String, Int32] = Map([])
+  let allow_lines : Map[String, Int32] = Map([])
   fn collect(rules : Array[CosmeticRule]) -> Unit {
     for rule in rules {
       if !rule.exception &&
@@ -233,11 +298,11 @@ pub fn cosmetics_with_policy(
         continue
       }
       if source_matches(rule.domains, rule.is_specific, page.host) {
-        let line = if rule.exception { 0 } else { rule.line }
-        if first.get(rule.selector) is Some(previous) && previous <= line {
+        let lines = if rule.exception { allow_lines } else { hide_lines }
+        if lines.get(rule.selector) is Some(previous) && previous <= rule.line {
           continue
         }
-        first[rule.selector] = line
+        lines[rule.selector] = rule.line
       }
     }
   }
@@ -255,11 +320,15 @@ pub fn cosmetics_with_policy(
       None => break
     }
   }
-  let selectors : Array[CosmeticMatch] = []
-  for selector, line in first {
-    if line > 0 {
-      selectors.push({ selector, line, })
+  for selector, allow_line in allow_lines {
+    let hide_line = hide_lines.remove_and_get(selector)
+    if exempted is Some(items) {
+      items.push({ selector, hide_line, allow_line, })
     }
+  }
+  let selectors : Array[CosmeticMatch] = []
+  for selector, line in hide_lines {
+    selectors.push({ selector, line, })
   }
   selectors.sort_by((a, b) => a.line.compare(b.line))
   { policy, selectors, suppressed_by_policy: false, }

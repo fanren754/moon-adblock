@@ -77,6 +77,16 @@ pub impl Show for CosmeticResult with fn to_string(self) {
 }
 
 ///|
+pub impl Show for CosmeticException with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
+pub impl Show for CosmeticExplanation with fn to_string(self) {
+  @debug.to_string(self)
+}
+
+///|
 pub impl Show for CosmeticChange with fn to_string(self) {
   @debug.to_string(self)
 }

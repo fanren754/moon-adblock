@@ -142,6 +142,37 @@ pub fn format_changes(changes : Array[Change]) -> String {
 }
 
 ///|
+/// Render page controls, active selectors and #@# exceptions with their
+/// original lines. A standalone exception has only an allow line.
+pub fn format_cosmetic_explanation(explanation : CosmeticExplanation) -> String {
+  let rows = []
+  let policy = explanation.policy
+  if policy.document_allow_line is Some(line) {
+    rows.push("Hiding disabled by $document L\{line}")
+  }
+  if policy.elemhide_allow_line is Some(line) {
+    rows.push("Hiding disabled by $elemhide L\{line}")
+  }
+  if policy.generichide_allow_line is Some(line) {
+    rows.push("Generic hiding disabled by $generichide L\{line}")
+  }
+  for item in explanation.active {
+    rows.push("Active \{item.selector} (hide L\{item.line})")
+  }
+  for item in explanation.exempted {
+    let evidence = match item.hide_line {
+      Some(line) => "hide L\{line} -> allow L\{item.allow_line}"
+      None => "allow L\{item.allow_line}"
+    }
+    rows.push("Exempted \{item.selector} (\{evidence})")
+  }
+  if rows.is_empty() {
+    return "No cosmetic matches."
+  }
+  rows.iter().join("\n")
+}
+
+///|
 /// Show removals with old line numbers and additions with new line numbers.
 pub fn format_cosmetic_changes(changes : Array[CosmeticChange]) -> String {
   if changes.is_empty() {

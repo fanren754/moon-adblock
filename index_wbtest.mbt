@@ -1,4 +1,14 @@
 ///|
+test "equal exception lines use lexical selector order" {
+  // A single list has unique line numbers. Combine two first lines to test a tie.
+  let a = read_list("#@#.z", false)
+  let b = read_list("#@#.a", false)
+  let engine = build_engine([], a.cosmetic + b.cosmetic)
+  let css = explain_cosmetics(engine, page(url="https://shop.test").unwrap())
+  assert_eq(css.exempted.map(e => e.selector), [".a", ".z"])
+}
+
+///|
 test "snapshot hints equal the compiler's exact folded pair for every anchor" {
   let anchors : Array[Anchor] = [Host, Start, Anywhere]
   for

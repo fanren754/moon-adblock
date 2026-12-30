@@ -120,6 +120,39 @@ test "complete empty report and default diagnostic limit" {
 }
 
 ///|
+test "cosmetic explanation prints active, cancelled and standalone evidence" {
+  let engine = @moon_adblock.compile(
+    "##.ad\nshop.test##.local\nshop.test##.card\nshop.test#@#.card\n#@#.unused\n@@||shop.test^$generichide",
+  ).unwrap()
+  let css = @moon_adblock.explain_cosmetics(
+    engine,
+    make_page("https://shop.test"),
+  )
+  assert_eq(
+    @moon_adblock.format_cosmetic_explanation(css),
+    "Generic hiding disabled by $generichide L6\nActive .local (hide L2)\nExempted .card (hide L3 -> allow L4)\nExempted .unused (allow L5)",
+  )
+}
+
+///|
+test "cosmetic explanation distinguishes full suppression from no matches" {
+  let engine = @moon_adblock.compile(
+    "shop.test##.ad\n@@||shop.test^$elemhide\n@@||shop.test/pay$document",
+  ).unwrap()
+  fn render(url : String) -> String {
+    @moon_adblock.format_cosmetic_explanation(
+      @moon_adblock.explain_cosmetics(engine, make_page(url)),
+    )
+  }
+  assert_eq(render("https://shop.test"), "Hiding disabled by $elemhide L2")
+  assert_eq(
+    render("https://shop.test/pay"),
+    "Hiding disabled by $document L3\nHiding disabled by $elemhide L2",
+  )
+  assert_eq(render("https://other.test"), "No cosmetic matches.")
+}
+
+///|
 test "replay output preserves order, evidence, selector signs and empty messages" {
   assert_eq(@moon_adblock.format_changes([]), "No decision changes.")
   assert_eq(@moon_adblock.format_cosmetic_changes([]), "No cosmetic changes.")

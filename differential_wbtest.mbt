@@ -190,7 +190,24 @@ fn explain_with_policy_linear(
 
 ///|
 fn cosmetics_linear(parsed : ParsedList, page : Page) -> CosmeticResult {
-  cosmetics_with_policy_linear(
+  active_result_linear(explain_cosmetics_linear(parsed, page))
+}
+
+///|
+fn active_result_linear(css : CosmeticExplanation) -> CosmeticResult {
+  {
+    policy: css.policy,
+    selectors: css.active,
+    suppressed_by_policy: css.suppressed_by_policy,
+  }
+}
+
+///|
+fn explain_cosmetics_linear(
+  parsed : ParsedList,
+  page : Page,
+) -> CosmeticExplanation {
+  explain_cosmetics_with_policy_linear(
     parsed.cosmetic,
     page,
     page_policy_linear(parsed.network, page),
@@ -198,38 +215,47 @@ fn cosmetics_linear(parsed : ParsedList, page : Page) -> CosmeticResult {
 }
 
 ///|
-/// Collect exceptions in a separate pass. Preserve first active occurrence
-/// by walking the original input, without using any of the domain buckets.
-fn cosmetics_with_policy_linear(
+/// Two input-order passes need neither index buckets nor a sort. Keep the
+/// first eligible hide, then move each selector to its first exception.
+fn explain_cosmetics_with_policy_linear(
   rules : Array[CosmeticRule],
   page : Page,
   policy : PagePolicy,
-) -> CosmeticResult {
-  let selectors : Array[CosmeticMatch] = []
-  let suppressed_by_policy = policy.document_allow_line is Some(_) ||
-    policy.elemhide_allow_line is Some(_)
-  if !suppressed_by_policy {
-    let skip = []
-    for rule in rules {
-      if rule.exception && reference_source(rule.domains, page.host) {
-        skip.push(rule.selector)
-      }
+) -> CosmeticExplanation {
+  let hides : Array[CosmeticMatch] = []
+  let exempted : Array[CosmeticException] = []
+  if policy.document_allow_line is Some(_) ||
+    policy.elemhide_allow_line is Some(_) {
+    return { policy, active: [], exempted, suppressed_by_policy: true, }
+  }
+  let first : Map[String, Int32] = Map([])
+  for rule in rules {
+    if rule.exception ||
+      !reference_source(rule.domains, page.host) ||
+      (
+        policy.generichide_allow_line is Some(_) &&
+        rule.domains.all(d => d.excluded)
+      ) ||
+      first.contains(rule.selector) {
+      continue
     }
-    for rule in rules {
-      if rule.exception ||
-        !reference_source(rule.domains, page.host) ||
-        (
-          policy.generichide_allow_line is Some(_) &&
-          rule.domains.all(d => d.excluded)
-        ) ||
-        skip.contains(rule.selector) {
-        continue
-      }
-      selectors.push({ selector: rule.selector, line: rule.line, })
-      skip.push(rule.selector)
+    first[rule.selector] = rule.line
+    hides.push({ selector: rule.selector, line: rule.line, })
+  }
+  let allowed = @hashset.HashSet([])
+  for rule in rules {
+    if rule.exception &&
+      reference_source(rule.domains, page.host) &&
+      allowed.insert_and_check(rule.selector) {
+      exempted.push({
+        selector: rule.selector,
+        hide_line: first.get(rule.selector),
+        allow_line: rule.line,
+      })
     }
   }
-  { policy, selectors, suppressed_by_policy, }
+  let active = hides.filter(item => !allowed.contains(item.selector))
+  { policy, active, exempted, suppressed_by_policy: false, }
 }
 
 ///|
@@ -415,30 +441,39 @@ fn compare_scans(
   let source = req.page()
   let actual = explain(engine, req)
   let expected = explain_linear(rules, req)
-  let policy = page_policy_linear(rules, source)
-  let css = cosmetics_linear(parsed, source)
+  let expected_css = explain_cosmetics_linear(parsed, source)
+  let policy = expected_css.policy
+  let css = active_result_linear(expected_css)
+  let actual_css = explain_cosmetics(engine, source)
+  if actual != expected ||
+    page_policy(engine, source) != policy ||
+    actual_css != expected_css ||
+    cosmetics(engine, source) != css {
+    fail(
+      "case \{req.id} seed \{state} \{req}\n\{text}\nlinear \{expected} \{expected_css}\nindexed \{actual} \{actual_css}",
+    )
+  }
   let bytes = engine.to_bytes()
   guard Engine::from_bytes(bytes) is Ok(restored) &&
     restored.to_bytes() == bytes &&
-    explain(restored, req) == actual &&
-    page_policy(restored, source) == page_policy(engine, source) &&
-    cosmetics(restored, source) == cosmetics(engine, source) else {
+    explain(restored, req) == expected &&
+    page_policy(restored, source) == policy &&
+    cosmetics(restored, source) == css &&
+    explain_cosmetics(restored, source) == expected_css else {
     fail("snapshot mismatch, case \{req.id}, seed \{state}\n\{text}")
-  }
-  if actual != expected ||
-    page_policy(engine, source) != policy ||
-    cosmetics(engine, source) != css {
-    fail(
-      "case \{req.id} seed \{state} \{req}\n\{text}\nlinear \{expected} \{css}\nindexed \{actual} \{cosmetics(engine, source)}",
-    )
   }
   // A clean policy exercises selectors and direct evidence even when
   // automatic evaluation would hide them under a document exception.
   for p in [policy, PagePolicy::none()] {
+    let explicit = explain_cosmetics_with_policy_linear(
+      parsed.cosmetic,
+      source,
+      p,
+    )
     if explain_with_policy(engine, req, p) !=
       explain_with_policy_linear(rules, req, p) ||
-      cosmetics_with_policy(engine, source, p) !=
-      cosmetics_with_policy_linear(parsed.cosmetic, source, p) {
+      explain_cosmetics_with_policy(engine, source, p) != explicit ||
+      cosmetics_with_policy(engine, source, p) != active_result_linear(explicit) {
       fail("explicit policy \{p}, case \{req.id}, seed \{state}\n\{text}")
     }
   }

@@ -113,6 +113,126 @@ test "generichide preserves scoped hiding and all active selector exceptions" {
 }
 
 ///|
+test "CSS evidence takes independent minima across buckets and retains standalone exceptions" {
+  let engine = @moon_adblock.compile(
+    [
+      "test.example##.z", "test.example#@#.z", "test.example#@#.standalone", "shop.test.example#@#.a",
+      "shop.test.example##.a", "test.example##.visible", "##.z", "#@#.z", "##.second",
+      "shop.test.example##.z", "shop.test.example#@#.z", "##.visible", "elsewhere.test##.standalone",
+    ]
+    .iter()
+    .join("\n"),
+  ).unwrap()
+  let page = make_page("https://shop.test.example")
+  let css = @moon_adblock.explain_cosmetics(engine, page)
+  assert_true(
+    css.active
+    is [{ selector: ".visible", line: 6, }, { selector: ".second", line: 9, }],
+  )
+  assert_true(
+    css.exempted
+    is [
+      { selector: ".z", hide_line: Some(1), allow_line: 2, },
+      { selector: ".standalone", hide_line: None, allow_line: 3, },
+      { selector: ".a", hide_line: Some(5), allow_line: 4, },
+    ],
+  )
+  assert_true(Show::to_string(css.exempted[0]).contains("hide_line: Some(1)"))
+  assert_true(Show::to_string(css).contains("allow_line: 3"))
+  assert_eq(css.policy, @moon_adblock.PagePolicy::none())
+  assert_false(css.suppressed_by_policy)
+  assert_eq(@moon_adblock.cosmetics(engine, page).selectors, css.active)
+}
+
+///|
+test "generichide filters the hide evidence but never the matching exceptions" {
+  let engine = @moon_adblock.compile(
+    [
+      "##.generic", "~other.test##.both", "#@#.generic", "~other.test#@#.both", "example.org##.both",
+      "shop.example.org##.both", "shop.example.org##.local", "@@||shop.example.org/private$generichide",
+    ]
+    .iter()
+    .join("\n"),
+  ).unwrap()
+  let page = make_page("https://shop.example.org/private")
+  let css = @moon_adblock.explain_cosmetics(engine, page)
+  assert_eq(css.policy.generichide_allow_line, Some(8))
+  assert_false(css.suppressed_by_policy)
+  assert_true(css.active is [{ selector: ".local", line: 7, }])
+  assert_true(
+    css.exempted
+    is [
+      { selector: ".generic", hide_line: None, allow_line: 3, },
+      { selector: ".both", hide_line: Some(5), allow_line: 4, },
+    ],
+  )
+  let open = make_page("https://shop.example.org/")
+  assert_eq(
+    @moon_adblock.explain_cosmetics_with_policy(engine, open, css.policy),
+    css,
+  )
+  let reset = @moon_adblock.explain_cosmetics_with_policy(
+    engine,
+    page,
+    @moon_adblock.PagePolicy::none(),
+  )
+  assert_eq(reset, @moon_adblock.explain_cosmetics(engine, open))
+  assert_eq(reset.exempted.map(e => e.hide_line), [Some(1), Some(2)])
+}
+
+///|
+test "document and elemhide suppress active and exempted selectors together" {
+  let engine = @moon_adblock.compile(
+    "##.ad\n##.card\n#@#.card\n#@#.unused\n@@||shop.test/pay$document\n@@||shop.test/read$elemhide",
+  ).unwrap()
+  for
+    (path, document, elemhide) in [
+      ("pay", Some(5), None),
+      ("read", None, Some(6)),
+    ] {
+    let page = make_page("https://shop.test/" + path)
+    let css = @moon_adblock.explain_cosmetics(engine, page)
+    assert_true(
+      css is { active: [], exempted: [], suppressed_by_policy: true, .. },
+    )
+    assert_eq(css.policy.document_allow_line, document)
+    assert_eq(css.policy.elemhide_allow_line, elemhide)
+    let result = @moon_adblock.cosmetics_with_policy(engine, page, css.policy)
+    assert_eq(result.policy, css.policy)
+    assert_eq(result.selectors, css.active)
+    assert_eq(result.suppressed_by_policy, css.suppressed_by_policy)
+  }
+}
+
+///|
+test "a three-layer exception excludes the child and re-includes its VIP subtree" {
+  let engine = @moon_adblock.compile(
+    "##.ad\nexample.org,~shop.example.org,vip.shop.example.org,other.test#@#.ad",
+  ).unwrap()
+  for
+    host in [
+      "example.org", "vip.shop.example.org", "a.vip.shop.example.org", "other.test",
+    ] {
+    let css = @moon_adblock.explain_cosmetics(
+      engine,
+      make_page("https://" + host),
+    )
+    assert_true(css.active.is_empty())
+    assert_true(
+      css.exempted is [{ selector: ".ad", hide_line: Some(1), allow_line: 2, }],
+    )
+  }
+  for host in ["shop.example.org", "a.shop.example.org", "outside.test"] {
+    let css = @moon_adblock.explain_cosmetics(
+      engine,
+      make_page("https://" + host),
+    )
+    assert_true(css.active is [{ selector: ".ad", line: 1, }])
+    assert_true(css.exempted.is_empty())
+  }
+}
+
+///|
 test "selector diff ignores moved lines, preserves page order and uses each engine's lines" {
   let old = @moon_adblock.compile("##.same\none.test##.old\n##.shared").unwrap()
   let new = @moon_adblock.compile(
