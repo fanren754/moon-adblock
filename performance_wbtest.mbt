@@ -129,6 +129,24 @@ fn measure_compile(it : @bench.T, label : String, text : String) -> Unit {
 }
 
 ///|
+/// Construction of the input bytes and the stability check are untimed.
+/// Include the exact wire size in both labels for reproducible reports.
+fn measure_snapshot(it : @bench.T, label : String, engine : Engine) -> Unit {
+  let bytes = engine.to_bytes()
+  let restored = Engine::from_bytes(bytes).unwrap()
+  guard rule_count(restored) == 10000 && restored.to_bytes() == bytes else {
+    abort("snapshot mismatch: \{label}")
+  }
+  let size = " (\{bytes.length()} bytes)"
+  it.bench(name=label + " to_bytes" + size, count=5U, () => {
+    it.keep(engine.to_bytes())
+  })
+  it.bench(name=label + " from_bytes" + size, count=5U, () => {
+    it.keep(Engine::from_bytes(bytes).unwrap())
+  })
+}
+
+///|
 test "bench anchored network filters" (it : @bench.T) {
   for n in [1000, 10000] {
     for hot in [false, true] {
@@ -140,6 +158,9 @@ test "bench anchored network filters" (it : @bench.T) {
         abort("benchmark rules must be distinct")
       }
       measure_compile(it, "\{n} \{layout}", text)
+      if n == 10000 && !hot {
+        measure_snapshot(it, "10000 spread", engine)
+      }
       measure_batch(
         it,
         "\{n} \{layout}",
@@ -184,6 +205,9 @@ test "bench generic substring and wildcard pairs" (it : @bench.T) {
     let label = "\{n} generic"
     let (rules, _) = parse_list(text)
     measure_compile(it, label, text)
+    if n == 10000 {
+      measure_snapshot(it, label, engine)
+    }
     measure_batch(it, label, rules, engine, bench_batch(n, true, false), [])
   }
 }
@@ -246,6 +270,7 @@ test "bench scoped selector hits, exceptions and misses" (it : @bench.T) {
     }
   }
   measure_compile(it, "10000 CSS", text)
+  measure_snapshot(it, "10000 CSS", engine)
   it.bench(name="10000 CSS linear /120", count=5U, () => {
     for page in batch {
       it.keep(scan_css_for_bench(parsed.cosmetic, page))
