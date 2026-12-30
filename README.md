@@ -2,7 +2,7 @@
 
 删掉一条例外，哪些脚本会被误拦？给页面增加豁免，哪些选择器会消失？`moon-adblock` 把同一批请求和页面交给两份规则表，返回发生变化的决策、选择器和对应行号。
 
-`fanren754/moon_adblock` v0.2.0，开发版，尚未发布。运行依赖为 MoonBit 标准库和 [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp)。规则和请求由调用方提供，库本身不联网。
+`fanren754/moon_adblock` v0.2.0，可通过 `moon add fanren754/moon_adblock` 安装（文档页见 [mooncakes.io](https://mooncakes.io/docs/fanren754/moon_adblock)）。运行依赖为 MoonBit 标准库和 [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp)。规则和请求由调用方提供，库本身不联网。
 
 - **网络匹配**覆盖子串、星号、分隔符、URL 和主机锚、受限正则、大小写、15 种资源、按序计算的正负类型、第一方与第三方、最具体来源域。
 - **页面与 CSS** 支持 `$document`、`$elemhide`、`$generichide`、`$genericblock`，以及通用和按域限定的 `##` 隐藏与 `#@#` 例外。可向子框架传递页面策略。
@@ -31,7 +31,7 @@
 
 ## 快速上手
 
-在调用方的 `moon.pkg` 中导入 `"fanren754/moon_adblock"`，使用默认包名。把下面的测试放入 `*_test.mbt` 后运行 `moon test`。请求从 `shop.co.uk` 发往另一个可注册域，第 2 行允许脚本，第 5 行只豁免新闻页的通用隐藏规则。
+先执行 `moon add fanren754/moon_adblock`，再在调用方的 `moon.pkg` 中导入 `"fanren754/moon_adblock"`，使用默认包名。把下面的测试放入 `*_test.mbt` 后运行 `moon test`。请求从 `shop.co.uk` 发往另一个可注册域，第 2 行允许脚本，第 5 行只豁免新闻页的通用隐藏规则。
 
 ```moonbit
 ///|
