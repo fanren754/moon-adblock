@@ -9,25 +9,25 @@ priv struct ParsedUrl {
 }
 
 ///|
-fn valid_ipv4(host : String) -> Bool {
+fn valid_ipv4(host : StringView) -> Bool {
   let mut count = 0
-  for part in host.split(".") {
-    if part.is_empty() ||
-      part.length() > 3 ||
-      (part.length() > 1 && part.has_prefix("0")) {
-      return false
-    }
-    let mut value = 0
-    for c in part {
-      if !c.is_ascii_digit() {
+  let mut start = 0
+  let mut value = 0
+  for i = 0; i <= host.length(); i = i + 1 {
+    if i == host.length() || host[i] == '.' {
+      if i == start || (i - start > 1 && host[start] == '0') || value > 255 {
+        return false
+      }
+      count += 1
+      start = i + 1
+      value = 0
+    } else {
+      let c = host[i]
+      if i - start >= 3 || c < '0' || c > '9' {
         return false
       }
       value = value * 10 + (c.to_int() - 48)
     }
-    if value > 255 {
-      return false
-    }
-    count += 1
   }
   count == 4
 }

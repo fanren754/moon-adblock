@@ -88,33 +88,86 @@ fn invalid_plain_unit(body : StringView, importing : Bool) -> Int32? {
 }
 
 ///|
-/// The binary reader verifies both hints against the pattern. Trusting a
-/// supplied key could make a matching rule invisible to candidate lookup.
-fn index_hints(anchor : Anchor, body : StringView) -> (String, String) {
-  if anchor is Host {
-    let n = body
-      .find_by(c => c == '^' || c == '/' || c == ':' || c == '*')
-      .unwrap_or(body.length())
-    let suffix = body[n:]
-    if !suffix.is_empty() && !suffix.has_prefix("*") {
-      let key = body[:n].to_lower().to_owned()
-      // A host anchor is a URL pattern, not a host declaration. In
-      // particular, a suffix of an IPv4 address can start after any dot.
-      // Send partial numeric and other non-host patterns to the generic index.
-      if valid_host(key) {
-        let prefix = if suffix.has_prefix("/") {
-          let k = suffix
-            .find_by(c => c == '^' || c == '*')
-            .unwrap_or(suffix.length())
-          suffix[:k].to_lower().to_owned()
-        } else {
-          ""
-        }
-        return (key, prefix)
-      }
+fn ascii_lower(u : UInt16) -> UInt16 {
+  if u >= 'A' && u <= 'Z' {
+    u + 32
+  } else {
+    u
+  }
+}
+
+///|
+fn is_ascii_lowercase(s : String) -> Bool {
+  for i in 0..<s.length() {
+    if s[i] >= 'A' && s[i] <= 'Z' {
+      return false
     }
   }
-  ("", "")
+  true
+}
+
+///|
+/// Fold only the input. A stored key must already be canonical.
+fn has_lower_prefix(text : StringView, key : String) -> Bool {
+  guard text.length() >= key.length() else { return false }
+  for i in 0..<key.length() {
+    if ascii_lower(text[i]) != key[i] {
+      return false
+    }
+  }
+  true
+}
+
+///|
+fn matches_lower(text : StringView, key : String) -> Bool {
+  text.length() == key.length() && has_lower_prefix(text, key)
+}
+
+///|
+/// A host anchor can match a partial IPv4 address or a wildcard label.
+/// Only a complete, delimited host can safely restrict candidate lookup.
+fn hint_host_length(anchor : Anchor, body : StringView) -> Int32 {
+  guard anchor is Host else { return 0 }
+  for i in 0..<body.length() {
+    match body[i] {
+      '*' => return 0
+      '^' | '/' | ':' => return if valid_host(body[:i]) { i } else { 0 }
+      _ => ()
+    }
+  }
+  0
+}
+
+///|
+fn hint_prefix(suffix : StringView) -> StringView {
+  guard suffix.has_prefix("/") else { return "" }
+  for i in 1..<suffix.length() {
+    if suffix[i] == '^' || suffix[i] == '*' {
+      return suffix[:i]
+    }
+  }
+  suffix
+}
+
+///|
+fn index_hints(anchor : Anchor, body : StringView) -> (String, String) {
+  let n = hint_host_length(anchor, body)
+  guard n > 0 else { return ("", "") }
+  (body[:n].to_lower().to_owned(), hint_prefix(body[n:]).to_lower().to_owned())
+}
+
+///|
+/// Verify both hints against the same slices used by the compiler, without
+/// copying either slice. A forged empty hint must also fail for indexed rules.
+fn matches_index_hints(
+  anchor : Anchor,
+  body : String,
+  host : String,
+  prefix : String,
+) -> Bool {
+  let n = hint_host_length(anchor, body)
+  guard n > 0 else { return host.is_empty() && prefix.is_empty() }
+  matches_lower(body[:n], host) && matches_lower(hint_prefix(body[n:]), prefix)
 }
 
 ///|

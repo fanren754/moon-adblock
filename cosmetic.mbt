@@ -65,17 +65,57 @@ fn cosmetic_parts(text : StringView) -> CosmeticParts? {
 }
 
 ///|
+let procedural_names : ReadOnlyArray[String] = [
+  "style", "remove", "remove-attr", "remove-class", "has-text", "matches-css", "matches-css-before",
+  "matches-css-after", "matches-path", "matches-attr", "matches-prop", "matches-media",
+  "min-text-length", "xpath", "upward", "watch-attr", "others", "if", "if-not", "contains",
+  "nth-ancestor",
+]
+
+///|
+fn procedural_selector(op : StringView) -> Bool {
+  if has_lower_prefix(op, "-abp-") || has_lower_prefix(op, "-ext-") {
+    return true
+  }
+  let mut end = 0
+  while end < op.length() {
+    let c = ascii_lower(op[end])
+    if c != '-' && (c < 'a' || c > 'z') {
+      break
+    }
+    end += 1
+  }
+  // Preserve the four whitespace characters accepted by trim_start().
+  let mut i = end
+  while i < op.length() {
+    match op[i] {
+      ' ' | '\t' | '\n' | '\r' => i += 1
+      '(' => {
+        let candidate = op[:end]
+        for name in procedural_names {
+          if matches_lower(candidate, name) {
+            return true
+          }
+        }
+        return false
+      }
+      _ => return false
+    }
+  }
+  false
+}
+
+///|
 /// Recognize extensions outside quoted strings and escaped CSS text.
 /// This is a dialect guard, not a complete browser CSS grammar.
 fn unsupported_selector(selector : StringView) -> Bool {
-  let lower = selector.to_lower()
-  if lower.has_prefix("+js(") || lower.has_prefix("^") {
+  if has_lower_prefix(selector, "+js(") || selector.has_prefix("^") {
     return true
   }
   let mut quote : UInt16 = 0
   let mut escaped = false
-  for i in 0..<lower.length() {
-    let ch = lower[i]
+  for i in 0..<selector.length() {
+    let ch = selector[i]
     if escaped {
       escaped = false
     } else if ch == 0x5c {
@@ -87,44 +127,14 @@ fn unsupported_selector(selector : StringView) -> Bool {
     } else if ch == 0x27 || ch == 0x22 {
       quote = ch
     } else if ch == 0x3a {
-      let op = lower[i + 1:]
-      if op.has_prefix("-abp-") || op.has_prefix("-ext-") {
+      if procedural_selector(selector[i + 1:]) {
         return true
-      }
-      let end = op
-        .find_by(c => !c.is_ascii_alphabetic() && c != '-')
-        .unwrap_or(op.length())
-      if op[end:].trim_start().has_prefix("(") {
-        match op[:end] {
-          "style"
-          | "remove"
-          | "remove-attr"
-          | "remove-class"
-          | "has-text"
-          | "matches-css"
-          | "matches-css-before"
-          | "matches-css-after"
-          | "matches-path"
-          | "matches-attr"
-          | "matches-prop"
-          | "matches-media"
-          | "min-text-length"
-          | "xpath"
-          | "upward"
-          | "watch-attr"
-          | "others"
-          | "if"
-          | "if-not"
-          | "contains"
-          | "nth-ancestor" => return true
-          _ => ()
-        }
       }
     } else if ch == 0x7b ||
       ch == 0x7d ||
       ch == 0x3b ||
       ch == 0 ||
-      (ch == 0x2f && lower[i:].has_prefix("/*")) {
+      (ch == 0x2f && selector[i:].has_prefix("/*")) {
       // Do not return declaration blocks or comment-obfuscated actions.
       return true
     }

@@ -1,4 +1,38 @@
 ///|
+test "snapshot hints equal the compiler's exact folded pair for every anchor" {
+  let anchors : Array[Anchor] = [Host, Start, Anywhere]
+  for
+    (body, dns, path) in [
+      ("A.B/Ad?Q=Z*more", "a.b", "/ad?q=z"),
+      ("a.b/Ad^more", "a.b", "/ad"),
+      ("A.B/Ad", "a.b", "/ad"),
+      ("a.b:80/Ad", "a.b", ""),
+      ("a.b^", "a.b", ""),
+      ("127.0.0.1/", "127.0.0.1", "/"),
+      ("a.b", "", ""),
+      ("a.b*/Ad", "", ""),
+      ("a..b/Ad", "", ""),
+      ("34.56.78/Ad", "", ""),
+      ("1234.0.0.1^", "", ""),
+      ("single/Ad", "", ""),
+      ("/Ad", "", ""),
+    ] {
+    for anchor in anchors {
+      let expected = index_hints(anchor, body[:])
+      assert_eq(expected, if anchor is Host { (dns, path) } else { ("", "") })
+      for host in [dns, "", "A.B", "a.c", "a.b."] {
+        for prefix in [path, "", "/Ad", "/ax", "/a", "/ad/"] {
+          assert_eq(
+            matches_index_hints(anchor, body, host, prefix),
+            expected == (host, prefix),
+          )
+        }
+      }
+    }
+  }
+}
+
+///|
 test "every matching IPv4 anchor reaches evaluation even in promoted buckets" {
   let lines = [
     "||56.78^", "@@||34.56.78/a", "||12.34.56.78^", "||12.34.56.78/a", "||*.78^",

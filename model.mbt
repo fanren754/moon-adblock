@@ -111,28 +111,35 @@ pub fn request(
 }
 
 ///|
-fn valid_host(name : String, allow_single~ : Bool = false) -> Bool {
-  if name.length() > 253 || (!allow_single && !name.contains(".")) {
+fn valid_host(name : StringView, allow_single~ : Bool = false) -> Bool {
+  if name.length() > 253 {
     return false
   }
+  let mut start = 0
   let mut final_has_letter = false
-  for label in name.split(".") {
-    if label.is_empty() ||
-      label.length() > 63 ||
-      label.has_prefix("-") ||
-      label.has_suffix("-") {
-      return false
-    }
-    final_has_letter = false
-    for c in label {
-      if c.is_ascii_alphabetic() {
+  for i = 0; i <= name.length(); i = i + 1 {
+    if i == name.length() || name[i] == '.' {
+      if i == start ||
+        i - start > 63 ||
+        name[start] == '-' ||
+        name[i - 1] == '-' {
+        return false
+      }
+      if i == name.length() {
+        break
+      }
+      start = i + 1
+      final_has_letter = false
+    } else {
+      let c = name[i]
+      if (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') {
         final_has_letter = true
-      } else if !c.is_ascii_digit() && c != '-' {
+      } else if (c < '0' || c > '9') && c != '-' {
         return false
       }
     }
   }
-  final_has_letter || valid_ipv4(name)
+  (allow_single || start > 0) && (final_has_letter || valid_ipv4(name))
 }
 
 ///|

@@ -37,7 +37,7 @@ fn parse_domains(
     }
     // A scope may name a single DNS suffix even though URLs must have
     // multi-label hosts. Numeric suffixes still require a complete IPv4.
-    if !valid_host(domain.to_owned(), allow_single=true) {
+    if !valid_host(domain, allow_single=true) {
       return Err(fatal(InvalidDomain, line, pos))
     }
     let name = domain.to_lower().to_owned()

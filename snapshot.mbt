@@ -187,8 +187,10 @@ fn SnapshotReader::read_pool(
   self : SnapshotReader,
 ) -> Unit raise SnapshotFailure {
   let count = self.count(1048576, 2)
+  self.pool.reserve_capacity(count + 1)
+  self.domain_lines.reserve_capacity(count + 1)
   let mut units = self.remaining_units
-  let seen : Map[String, Bool] = Map([], capacity=count)
+  let seen = @hashset.HashSet([], capacity=count)
   for _ in 0..<count {
     let size = self.count(3 * 65536, 1)
     guard size > 0 else { raise BadSnapshot(CorruptPayload) }
@@ -197,10 +199,9 @@ fn SnapshotReader::read_pool(
     }
     self.pos += size
     units -= text.length()
-    guard units >= 0 && text.length() <= 65536 && !seen.contains(text) else {
+    guard units >= 0 && text.length() <= 65536 && seen.insert_and_check(text) else {
       raise BadSnapshot(CorruptPayload)
     }
-    seen[text] = true
     self.pool.push(text)
     self.domain_lines.push(0)
   }
@@ -252,7 +253,7 @@ fn SnapshotReader::domains(
       raise BadSnapshot(CorruptPayload)
     }
     if last == 0 {
-      guard valid_host(name, allow_single=true) && name.to_lower() == name else {
+      guard valid_host(name, allow_single=true) && is_ascii_lowercase(name) else {
         raise BadSnapshot(CorruptPayload)
       }
     }
@@ -307,8 +308,8 @@ fn SnapshotReader::network_rule(
     }
     guard !body.is_empty() &&
       invalid_plain_unit(body[:], true) is None &&
-      (sensitive || body.to_lower() == body) &&
-      index_hints(anchor, body[:]) == (host, prefix) else {
+      (sensitive || is_ascii_lowercase(body)) &&
+      matches_index_hints(anchor, body, host, prefix) else {
       raise BadSnapshot(CorruptPayload)
     }
     Plain(anchor, body, right, sensitive)
