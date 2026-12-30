@@ -8,7 +8,7 @@ priv enum Anchor {
 ///|
 priv enum NetworkPattern {
   Plain(Anchor, String, Bool, Bool)
-  Regex(@rx.Regexp)
+  Regex(String, Bool, @rx.Regexp)
 }
 
 ///|
@@ -59,18 +59,7 @@ fn compile_pattern(
   if body.is_empty() {
     return Err(fatal(UnsupportedRule, line, column))
   }
-  // Imported filters can contain a literal pipe between URL characters.
-  // Keep strict mode's typo check and reject adjacent extra anchors.
-  let literal_pipes = importing &&
-    !body.has_prefix("|") &&
-    !body.has_suffix("|")
-  if body.find_by(c => {
-      !c.is_ascii_graphic() ||
-      (c == '|' && !literal_pipes) ||
-      c == '#' ||
-      c == '\\'
-    })
-    is Some(pos) {
+  if invalid_plain_unit(body, importing) is Some(pos) {
     return Err(fatal(UnsupportedRule, line, column + offset + pos))
   }
   let text = if sensitive {
@@ -79,6 +68,29 @@ fn compile_pattern(
     body.to_lower().to_owned()
   }
   let pattern : NetworkPattern = Plain(anchor, text, right, sensitive)
+  let (host, prefix) = index_hints(anchor, text[:])
+  Ok((pattern, host, prefix))
+}
+
+///|
+/// Imported filters may use literal pipes between URL characters.
+fn invalid_plain_unit(body : StringView, importing : Bool) -> Int32? {
+  let literal_pipes = importing &&
+    !body.has_prefix("|") &&
+    !body.has_suffix("|")
+  body.find_by(c => {
+    !c.is_ascii_graphic() ||
+    (c == '|' && !literal_pipes) ||
+    c == '#' ||
+    c == '\\' ||
+    c == '$'
+  })
+}
+
+///|
+/// The binary reader verifies both hints against the pattern. Trusting a
+/// supplied key could make a matching rule invisible to candidate lookup.
+fn index_hints(anchor : Anchor, body : StringView) -> (String, String) {
   if anchor is Host {
     let n = body
       .find_by(c => c == '^' || c == '/' || c == ':' || c == '*')
@@ -98,11 +110,11 @@ fn compile_pattern(
         } else {
           ""
         }
-        return Ok((pattern, key, prefix))
+        return (key, prefix)
       }
     }
   }
-  Ok((pattern, "", ""))
+  ("", "")
 }
 
 ///|
@@ -177,7 +189,7 @@ fn pattern_matches(
   host_length : Int32,
 ) -> Bool {
   match pattern {
-    Regex(re) => regex_matches(re, original)
+    Regex(_, _, re) => regex_matches(re, original)
     Plain(anchor, body, right, sensitive) => {
       let url = if sensitive { original } else { folded }
       match anchor {

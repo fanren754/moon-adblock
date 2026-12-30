@@ -60,13 +60,17 @@ fn main {
     abort("unexpected import result")
   }
   println("compile \{elapsed}")
+  let bytes = engine.to_bytes()
+  let restored = Engine::from_bytes(bytes).unwrap()
+  guard restored.to_bytes() == bytes else { abort("non-deterministic snapshot") }
+  println("snapshot \{bytes.length()}")
   println("stats \{s.lines} \{s.blank} \{s.comments} \{s.headers} \{s.blocking} \{s.allowing} \{s.cosmetic_hiding} \{s.cosmetic_allowing} \{s.duplicates} \{s.unsupported} \{s.invalid} \{s.skipped_exceptions} \{s.regex_rules}")
   for d in report.diagnostics {
     println("diag \{d.severity} \{d.code} \{d.line} \{d.column}")
   }
   let mut checked = 0
-  for rule in engine.network.fallback {
-    if rule.pattern is Regex(re) {
+  for rule in restored.network.fallback {
+    if rule.pattern is Regex(_, _, re) {
       for i in 0..<16 {
         if regex_matches(re, sample(rule.line, i)) != expected(rule.line, i) {
           abort("regex mismatch")
@@ -101,6 +105,9 @@ fn main {
     let (net, css) = results[i]
     guard net == explain(engine, req) && css == cosmetics(engine, page) else {
       abort("explicit and automatic policies disagree")
+    }
+    guard net == explain(restored, req) && css == cosmetics(restored, page) else {
+      abort("snapshot replay mismatch")
     }
     if net.decision is Block { blocks += 1 }
     if net.decision is Allow { allows += 1 }
@@ -161,6 +168,7 @@ def check(name, text, samples, values, diagnostics):
         raise ValueError(f"{name} census mismatch: {values}, {codes}")
     print(name, FILES[name])
     print("  ListStats", stats)
+    print(f"  MADB v1 {values['snapshot'][0]} bytes, round trip verified")
     print("  DiagnosticCode", dict(sorted(codes.items())))
     blocks, allows, selectors = values["batch"]
     print(f"  {len(samples)} regexes, {values['samples'][0]} samples, "

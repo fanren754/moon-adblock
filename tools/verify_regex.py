@@ -98,7 +98,7 @@ fn check_snapshot(
   samples : Array[(String, Bool)],
 ) -> Int32 raise {
   let engine = compile(filter).unwrap()
-  guard engine.network.fallback is [{pattern: Regex(re), ..}] else {
+  guard engine.network.fallback is [{pattern: Regex(_, _, re), ..}] else {
     fail("expected a compiled regex for \{label}")
   }
   let mut public_checks = 0

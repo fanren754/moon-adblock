@@ -175,7 +175,6 @@ fn parse_cosmetic(
 priv struct CosmeticIndex {
   generic : Array[CosmeticRule]
   by_domain : Map[String, Array[CosmeticRule]]
-  count : Int32
 }
 
 ///|
@@ -193,7 +192,7 @@ fn CosmeticIndex::build(rules : Array[CosmeticRule]) -> CosmeticIndex {
       generic.push(rule)
     }
   }
-  { generic, by_domain, count: rules.length(), }
+  { generic, by_domain, }
 }
 
 ///|

@@ -44,7 +44,7 @@ fn reference_url(
 ) -> Bool {
   guard pattern is Plain(anchor, body, right, sensitive) else {
     match pattern {
-      Regex(re) => return re.execute(text[:]).matched()
+      Regex(_, _, re) => return re.execute(text[:]).matched()
       _ => abort("not a regex")
     }
   }
@@ -410,13 +410,21 @@ fn compare_scans(
       "invalid generated rules seed \{state} \{parsed.diagnostics[0]}\n\{text}",
     )
   }
-  let engine = build_engine(parsed)
+  let engine = build_engine(parsed.network, parsed.cosmetic)
   let rules = parsed.network
   let source = req.page()
   let actual = explain(engine, req)
   let expected = explain_linear(rules, req)
   let policy = page_policy_linear(rules, source)
   let css = cosmetics_linear(parsed, source)
+  let bytes = engine.to_bytes()
+  guard Engine::from_bytes(bytes) is Ok(restored) &&
+    restored.to_bytes() == bytes &&
+    explain(restored, req) == actual &&
+    page_policy(restored, source) == page_policy(engine, source) &&
+    cosmetics(restored, source) == cosmetics(engine, source) else {
+    fail("snapshot mismatch, case \{req.id}, seed \{state}\n\{text}")
+  }
   if actual != expected ||
     page_policy(engine, source) != policy ||
     cosmetics(engine, source) != css {

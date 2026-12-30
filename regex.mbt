@@ -1,7 +1,12 @@
 ///|
 /// Restrict the VM to a bounded regular subset. Budget the expanded tree,
 /// including repetitions of whole groups, before calling the compiler.
-fn regex_check(p : StringView, line : Int32, col : Int32) -> Diagnostic? {
+fn regex_check(
+  p : StringView,
+  line : Int32,
+  col : Int32,
+  budget : Ref[Int32]?,
+) -> Diagnostic? {
   let n = p.length()
   if n == 0 {
     return Some(fatal(InvalidRegex, line, col))
@@ -16,6 +21,7 @@ fn regex_check(p : StringView, line : Int32, col : Int32) -> Diagnostic? {
   let mut cost = 0
   let mut last = 0
   let mut captures = 0
+  let mut alternations = 0
   let mut i = 0
   while i < n {
     let at = i
@@ -126,6 +132,14 @@ fn regex_check(p : StringView, line : Int32, col : Int32) -> Diagnostic? {
         last = 0
       }
       '^' | '$' | '|' => {
+        // The VM compiler recursively descends a left-associated tree
+        // even for flat alternatives. Parenthesis depth alone cannot bound it.
+        if c == '|' {
+          alternations += 1
+          if alternations > 128 {
+            return Some(fatal(RegexTooComplex, line, col + at))
+          }
+        }
         cost += 1
         last = 0
       }
@@ -138,11 +152,16 @@ fn regex_check(p : StringView, line : Int32, col : Int32) -> Diagnostic? {
       return Some(fatal(RegexTooComplex, line, col + at))
     }
   }
-  if frames.is_empty() {
-    None
-  } else {
-    Some(fatal(InvalidRegex, line, col))
+  if !frames.is_empty() {
+    return Some(fatal(InvalidRegex, line, col))
   }
+  if budget is Some(remaining) {
+    remaining.val -= cost
+    if remaining.val < 0 {
+      return Some(fatal(RegexTooComplex, line, col))
+    }
+  }
+  None
 }
 
 ///|
@@ -159,15 +178,16 @@ fn compile_regex(
   sensitive : Bool,
   line : Int32,
   column : Int32,
+  budget? : Ref[Int32],
 ) -> Result[NetworkPattern, Diagnostic] {
-  if regex_check(body, line, column) is Some(d) {
+  if regex_check(body, line, column, budget) is Some(d) {
     return Err(d)
   }
   let flags : StringView = if sensitive { "" } else { "i" }
   let re = @rx.compile(body, flags~) catch {
     _ => return Err(fatal(InvalidRegex, line, column))
   }
-  Ok(Regex(re))
+  Ok(Regex(body.to_owned(), sensitive, re))
 }
 
 ///|

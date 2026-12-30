@@ -5,12 +5,11 @@ pub fn compile(text : String) -> Result[Engine, Array[Diagnostic]] {
   if parsed.diagnostics.any(d => d.severity == Fatal) {
     return Err(parsed.diagnostics)
   }
-  Ok(build_engine(parsed))
+  Ok(build_engine(parsed.network, parsed.cosmetic))
 }
 
 ///|
-fn build_engine(parsed : ParsedList) -> Engine {
-  let rules = parsed.network
+fn build_engine(rules : Array[Rule], cosmetic : Array[CosmeticRule]) -> Engine {
   let directives = rules.filter(r => {
     r.exception &&
     (
@@ -20,11 +19,12 @@ fn build_engine(parsed : ParsedList) -> Engine {
     0U
   })
   {
-    network_count: rules.length(),
+    network_rules: rules,
+    cosmetic_rules: cosmetic,
     network: RuleIndex::build(rules),
     has_page_exceptions: !directives.is_empty(),
     page_exceptions: RuleIndex::build(directives),
-    cosmetic: CosmeticIndex::build(parsed.cosmetic),
+    cosmetic: CosmeticIndex::build(cosmetic),
   }
 }
 
@@ -263,11 +263,11 @@ pub fn rule_count(engine : Engine) -> Int32 {
 ///|
 /// Number of compiled network rules, including exceptions and directives.
 pub fn network_rule_count(engine : Engine) -> Int32 {
-  engine.network_count
+  engine.network_rules.length()
 }
 
 ///|
 /// Number of compiled hiding and selector exception rules before page filtering.
 pub fn cosmetic_rule_count(engine : Engine) -> Int32 {
-  engine.cosmetic.count
+  engine.cosmetic_rules.length()
 }

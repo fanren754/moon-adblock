@@ -222,7 +222,10 @@ priv struct Rule {
 ///|
 /// Opaque compiled rule set. Construct with `compile`.
 struct Engine {
-  network_count : Int32
+  // Source order, sharing rule objects with the indexes. Buckets may be
+  // sorted by path or contain the same CSS rule under multiple domains.
+  network_rules : Array[Rule]
+  cosmetic_rules : Array[CosmeticRule]
   network : RuleIndex
   has_page_exceptions : Bool
   page_exceptions : RuleIndex

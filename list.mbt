@@ -38,7 +38,7 @@ pub fn compile_list(text : String) -> ListReport {
   let parsed = read_list(text, true)
   let stats = parsed.stats
   {
-    engine: build_engine(parsed),
+    engine: build_engine(parsed.network, parsed.cosmetic),
     diagnostics: parsed.diagnostics,
     stats,
     complete: stats.unsupported == 0 && stats.invalid == 0,
@@ -178,7 +178,7 @@ fn read_list(text : String, importing : Bool) -> ParsedList {
         if rule.exception {
           allowing += 1
         }
-        if rule.pattern is Regex(_) {
+        if rule.pattern is Regex(_, _, _) {
           regex_rules += 1
         }
         network.push(rule)

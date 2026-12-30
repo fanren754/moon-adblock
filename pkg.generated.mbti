@@ -121,6 +121,8 @@ pub(all) enum DiagnosticCode {
 pub impl Show for DiagnosticCode
 
 type Engine
+pub fn Engine::from_bytes(Bytes) -> Result[Self, SnapshotError]
+pub fn Engine::to_bytes(Self) -> Bytes
 
 #derive(Eq, @debug.Debug)
 pub struct Evidence {
@@ -235,6 +237,17 @@ pub(all) enum Severity {
   Fatal
 }
 pub impl Show for Severity
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SnapshotError {
+  Truncated
+  InvalidMagic
+  UnsupportedVersion
+  ChecksumMismatch
+  CorruptPayload
+  InvalidRegex
+}
+pub impl Show for SnapshotError
 
 #derive(Eq, @debug.Debug)
 pub struct SuffixTable {
