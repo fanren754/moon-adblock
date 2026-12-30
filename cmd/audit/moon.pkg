@@ -1,0 +1,20 @@
+import {
+  "fanren754/moon_adblock" @adblock,
+}
+
+pkgtype(kind: "executable")
+
+options(
+  "pre-build": [
+    {
+      "input": "../../README.md",
+      "output": "guide_embedded_wbtest.mbt",
+      "command": "moon tool embed --text -i $input -o $output --name guide",
+    },
+    {
+      "input": "../../readme_test.mbt",
+      "output": "example_embedded_wbtest.mbt",
+      "command": "moon tool embed --text -i $input -o $output --name example",
+    },
+  ],
+)

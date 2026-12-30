@@ -8,6 +8,7 @@
 - **页面与 CSS** 支持 `$document`、`$elemhide`、`$generichide`、`$genericblock`，以及通用和按域限定的 `##` 隐藏与 `#@#` 例外。可向子框架传递页面策略。
 - **诊断与重放**保留原始行号。严格编译遇错拒绝整表，订阅导入返回互斥统计和跳过的例外数。可自行传入 party 或加载公共后缀表推导。
 - **索引**按主机和路径前缀缩小候选集。通用普通模式选择最稀有的必现 ASCII 三元组，正则和短模式保留全扫。CSS 按正向来源域建表。
+- **二进制快照**保存已接受的规则和行号。加载时验证 MADB v1 头、校验和与字段，重建索引并重新检查正则。订阅的完整性和诊断需另行保存。
 
 [完整兼容性与快照审计](docs/compatibility.md) · [Native 五轮基准](docs/benchmarks.md) · [公开接口](pkg.generated.mbti) · [演示源码](cmd/demo/main.mbt)
 
@@ -26,47 +27,58 @@
    complete=false, skipped_exceptions=1
 ```
 
+再执行 `moon run cmd/audit`。[审计示例](cmd/audit/main.mbt)逐行指出候选订阅的问题，标出跳过的登录例外，打印快照字节数并检查重载前后的网络证据和 CSS。最后用已部署的规则重放结账流程，定位误拦和选择器变化。
+
 ## 快速上手
 
-在调用方的 `moon.pkg` 中导入 `"fanren754/moon_adblock" @adblock`，参见[演示配置](cmd/demo/moon.pkg)。下面的请求来自 `shop.co.uk`，目标是另一个可注册域。第 2 行允许脚本，第 5 行只豁免当前新闻页面的通用隐藏规则。
+在调用方的 `moon.pkg` 中导入 `"fanren754/moon_adblock"`，使用默认包名。把下面的测试放入 `*_test.mbt` 后运行 `moon test`。请求从 `shop.co.uk` 发往另一个可注册域，第 2 行允许脚本，第 5 行只豁免新闻页的通用隐藏规则。
 
 ```moonbit
-fn main {
-  let psl = @adblock.SuffixTable::parse("uk\nco.uk")
-  let req = @adblock.request_from_url_with_psl(
+///|
+test "Quick Start" {
+  let psl = @moon_adblock.SuffixTable::parse("uk\nco.uk")
+  let req = @moon_adblock.request_from_url_with_psl(
     id="login",
     url="https://cdn.other.co.uk/login.js",
     source_url="https://shop.co.uk/news?view=1",
     resource=Script,
     psl,
   ).unwrap()
+  assert_true(req.party is ThirdParty)
   let block = "||cdn.other.co.uk^$script,third-party"
   let exception = "@@||cdn.other.co.uk/login.js$script,domain=shop.co.uk"
   let css = "##.promo\nshop.co.uk##.card"
   let flag = "@@||shop.co.uk/news?view=1|$generichide"
-  let old = @adblock.compile(
+  let old = @moon_adblock.compile(
     [block, exception, css, flag].iter().join("\n"),
   ).unwrap()
   let page = req.page()
-  let policy = @adblock.page_policy(old, page)
-  let ev = @adblock.explain_with_policy(old, req, policy)
-  println(ev) // Allow, block_line=Some(1), allow_line=Some(2)
-  let visible = @adblock.cosmetics_with_policy(old, page, policy)
-  println(visible.selectors[0].selector) // .card
+  let policy = @moon_adblock.page_policy(old, page)
+  assert_eq(policy.generichide_allow_line, Some(5))
+  let ev = @moon_adblock.explain_with_policy(old, req, policy)
+  assert_true(
+    ev is { decision: Allow, block_line: Some(1), allow_line: Some(2), },
+  )
+  let visible = @moon_adblock.cosmetics_with_policy(old, page, policy)
+  assert_true(visible.selectors is [{ selector: ".card", line: 4, }])
 
-  let updated = @adblock.compile(block + "\n" + css).unwrap()
-  let network = @adblock.compare(old, updated, [req])
-  let hiding = @adblock.compare_cosmetics(old, updated, [page])
-  println(network[0].after.decision) // Block
-  println(hiding[0].added[0].selector) // .promo
+  let cached = @moon_adblock.Engine::from_bytes(old.to_bytes()).unwrap()
+  assert_eq(@moon_adblock.explain(cached, req), ev)
+  assert_eq(@moon_adblock.cosmetics(cached, page), visible)
+  let updated = @moon_adblock.compile(block + "\n" + css).unwrap()
+  let network = @moon_adblock.compare(cached, updated, [req])
+  let hiding = @moon_adblock.compare_cosmetics(cached, updated, [page])
+  assert_true(network is [{ id: "login", after: { decision: Block, .. }, .. }])
+  assert_true(
+    hiding is [{ added: [{ selector: ".promo", line: 2, }], removed: [], .. }],
+  )
 
-  let report = @adblock.compile_list(block + "\n@@login$unknown")
-  if !report.complete {
-    println(report.stats.skipped_exceptions) // 1
-    for d in report.diagnostics {
-      println(d)
-    }
-  }
+  let report = @moon_adblock.compile_list(block + "\n@@login$unknown")
+  assert_false(report.complete)
+  assert_eq(report.stats.skipped_exceptions, 1)
+  assert_true(
+    report.diagnostics is [{ code: UnsupportedOption, line: 2, column: 9, .. }],
+  )
 }
 ```
 
@@ -79,6 +91,9 @@ fn main {
 | `inspect` | `Array[Diagnostic]`，严格检查，返回严重性、代码、从 1 开始的行号和 UTF-16 列号 |
 | `compile` | `Result[Engine, Array[Diagnostic]]`，遇致命诊断拒绝整表，重复行仅告警 |
 | `compile_list` | `ListReport`，包含 `engine`、`stats: ListStats`、`diagnostics`、`complete` |
+| `Engine::to_bytes`、`Engine::from_bytes` | 导出确定性的 `Bytes`，或校验并恢复为 `Result[Engine, SnapshotError]`。校验和只检测数据损坏，调用方负责验证来源 |
+| `format_diagnostic`、`format_report` | 返回带源码、UTF-16 列指针的单条诊断或订阅报告。默认展示 20 条诊断，`max_diagnostics=0` 只显示汇总和省略数 |
+| `format_changes`、`format_cosmetic_changes` | 将两种重放结果转为 LF 分行的字符串，保留前后证据行或增减的选择器及其行号 |
 | `rule_count`、`network_rule_count`、`cosmetic_rule_count` | 去重后的总数、网络规则数和 CSS 规则数，均含例外 |
 | `request`、`request_from_url` | `Result[Request, RequestError]`，分别从结构化字段或目标与来源 URL 构造。调用方提供 `ResourceType` 和 `Party` |
 | `request_from_url_with_psl`、`derive_party` | 使用 `PublicSuffix` 策略构造请求或仅推导 `Party`，失败返回 `RequestError` |
@@ -121,6 +136,7 @@ moon check --deny-warn --target all
 moon build
 moon test --deny-warn --target all
 moon run cmd/demo
+moon run cmd/audit
 moon info
 git diff --exit-code
 test -z "$(git ls-files --others --exclude-standard -- '*.mbti')"
