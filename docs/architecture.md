@@ -146,3 +146,11 @@ flowchart LR
 | `snapshot_test.mbt`、`format_test.mbt` | 二进制协议与损坏输入、报告边界 |
 | `match_wbtest.mbt`、`index_wbtest.mbt`、`differential_wbtest.mbt` | 域名边界、候选完备性、固定种子独立全扫 |
 | `abp_test.mbt`、`ghostery_test.mbt`、`performance_wbtest.mbt` | 两套离线参考案例和[性能基准](benchmarks.md) |
+
+## 关键工程取舍与实测复盘
+
+1. **复用官方正则库并前置静态预算，而非手写 NFA**：主库引入官方 `moonbitlang/regexp@0.3.7` 处理 `/.../` 规则，在调用编译前由 [regex.mbt](../regex.mbt) 显式拦截环视、反向引用、超长正文、深层嵌套和超展开量，不支持的语法直接诊断拒绝，绝不静默降级为字面串。在固定快照 `202612280511` 的 30 条真实正则 × 16 样本（480 次）上，四后端结果与 Node 及 eyeo 100% 一致；边界测试还抓出极端扁平多分支正则在 Wasm 下的递归栈溢出，随后补齐 128 个分支运算符上限（真实订阅最大为 31）。
+2. **以 eyeo `adblockpluscore` 为主参照，诚实暴露与 Ghostery 的已知差异**：三层 `domain=` 正负嵌套（正向父域、排除子域、重新包含孙域）在 eyeo 与 Ghostery 2.20.3 上语义不同。本库遵循 ABP 最具体域名优先语义，与 eyeo 109/109 全量一致，同时在 [ghostery_test.mbt](../ghostery_test.mbt) 和 [compatibility.md](compatibility.md) 中单独断言并文档化这 4 处差异，避免调用方跨引擎迁移时踩坑。
+3. **MADB v1 宁可重载校验也不信任原始字节，用零分配兼顾安全与速度**：`Engine::from_bytes` 不会盲目相信线上的主机/路径提示、域名、CSS 选择器或正则，而是通过 `is_ascii_lowercase`、`matches_index_hints`、`valid_host` 和无临时拷贝的 `unsupported_selector` 在原地完成全部语义复核，并设置字符串总量、域名引用数和累计正则展开预算，杜绝畸形快照绕过索引或触发内存放大。
+4. **用真实 14 万行大表反推规则解析盲区**：在内存导入 EasyList（86,492 行）与 EasyPrivacy（58,047 行）并逐类核查诊断代码后，识别并恢复了 14 条此前误拒的合法规则（带 `domain=` 的空目标规则、单标签域范围及导入模式下的内部字面竖线），将 EasyList 非法行降至 0、跳过例外降至 1 条明确的 `$csp=` 动作例外。
+5. **独立验证闭环**：整个迭代结合了 AI 辅助设计与独立验证闸门——所有索引优化与快照编解码都必须通过 20,800 次独立全扫差分、双外部参考实现、核心库 `moon coverage analyze` 零未覆盖行检查以及 Linux / macOS / Windows 三系统 × 四后端矩阵 CI，保证代码清晰、可解释、可复现。
