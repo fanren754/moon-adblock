@@ -1,0 +1,10 @@
+import {
+  "fanren754/moon_adblock" @adblock,
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "esm" } },
+)

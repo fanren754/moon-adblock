@@ -1,0 +1,15 @@
+// Generated file, DON'T EDIT IT
+package "fanren754/moon_adblock/cmd/web"
+
+// Values
+pub fn evaluate_playground(String) -> String
+
+pub fn version() -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
