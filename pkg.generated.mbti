@@ -153,6 +153,7 @@ pub impl Show for DiagnosticCode
 
 type Engine
 pub fn Engine::from_bytes(Bytes) -> Result[Self, SnapshotError]
+pub fn Engine::session(Self, Page) -> PageSession
 pub fn Engine::to_bytes(Self) -> Bytes
 
 #derive(Eq, @debug.Debug)
@@ -207,6 +208,17 @@ pub struct PagePolicy {
 pub fn PagePolicy::merge(Self, Self) -> Self
 pub fn PagePolicy::none() -> Self
 pub impl Show for PagePolicy
+
+pub struct PageSession {
+  page : Page
+  policy : PagePolicy
+  // private fields
+}
+pub fn PageSession::child(Self, Page, party~ : Party) -> Self
+pub fn PageSession::cosmetics(Self) -> CosmeticResult
+pub fn PageSession::decide(Self, Request) -> Decision
+pub fn PageSession::explain(Self, Request) -> Evidence
+pub fn PageSession::explain_cosmetics(Self) -> CosmeticExplanation
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Party {

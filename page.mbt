@@ -148,3 +148,61 @@ pub fn page_policy_with_context(
     genericblock_allow_line: genericblock,
   }
 }
+
+///|
+/// A page and its effective policy bound to one engine. Supply requests
+/// originating from this page, preserving their own source URL and party.
+pub struct PageSession {
+  priv engine : Engine
+  page : Page
+  policy : PagePolicy
+}
+
+///|
+/// Compute the top-level page policy once for all queries on this page.
+pub fn Engine::session(self : Engine, page : Page) -> PageSession {
+  { engine: self, page, policy: page_policy(self, page), }
+}
+
+///|
+/// Evaluate a child frame in its immediate parent's context and inherit
+/// the earliest matching line per directive from the entire ancestor chain.
+pub fn PageSession::child(
+  self : PageSession,
+  page : Page,
+  party~ : Party,
+) -> PageSession {
+  let child_policy = page_policy_with_context(
+    self.engine,
+    page,
+    source=self.page,
+    party~,
+  )
+  { engine: self.engine, page, policy: self.policy.merge(child_policy), }
+}
+
+///|
+/// Decide using this session's policy. Document navigations remain independent.
+pub fn PageSession::decide(self : PageSession, req : Request) -> Decision {
+  decide_with_policy(self.engine, req, self.policy)
+}
+
+///|
+/// Explain a request with this session's effective policy.
+pub fn PageSession::explain(self : PageSession, req : Request) -> Evidence {
+  explain_with_policy(self.engine, req, self.policy)
+}
+
+///|
+/// Query the active selectors for this page with its effective policy.
+pub fn PageSession::cosmetics(self : PageSession) -> CosmeticResult {
+  cosmetics_with_policy(self.engine, self.page, self.policy)
+}
+
+///|
+/// Explain hiding, selector exceptions and inherited page controls.
+pub fn PageSession::explain_cosmetics(
+  self : PageSession,
+) -> CosmeticExplanation {
+  explain_cosmetics_with_policy(self.engine, self.page, self.policy)
+}
