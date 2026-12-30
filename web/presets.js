@@ -20,6 +20,12 @@ const shop = [
   'shop.example.org##.account',
   'shop.example.org#@#.account',
 ];
+const widget = [
+  'widget.js$script',
+  '##.ad-slot',
+  'embed.partner.net##.frame-note',
+  'embed.partner.net#@#.frame-note',
+];
 
 export const presets = [
   {
@@ -47,6 +53,19 @@ export const presets = [
       'news.example.org##.local',
       'news.example.org##.account',
       'news.example.org#@#.account',
+    ].join('\n'),
+  },
+  {
+    ...checkout,
+    source_url: 'https://news.example.org/story',
+    iframe_url: 'https://embed.partner.net/widget',
+    iframe_party_mode: 'auto',
+    url: 'https://cdn.tracker.org/widget.js',
+    old_rules: widget.join('\n'),
+    new_rules: [
+      ...widget,
+      '@@||news.example.org^$genericblock',
+      '@@||embed.partner.net^$generichide',
     ].join('\n'),
   },
   {

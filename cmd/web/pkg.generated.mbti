@@ -4,6 +4,8 @@ package "fanren754/moon_adblock/cmd/web"
 // Values
 pub fn evaluate_playground(String) -> String
 
+pub fn inspect_snapshot_hex(String) -> String
+
 pub fn version() -> String
 
 // Errors
