@@ -42,6 +42,7 @@ jobs:
         run: |
           moon build
           moon test --deny-warn --target all
+          moon test --deny-warn --target all --release
           moon run cmd/demo
           moon run cmd/audit
           if command -v python3 >/dev/null 2>&1; then

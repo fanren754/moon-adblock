@@ -25,15 +25,18 @@ flowchart TD
   req --> page["Page"]
   page --> policy["page_policy / page_policy_with_context"]
   flags --> policy
-  policy --> inherit["PagePolicy::merge 可选继承"]
+  policy --> inherit["PageSession 或显式 PagePolicy::merge"]
   inherit --> evidence["explain / explain_with_policy"]
-  inherit --> hide["cosmetics / cosmetics_with_policy"]
+  inherit --> hide["按选择器归并隐藏与例外行"]
   req --> evidence
   net --> evidence
   page --> hide
   css --> hide
   evidence --> compare["compare 决策变化"]
-  hide --> diff["compare_cosmetics 选择器变化"]
+  hide --> active["cosmetics / cosmetics_with_policy"]
+  hide --> explainCSS["explain_cosmetics / explain_cosmetics_with_policy"]
+  explainCSS --> output["format_cosmetic_explanation"]
+  active --> diff["compare_cosmetics 选择器变化"]
 ```
 
 `read_list` 以物理行为单位，首行 BOM 计入列号，CRLF 作为一个换行。严格编译允许重复规则告警。订阅导入会隔离未求值的条件分支，遇到无法支持或无效的行就跳过整行。十类计数互斥，`regex_rules` 和 `skipped_exceptions` 是子集。跳过的例外可能造成误拦，调用方应在激活前检查 `complete` 和例外数。
@@ -60,7 +63,7 @@ flowchart LR
   page --> positive["沿主机后缀访问正向域桶"]
   generic --> active["核对最具体范围和页面策略"]
   positive --> active
-  active --> css["按选择器抵消例外，按隐藏行号排序"]
+  active --> css["分别保留最早的隐藏行和例外行"]
 ```
 
 三层网络候选取并集。某一层命中后还要检查其余层，那里可能有更早的证据或允许规则。页面例外索引使用同一算法，只收录带页面位的网络例外。
@@ -68,7 +71,17 @@ flowchart LR
 1. **主机桶和路径组**。只有 `||` 后的字面主机可验证，且紧接 `^`、`/` 或 `:` 时，才能把它用作必需的主机后缀。部分数值后缀、通配主机和没有边界的模式交给后两层。只有从 `/` 开始到首个 `*` 或 `^` 之前的字面路径可用于剪枝，其余情况用空前缀。大桶按前缀字典序分组，相同前缀的规则占一个半开区间。若某个前缀匹配查询路径，则它也覆盖不大于该路径的最大桶内前缀，因为同一前缀覆盖的字符串连续。二分找到该项后沿父链检查所有祖先，排除不匹配的前驱即可。
 2. **最稀有的必现三元组**。从普通模式的小写副本中按 `*`、`^` 切分连续字面段。每个段都必须出现在命中的 URL 中，区分大小写的命中做同样折叠后也成立。用 `(a << 16) | (b << 8) | c` 把三个 ASCII 单元打包为整数。第一遍统计含该键的规则数，第二遍每条规则只选频率最低的键，同频取整数最小者。查找时遍历整个小写 URL，不跨变量边界推断必现内容。
 3. **兜底**。所有正则和缺少三元组的普通模式始终参与。最终谓词检查原始大小写、端口、锚点、分隔符及请求上下文。最坏情况下仍需全扫。
-4. **CSS 域索引**。有正向域的规则至少命中其中一个正向后缀才可能生效。没有正向域的规则进入通用桶。候选仍要按最长匹配域处理排除和重新包含。相同选择器只保留最早生效的隐藏行，例外将其行号置为 0。多桶重复访问不改变结果。
+4. **CSS 域索引**。有正向域的规则至少命中其中一个正向后缀才可能生效。没有正向域的规则进入通用桶。候选仍要按最长匹配域处理排除和重新包含。每个选择器的隐藏行和例外行分别取最小值，结果与访问桶的顺序和次数无关。
+
+## CSS 选择器与例外证据
+
+`cosmetics_with_policy` 与 `explain_cosmetics_with_policy` 共用 `query_cosmetics`。`cosmetics` 和 `explain_cosmetics` 先自动计算页面策略。若 `$document` 或 `$elemhide` 命中，查询直接返回空集合和 `suppressed_by_policy: true`，保留策略里的具体行号。否则按以下顺序归并。
+
+1. 按页面主机和最具体域名筛选候选。`$generichide` 只跳过通用 `##`，包括仅含排除域的隐藏规则。所有匹配的 `#@#` 仍参与查询。
+2. 用选择器原文作为键，分别记录最早的 `##` 与 `#@#` 行。遍历例外时从隐藏表取出并移除同名项。解释查询将它记录为 `CosmeticException`，包含 `selector`、可空的 `hide_line` 和必有的 `allow_line`。独立例外也会保留。
+3. 隐藏表的剩余项按行号升序构成 `CosmeticResult.selectors`，也就是 `CosmeticExplanation.active`。只有解释查询才构造 `exempted` 数组，按 `allow_line` 升序排列，同一行按选择器字典序排列。
+
+`format_cosmetic_explanation` 先列页面隐藏策略及对应行，再输出仍生效的选择器和例外。`Exempted .account (hide L4 -> allow L5)` 表示第 5 行抵消第 4 行。省略 `hide` 表示在当前策略下没有匹配的隐藏行。MADB v1 已保存每条 CSS 规则的种类和行号，恢复后使用同一套查询逻辑，线格式不变。
 
 ## 资源位与跨框架策略
 
@@ -76,7 +89,9 @@ flowchart LR
 
 首个类型选项是正项时以 0 开始，是负项时以默认掩码开始。正项按位或，负项与该位的反码按位与。中途清零也不重新初始化，其他条件不参与初始化。`$~image,script` 保留字体，`$script,~image` 只保留脚本。`$script,~script,image` 最终只剩图片。严格模式拒绝最终空集，导入模式保留不会命中的零掩码。
 
-顶层 `page_policy` 使用页面本身作为第一方来源。处理子框架时，先调用 `page_policy_with_context` 匹配子框架的完整 URL，传入发起页面作为 `source`，显式给出 `party`。再用同一引擎的 `parent.merge(child)` 对四种例外分别取最早行。将合并值交给 `explain_with_policy` 和 `cosmetics_with_policy`，由调用方管理框架树。
+`Engine::session(page)` 使用 `page_policy` 以页面本身为第一方来源计算一次策略。`PageSession` 内部保留引擎，公开 `page` 和 `policy`。`decide`、`explain`、`cosmetics` 和 `explain_cosmetics` 方法直接调用对应的 `*_with_policy` 函数。网络请求仍由调用方提供当前页的来源 URL 和请求自身的 `party`。
+
+`PageSession::child(page, party~)` 用 `page_policy_with_context` 匹配子框架的完整 URL，以直接父页为 `source`，使用调用方给出的框架 `party`。新会话以 `self.policy.merge(child_policy)` 对四种例外分别取沿途最早行，父会话保持不变。调用方仍管理框架树，也可直接调用这些显式策略接口。
 
 | 命中的页面例外 | 网络效果 | CSS 效果 |
 | --- | --- | --- |
@@ -123,7 +138,7 @@ flowchart LR
 | 层次 | 验证范围 |
 | --- | --- |
 | 单元与格式边界 | 锁定跨后端字节向量、所有截断位置、重算校验和的变异、正则预算、UTF-16 指针、README 代码与示例输出 |
-| 独立全扫 | 10,000 组固定种子输入和各自乱序，加上 400 组混合输入与反序，共 20,800 次。独立位置动态规划、来源祖先遍历和两遍 CSS 扫描逐字段核对证据、策略和选择器，每次同时验证快照往返 |
+| 独立全扫 | 10,000 组固定种子输入和各自乱序，加上 400 组混合输入与反序，共 20,800 次。按原文顺序扫描两遍 CSS，先记最早隐藏行，再记最早例外行。逐字段核对原引擎和 MADB v1 重载后的网络证据、策略、选择器及例外 |
 | 外部实现 | eyeo core 109 例通过。Ghostery 38 例中 34 例一致，4 例正负域嵌套差异单独断言，详见[对照记录](compatibility.md#独立对照) |
 | 固定订阅 | [审计脚本](../tools/verify_lists.py)核对两份外部文本摘要、互斥计数和诊断。重载后重新序列化并比对字节，再对照 480 个正则样本和每份 120 对请求及页面。仓库只记录汇总 |
 
@@ -136,7 +151,7 @@ flowchart LR
 | `list.mbt`、`parse.mbt`、`resource.mbt` | 逐行导入和统计、类型与域选项、资源位 |
 | `pattern.mbt`、`regex.mbt` | 普通模式、索引提示、通配匹配、正则预检和 VM |
 | `index.mbt`、`match.mbt`、`explain.mbt` | 构建网络索引、完整谓词、决策和行号归并 |
-| `page.mbt`、`cosmetic.mbt` | 页面策略、CSS 解析、域索引、查询与集合比较 |
+| `page.mbt`、`cosmetic.mbt` | 页面策略、`PageSession`、CSS 解析、域索引、选择器与例外证据、集合比较 |
 | `snapshot.mbt`、`replay.mbt`、`format.mbt` | 快照读写、网络重放、诊断和变化报告 |
 | `cmd/demo/main.mbt`、`cmd/audit/main.mbt` | 四个匹配场景、候选订阅审计 |
 | `readme_test.mbt`、`tools/verify_readme.py` | 在四后端编译执行快速上手测试，并在 CI 中核对 README 代码块与测试源码逐字一致 |
@@ -153,4 +168,4 @@ flowchart LR
 2. **以 eyeo `adblockpluscore` 为主参照，诚实暴露与 Ghostery 的已知差异**：三层 `domain=` 正负嵌套（正向父域、排除子域、重新包含孙域）在 eyeo 与 Ghostery 2.20.3 上语义不同。本库遵循 ABP 最具体域名优先语义，与 eyeo 109/109 全量一致，同时在 [ghostery_test.mbt](../ghostery_test.mbt) 和 [compatibility.md](compatibility.md) 中单独断言并文档化这 4 处差异，避免调用方跨引擎迁移时踩坑。
 3. **MADB v1 宁可重载校验也不信任原始字节，用零分配兼顾安全与速度**：`Engine::from_bytes` 不会盲目相信线上的主机/路径提示、域名、CSS 选择器或正则，而是通过 `is_ascii_lowercase`、`matches_index_hints`、`valid_host` 和无临时拷贝的 `unsupported_selector` 在原地完成全部语义复核，并设置字符串总量、域名引用数和累计正则展开预算，杜绝畸形快照绕过索引或触发内存放大。
 4. **用真实 14 万行大表反推规则解析盲区**：在内存导入 EasyList（86,492 行）与 EasyPrivacy（58,047 行）并逐类核查诊断代码后，识别并恢复了 14 条此前误拒的合法规则（带 `domain=` 的空目标规则、单标签域范围及导入模式下的内部字面竖线），将 EasyList 非法行降至 0、跳过例外降至 1 条明确的 `$csp=` 动作例外。
-5. **独立验证闭环**：整个迭代结合了 AI 辅助设计与独立验证闸门——所有索引优化与快照编解码都必须通过 20,800 次独立全扫差分、双外部参考实现、核心库 `moon coverage analyze` 零未覆盖行检查以及 Linux / macOS / Windows 三系统 × 四后端矩阵 CI，保证代码清晰、可解释、可复现。
+5. **跨后端验证**。Ubuntu、macOS 和 Windows 的 CI 作业在四个后端依次运行 Debug 和 Release 测试，均以 `--deny-warn` 拒绝警告。每轮包含 20,800 次独立全扫差分和两组参考用例。本地对 Wasm 核心库执行行覆盖检查，手动触发 CI 时另行复核两套外部参考实现。

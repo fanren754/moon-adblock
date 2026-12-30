@@ -63,24 +63,30 @@ fn page_controls() -> Unit {
   ).unwrap()
   let news = asset("ads.other.co.uk", Script, page="/news?view=1")
   let pay = asset("ads.other.co.uk", Script, page="/pay?step=1")
-  let policy = @adblock.page_policy(after, news.page())
-  let css = @adblock.cosmetics_with_policy(after, news.page(), policy)
+  let session = after.session(news.page())
+  let checkout = after.session(pay.page())
+  let css = session.explain_cosmetics()
   let changes = @adblock.compare_cosmetics(before, after, [
-    news.page(),
-    pay.page(),
+    session.page,
+    checkout.page,
   ])
-  guard policy.genericblock_allow_line == Some(7) &&
-    policy.generichide_allow_line == Some(7) &&
+  guard session.policy.genericblock_allow_line == Some(7) &&
+    session.policy.generichide_allow_line == Some(7) &&
     @adblock.decide(before, news) is Block &&
-    @adblock.decide_with_policy(after, news, policy) is NoMatch &&
-    css.selectors is [{ selector: ".local", line: 3, }] &&
+    session.decide(news) is NoMatch &&
+    css.active is [{ selector: ".local", line: 3, }] &&
+    css.exempted
+    is [{ selector: ".account", hide_line: Some(4), allow_line: 5, }] &&
     changes is [{ removed: [{ selector: ".promo", .. }], added: [], .. }] &&
-    @adblock.decide(after, pay) is Allow &&
-    @adblock.cosmetics(after, pay.page()).suppressed_by_policy else {
+    checkout.explain(pay) is { decision: Allow, allow_line: Some(6), .. } &&
+    checkout.cosmetics().suppressed_by_policy else {
     abort("unexpected page permissions or selector changes")
   }
-  println("3  News Block -> NoMatch, removed .promo, kept .local")
-  println("   Checkout Allow, hiding disabled by $document")
+  println("3  News PageSession Block -> NoMatch, removed .promo")
+  for row in @adblock.format_cosmetic_explanation(css).split("\n") {
+    println("   \{row}")
+  }
+  println("   Checkout Allow, hiding disabled by $document L6")
 }
 
 ///|

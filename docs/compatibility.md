@@ -20,7 +20,31 @@
 
 **证据与策略。** `Allow` 优先于 `Block`，未命中为 `NoMatch`。同一类取最早原始行号，单独命中的例外也有证据。顶层页面以自身作为第一方来源，子框架的发起页面和 party 可显式指定。合并同一引擎的策略时各字段取最早行。文档导航只匹配自己的目标。其他请求继承页面的文档例外，同时保留直接拦截证据。没有文档例外时，`genericblock` 只跳过没有正向来源域的拦截规则，仍检查直接例外。
 
-**选择器。** `document` 或 `elemhide` 清空结果并设置 `suppressed_by_policy`。`generichide` 只跳过没有正向范围的隐藏规则。例外按去掉首尾空白后的选择器精确抵消，区分大小写和内部空白。每个选择器返回最早生效的隐藏行，按行号升序排列。`compare_cosmetics` 只报告集合变化。应用层负责验证和安全使用返回的选择器。
+**框架会话。** `Engine::session` 创建顶层 `PageSession`。`session.child(page, party~)` 在直接父页上下文中计算子策略并逐项合并。`session.decide(req)`、`session.explain(req)`、`session.cosmetics()` 和 `session.explain_cosmetics()` 与对应的 `*_with_policy` 接口等价。会话保留引擎和策略，加载新规则或导航到新页面后应重新创建。请求的来源和 party 由调用方提供。
+
+**选择器。** `##` 和 `#@#` 按去掉首尾空白后的选择器精确配对，区分大小写和内部空白。正向父域、排除子域和重新包含的孙域按最具体范围判断。`cosmetics` 和 `cosmetics_with_policy` 保持原有 `CosmeticResult` 结构。`compare_cosmetics` 只报告集合变化。应用层负责验证和安全使用返回的选择器。
+
+**例外行。** `explain_cosmetics` 自动求页面策略，`explain_cosmetics_with_policy` 使用传入的策略。返回的 `CosmeticExplanation` 与普通查询共享 `policy` 和 `suppressed_by_policy`，`active` 等于普通查询的 `selectors`，按隐藏行升序排列。`exempted` 每个选择器只保留一条 `CosmeticException`，按最早的 `allow_line` 升序排列，同一行按选择器字典序排列。`format_cosmetic_explanation` 显示两类行号和页面隐藏策略。
+
+下表使用同一份规则，分别检查不同页面。
+
+```text
+##.ad
+shop.test##.ad
+#@#.ad
+@@||shop.test/private$generichide
+@@||news.test^$generichide
+@@||shop.test/pay$document
+@@||shop.test/read$elemhide
+```
+
+| 页面 | `.ad` 的例外证据 | 页面策略 |
+| --- | --- | --- |
+| `https://shop.test/` | `hide L1 -> allow L3` | 两条隐藏规则均适用，取最早行 |
+| `https://shop.test/private` | `hide L2 -> allow L3` | `$generichide` L4 跳过通用隐藏，保留按域隐藏和例外 |
+| `https://news.test/` | `allow L3`，`hide_line: None` | `$generichide` L5 跳过唯一适用的隐藏行，独立例外仍保留 |
+| `https://shop.test/pay` | `active` 与 `exempted` 均为空 | `$document` L6，`suppressed_by_policy: true` |
+| `https://shop.test/read` | `active` 与 `exempted` 均为空 | `$elemhide` L7，`suppressed_by_policy: true` |
 
 **同站判断。** `request` 与 `request_from_url` 采用显式 party。可选 `PublicSuffix` 接口接收小写 DNS 主机。`SuffixTable::parse` 读取每行首个词，忽略注释、空标记、重复项和默认星号，允许一个前导点。最长普通或通配后缀生效，例外优先，无匹配时隐式采用最末标签。相同主机为第一方。不同主机只在两者都有相同可注册域时为第一方，IP 和未知结果按第三方处理。项目不附带 PSL、过滤订阅、联网更新、浏览器拦截或 DOM 渲染功能。
 
@@ -55,7 +79,7 @@
 
 - [eyeo](../tools/abp/verify.mjs) 固定 `@eyeo/webext-ad-filtering-solution@5.0.0` 所附 `adblockpluscore 0.11.1`。109 个合成案例核对过滤器匹配、四个页面标志和选择器集合。适配层使用 `URLRequest`、`Filter.matches`、`CombinedMatcher` 和 `ElemHide`，按库的合并约定计算原始行号与继承。`CombinedMatcher` 把 DOCUMENT 当作仅放行的位，显式文档拦截一例核对单条过滤器的类型谓词。短通用模式的最小长度限制也有差别，本库允许短模式。三层域名的正负覆盖全部一致。
 - [Ghostery 2.20.3](../tools/ghostery/verify.mjs) 比较布尔拦截结果，38 例中 34 例相同。它的未拦截结果无法区分 `Allow` 与 `NoMatch`。下表四例均以正向父域、排除子域、重新包含孙域为条件，差异单独断言。
-- [白盒全扫](../differential_wbtest.mbt) 使用 Xorshift32 种子 `0x20261227`。10,000 组输入各运行原序和 Fisher–Yates 乱序，按各自原始行号逐字段核对 `Evidence`、`PagePolicy` 与 `CosmeticResult`，另有 400 组混合模式反序测试。原序有 2,015 个 Block、5,498 个 Allow、2,487 个 NoMatch，3,290 个同时有两类证据。参照共享解析器、数据结构和正则 VM，独立使用位置动态规划、来源祖先遍历和两遍选择器扫描，不读取索引。
+- [白盒全扫](../differential_wbtest.mbt) 使用 Xorshift32 种子 `0x20261227`。10,000 组输入各运行原序和 Fisher–Yates 乱序，另有 400 组混合模式及其反序。共 20,800 次扫描，每次逐字段核对 `Evidence`、`PagePolicy`、`CosmeticResult` 和 `CosmeticExplanation`，并在 MADB v1 往返后再次核对。原序有 2,015 个 Block、5,498 个 Allow、2,487 个 NoMatch，3,290 个同时有两类证据。参照共享解析器、数据结构和正则 VM，独立使用位置动态规划、来源祖先遍历和两遍选择器扫描，不读取索引。
 
 | Ghostery 用例 | 来源相对位置 | 本库 | Ghostery 拦截 |
 | --- | --- | --- | --- |

@@ -13,13 +13,13 @@
 
 | 核心实测指标 | 结果 |
 | --- | --- |
-| 跨平台测试与覆盖率 | Ubuntu / macOS / Windows × 四后端 **242/242 通过（0 警告）**，核心库 **100% 行覆盖** |
+| 测试与覆盖率 | Windows 本地四后端 Debug 和 Release 各 **251/251 通过（0 警告）**，核心库 **100% 行覆盖**。CI 在 Ubuntu、macOS、Windows 上运行两种模式 |
 | 独立一致性核对 | **20,800 次**固定种子全扫差分 + MADB v1 往返；eyeo core **109/109**；Ghostery 2.20.3 **34 一致 + 4 记录差异** |
 | 真实订阅内存审计 | EasyList（86,492 行，**0 非法行**）& EasyPrivacy（58,047 行）互斥分类 + 30 条真实正则 × 16 样本四后端 480/480 |
 | Native 索引与冷启动 | 同域分散路径 **1,325×**、通用通配规则 **411×**、分域 CSS **210×**；MADB v1 快照加载提速 **1.26×–2.46×** |
 
 - **网络匹配**覆盖子串、星号、分隔符、URL 和主机锚、受限正则、大小写、15 种资源、按序计算的正负类型、第一方与第三方、最具体来源域。
-- **页面与 CSS** 支持 `$document`、`$elemhide`、`$generichide`、`$genericblock`，以及通用和按域限定的 `##` 隐藏与 `#@#` 例外。可向子框架传递页面策略。
+- **页面与 CSS** 支持 `$document`、`$elemhide`、`$generichide`、`$genericblock`，以及通用和按域限定的 `##` 隐藏与 `#@#` 例外。当前源码可用 `PageSession` 传递框架策略，并同时查询隐藏行与例外行。
 - **诊断与重放**保留原始行号。严格编译遇错拒绝整表，订阅导入返回互斥统计和跳过的例外数。可自行传入 party 或加载公共后缀表推导。
 - **索引**按主机和路径前缀缩小候选集。通用普通模式选择最稀有的必现 ASCII 三元组，正则和短模式保留全扫。CSS 按正向来源域建表。
 - **二进制快照**保存已接受的规则和行号。加载时验证 MADB v1 头、校验和与字段，重建索引并重新检查正则。订阅的完整性和诊断需另行保存。
@@ -34,14 +34,17 @@
 1  CDN script NoMatch (first-party), ad script Block (third-party)
    Font with $~image,script Block, with $script,~image NoMatch
 2  banner42.js Allow (regex line 2 overrides block line 1)
-3  News Block -> NoMatch, removed .promo, kept .local
-   Checkout Allow, hiding disabled by $document
+3  News PageSession Block -> NoMatch, removed .promo
+   Generic hiding disabled by $generichide L7
+   Active .local (hide L3)
+   Exempted .account (hide L4 -> allow L5)
+   Checkout Allow, hiding disabled by $document L6
 4  Removed exception, banner Allow -> Block
    8 lines, 2 active, 1 duplicate, 1 unsupported, 1 invalid, 3 metadata/blank
    complete=false, skipped_exceptions=1
 ```
 
-再执行 `moon run cmd/audit`。[审计示例](cmd/audit/main.mbt)逐行指出候选订阅的问题，标出跳过的登录例外，打印快照字节数并检查重载前后的网络证据和 CSS。最后用已部署的规则重放结账流程，定位误拦和选择器变化。
+再执行 `moon run cmd/audit`。[审计示例](cmd/audit/main.mbt)标出候选订阅中跳过的登录例外，检查快照重载前后的网络和 CSS 证据。结账页的 `.promo` 从隐藏集合中消失，可以直接查到候选表的隐藏行 L8 和例外行 L9。
 
 ## 快速上手
 
@@ -98,6 +101,16 @@ test "Quick Start" {
 
 示例只对已知有效的常量使用 `unwrap()`。处理外部输入时应检查 `Err`。导入不完整时先保留上一份有效引擎，尤其要复核丢失的例外。`NoMatch` 表示没有适用的规则，`Allow` 表示有明确的允许证据。
 
+## 排查页面误藏
+
+以下 `PageSession` 和 CSS 解释接口已在当前源码中提供，尚未包含在已发布的 v0.2.0 中。上面的快速上手仍可用于 v0.2.0。
+
+对同一页的多个请求，先用 `let session = engine.session(req.page())` 计算一次策略，再调用 `session.decide(req)` 或 `session.explain(req)`。请求的来源应是当前页。对于 iframe，调用 `session.child(frame, party=ThirdParty)`，按实际上下文传入 `party`。子会话使用直接父页作为来源，逐项继承各层最早的例外行。`Document` 导航独立判断目标 URL。
+
+示例中 `session.cosmetics().selectors` 只含 `.local`。要查 `.account` 为何可见，调用 `session.explain_cosmetics()`。返回的 `CosmeticExplanation.active` 与上述选择器相同，`exempted` 中的 `CosmeticException` 则记录 `hide_line: Some(4)` 和 `allow_line: 5`。`format_cosmetic_explanation` 将它们显示为 `Exempted .account (hide L4 -> allow L5)`。
+
+`$generichide` 跳过通用隐藏规则，仍保留匹配的 `#@#`。没有适用隐藏行时 `hide_line` 为 `None`。`$document` 或 `$elemhide` 禁用整页隐藏时，两组选择器都为空，`suppressed_by_policy` 为 `true`，可从 `policy` 或格式化输出查看具体行号。
+
 ## 公开 API
 
 | 入口 | 返回值与用途 |
@@ -115,9 +128,12 @@ test "Quick Start" {
 | `page`、`Request::page` | 前者验证 URL 并返回 `Result[Page, RequestError]`，后者从请求取得已验证的来源页面 |
 | `page_policy`、`page_policy_with_context` | `PagePolicy`，计算顶层页面或指定来源及 party 的框架策略 |
 | `PagePolicy::none`、`PagePolicy::merge` | 空策略，或逐项合并来自同一引擎的策略，保留最早行号 |
+| `Engine::session`、`PageSession::child` | 绑定引擎、`page` 和 `policy`，为顶层页面或子框架复用有效策略 |
 | `decide`、`decide_with_policy` | `Decision`，自动求来源页面策略或使用显式策略。文档导航独立评估 |
 | `explain`、`explain_with_policy` | `Evidence`，保留 `decision`、`block_line` 和 `allow_line` |
 | `cosmetics`、`cosmetics_with_policy` | `CosmeticResult`，含页面策略、按行号排序的 `CosmeticMatch` 及是否整页禁用隐藏 |
+| `explain_cosmetics`、`explain_cosmetics_with_policy` | 自动求策略或使用显式策略，返回 `CosmeticExplanation`。`active` 按隐藏行升序，`exempted` 按例外行升序，同一例外行按选择器字典序 |
+| `format_cosmetic_explanation` | 输出生效的选择器、隐藏与例外行，以及页面级隐藏策略的行号 |
 | `compare` | `Array[Change]`，按输入顺序返回决策有变化的请求 ID 与前后证据 |
 | `compare_cosmetics` | `Array[CosmeticChange]`，逐页返回新增和移除的选择器，忽略纯行号变化 |
 
@@ -151,15 +167,19 @@ moon fmt --check
 moon check --deny-warn --target all
 moon build
 moon test --deny-warn --target all
+moon test --deny-warn --target all --release
+moon test -p fanren754/moon_adblock --target wasm --enable-coverage
+moon coverage analyze -p fanren754/moon_adblock
 moon run cmd/demo
 moon run cmd/audit
+python tools/verify_readme.py
 moon info
 git diff --exit-code
 test -z "$(git ls-files --others --exclude-standard -- '*.mbti')"
 moon package --list
 ```
 
-本地 wasm、wasm-gc、js、native 分别通过 242/242 个测试，核心库通过 `moon coverage analyze -p fanren754/moon_adblock` 实现 100% 行覆盖（零未覆盖行）。[快速上手测试](readme_test.mbt)执行上述代码，[同步校验脚本](tools/verify_readme.py)核对 README 代码块与测试源码。[固定种子测试](differential_wbtest.mbt)在 20,800 次扫描中逐字段核对网络证据、页面策略、CSS 和快照往返。提交的 [eyeo](abp_test.mbt) 和 [Ghostery](ghostery_test.mbt) 测试只依赖 MoonBit。缓存模块依赖后可离线运行，JS 后端本身需要 Node。
+本地对 wasm、wasm-gc、js、native 分别执行 Debug 和 Release 测试。核心库行覆盖检查应输出 `All source files are fully covered`。[快速上手测试](readme_test.mbt)执行上述代码，[同步校验脚本](tools/verify_readme.py)核对中英文 README 的代码块与测试源码。[固定种子测试](differential_wbtest.mbt)在 20,800 次扫描中逐字段核对网络证据、页面策略、CSS 隐藏与例外行，并检查快照往返。提交的 [eyeo](abp_test.mbt) 和 [Ghostery](ghostery_test.mbt) 测试只依赖 MoonBit。缓存模块依赖后可离线运行，JS 后端本身需要 Node。
 
 ### 重查两个参考实现
 

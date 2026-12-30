@@ -13,7 +13,7 @@ Delete one exception rule and which legitimate scripts break? Add a page-level e
 
 | Verification Highlight | Measured Result |
 | --- | --- |
-| Cross-Platform CI & Coverage | Linux / macOS / Windows × 4 targets (`wasm`, `wasm-gc`, `js`, `native`): **242/242 passing (0 warnings)**, **100% root-library line coverage** |
+| Tests & coverage | On Windows, **251/251 passed** per target in both debug and release with zero warnings and **100% root-library line coverage**. CI runs both modes on Ubuntu, macOS and Windows |
 | Independent Oracles | **20,800** seeded linear full-scan differential checks + MADB v1 round-trips; eyeo `adblockpluscore` **109/109**; Ghostery `2.20.3` **34 aligned + 4 documented diffs** |
 | Real Subscription Audit | EasyList (`86,492` lines, **0 invalid**) & EasyPrivacy (`58,047` lines) mutually exclusive census + 30 real regexes × 16 inputs = **480/480** across all 4 backends |
 | Native Speedups (5-Round Medians) | Same-host paths **1,325×**, generic wildcard/substring trigram index **411×**, domain-indexed CSS **210×**, MADB v1 snapshot load **1.26×–2.46×** faster than text `compile` |
@@ -34,8 +34,8 @@ moon run cmd/demo
 moon run cmd/audit
 ```
 
-- [cmd/demo/main.mbt](cmd/demo/main.mbt) verifies four end-to-end scenarios: PSL party derivation & ordered masks (`$~image,script` vs `$script,~image`), case-sensitive regex exception evidence, page-level `$generichide`/`$genericblock`/`$document` controls with CSS diffs, and rule-change replay + `compile_list` accounting.
-- [cmd/audit/main.mbt](cmd/audit/main.mbt) demonstrates a subscription review workflow: formatted source-line `^` diagnostics, `skipped_exceptions` alert, MADB v1 binary round-trip verification, and network/CSS regression reports.
+- [cmd/demo/main.mbt](cmd/demo/main.mbt) checks party derivation, ordered resource masks, regex exceptions, page policies and replay. The news page shows how `PageSession` traces an exemption back to both rules.
+- [cmd/audit/main.mbt](cmd/audit/main.mbt) flags a skipped login exception and checks network and CSS evidence after reloading a MADB v1 snapshot. The checkout report shows why `.promo` disappeared from the hiding set with `Exempted .promo (hide L8 -> allow L9)`.
 
 ## Quick Start
 
@@ -90,6 +90,16 @@ test "Quick Start" {
 }
 ```
 
+## Trace a hidden element
+
+The session and cosmetic explanation APIs below are available in this checkout. The published v0.2.0 package supports the Quick Start above.
+
+Create `let session = engine.session(req.page())` once per page. Use `session.decide(req)` and `session.explain(req)` for requests from that page. For an iframe, call `session.child(frame, party=ThirdParty)` with the frame's actual party. The child uses the immediate parent as its source and inherits the earliest matching line for each directive. `Document` navigations evaluate their own target URL independently.
+
+In the demo, `session.cosmetics().selectors` contains only `.local`. Call `session.explain_cosmetics()` to see why `.account` stays visible. The returned `CosmeticExplanation` has the same selectors in `active`. Its `exempted` array contains a `CosmeticException` with `hide_line: Some(4)` and `allow_line: 5`. Passing the explanation to `format_cosmetic_explanation` prints `Exempted .account (hide L4 -> allow L5)`.
+
+`$generichide` skips generic hiding rules and keeps matching `#@#` exceptions. An exception without an eligible hiding rule has `hide_line: None`. When `$document` or `$elemhide` disables all hiding, both arrays are empty and `suppressed_by_policy` is `true`. Inspect `policy` or the formatted output for the exact lines.
+
 ## Public API Overview
 
 | Entry Point | Purpose |
@@ -99,8 +109,11 @@ test "Quick Start" {
 | `format_diagnostic` / `format_report` / `format_changes` / `format_cosmetic_changes` | Render UTF-16 caret source excerpts, import audit reports, and network/CSS regression diffs |
 | `request` / `request_from_url` / `request_from_url_with_psl` / `derive_party` | Construct validated requests with explicit `Party` or caller-supplied `PublicSuffix` (`SuffixTable`) |
 | `page` / `Request::page` / `page_policy` / `page_policy_with_context` / `PagePolicy::merge` | Evaluate page-level exceptions on full URLs and compose frame policies explicitly |
+| `Engine::session` / `PageSession::child` | Bind a page and its effective policy to an engine for repeated network and CSS queries |
 | `decide` / `explain` / `decide_with_policy` / `explain_with_policy` | Evaluate network requests with three-state `Decision` (`Allow` / `Block` / `NoMatch`) and earliest line provenance |
 | `cosmetics` / `cosmetics_with_policy` | Query deduplicated active CSS selectors sorted by earliest hiding line |
+| `explain_cosmetics` / `explain_cosmetics_with_policy` | Return a `CosmeticExplanation` using the page's own policy or a supplied policy. Active selectors follow hiding-line order. Exceptions follow allow-line order, with lexical selector order for ties |
+| `format_cosmetic_explanation` | Render the active selectors, hiding and exception lines, and page-level hiding controls |
 | `compare` / `compare_cosmetics` | Replay request or page batches across two engines and emit only real decision or selector changes |
 | `rule_count` / `network_rule_count` / `cosmetic_rule_count` | Constant-time active rule counts after exact deduplication |
 
@@ -128,6 +141,7 @@ moon fmt --check
 moon check --deny-warn --target all
 moon build
 moon test --deny-warn --target all
+moon test --deny-warn --target all --release
 moon test -p fanren754/moon_adblock --target wasm --enable-coverage
 moon coverage analyze -p fanren754/moon_adblock
 moon run cmd/demo
@@ -137,7 +151,7 @@ moon info
 moon package --list
 ```
 
-Manual `workflow_dispatch` runs on GitHub Actions additionally re-verify both locked reference oracles (`tools/ghostery/verify.mjs` and `tools/abp/verify.mjs`). Local EasyList/EasyPrivacy snapshot auditing is reproducible via `python3 tools/verify_lists.py <snapshot_dir>`.
+The [CI matrix](.github/workflows/ci.yml) runs `wasm`, `wasm-gc`, `js` and `native` in both modes on each OS. The [independent scan](differential_wbtest.mbt) compares network evidence, page policy, active selectors and exempted selectors field by field across 20,800 seeded scans and MADB v1 round-trips. Manual `workflow_dispatch` runs additionally re-verify both locked reference oracles (`tools/ghostery/verify.mjs` and `tools/abp/verify.mjs`). Local EasyList/EasyPrivacy snapshot auditing is reproducible via `python3 tools/verify_lists.py <snapshot_dir>`.
 
 ## License
 

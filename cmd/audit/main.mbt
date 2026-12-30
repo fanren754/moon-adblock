@@ -9,6 +9,7 @@ fn main {
   let source = [
       "[Adblock Plus 2.0]", "! Checkout revision", block, "@@||cdn.example.net/login.js$redirect=noop",
       "shop.example.org##.upsell", "shop.example.org##.upsell", "pixel$domain=bad..test",
+      "##.promo", "shop.example.org#@#.promo",
     ]
     .iter()
     .join("\n")
@@ -17,7 +18,7 @@ fn main {
     report.stats.skipped_exceptions == 1 &&
     report.stats.duplicates == 1 &&
     report.stats.invalid == 1 &&
-    @adblock.rule_count(report.engine) == 2 else {
+    @adblock.rule_count(report.engine) == 4 else {
     abort("expected an incomplete candidate with one lost exception")
   }
   println(@adblock.format_report(source, report))
@@ -31,15 +32,21 @@ fn main {
   let page = req.page()
   let bytes = report.engine.to_bytes()
   let restored = @adblock.Engine::from_bytes(bytes).unwrap()
+  let session = restored.session(page)
+  let css = session.explain_cosmetics()
   guard bytes == restored.to_bytes() &&
-    @adblock.explain(report.engine, req) == @adblock.explain(restored, req) &&
-    @adblock.cosmetics(report.engine, page) ==
-    @adblock.cosmetics(restored, page) else {
+    @adblock.explain(report.engine, req) == session.explain(req) &&
+    @adblock.cosmetics(report.engine, page) == session.cosmetics() &&
+    @adblock.explain_cosmetics(report.engine, page) == css &&
+    css.active is [{ selector: ".upsell", line: 5, }] &&
+    css.exempted is [{ selector: ".promo", hide_line: Some(8), allow_line: 9, }] else {
     abort("snapshot replay changed the candidate")
   }
   println(
     "\nMADB v1: \{bytes.length()} bytes. Network and CSS replay verified.",
   )
+  println("Checkout PageSession after reload (## and #@#)")
+  println(@adblock.format_cosmetic_explanation(css))
   let decisions = @adblock.compare(deployed, restored, [req])
   let selectors = @adblock.compare_cosmetics(deployed, restored, [page])
   guard decisions
