@@ -224,6 +224,7 @@ test "valid checksum cannot forge indices, tags, line numbers, masks or index hi
       b"\x01\x06+Js(x)\x00\x01\x01\x00\x01\x00", // mixed-case scriptlet
        b"\x01\x03A.b\x00\x01\x01\x02\x01\x01\x01\x00", // uppercase scope
        b"\x01\x01Z\x01\x01\x00\x01\x01\x00\x00\x00\x00", // insensitive body
+       b"\x01\x02a^\x01\x01\x08\x01\x01\x00\x00\x00\x00", // right-anchored separator
        b"\x03\x05A.B/X\x03a.b\x02/X\x01\x01\x24\x01\x01\x02\x03\x00\x00", // noncanonical hint
     ] {
     expect_snapshot_error(framed(payload), CorruptPayload)

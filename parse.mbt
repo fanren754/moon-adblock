@@ -96,12 +96,7 @@ fn parse_rule(
   if options is Some(tokens) {
     let mut pos = col + target.length() + 1
     for token in tokens.split(",") {
-      if token.has_prefix("redirect=") ||
-        token.has_prefix("redirect-rule=") ||
-        token.has_prefix("csp=") ||
-        token.has_prefix("rewrite=") ||
-        token.has_prefix("removeparam=") ||
-        token == "removeparam" {
+      if is_action_option(token) || token == "removeparam" {
         return Err(fatal(UnsupportedAction, line, pos))
       }
       match token {

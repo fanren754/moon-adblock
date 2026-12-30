@@ -307,6 +307,7 @@ fn SnapshotReader::network_rule(
       _ => Host
     }
     guard !body.is_empty() &&
+      !(right && body.has_suffix("^")) &&
       invalid_plain_unit(body[:], true) is None &&
       (sensitive || is_ascii_lowercase(body)) &&
       matches_index_hints(anchor, body, host, prefix) else {

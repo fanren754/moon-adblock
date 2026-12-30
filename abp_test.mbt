@@ -239,6 +239,64 @@ test "eyeo 0.11.1 trailing-query" {
 }
 
 ///|
+test "eyeo 0.11.1 trailing-caret-pipe" {
+  let req = @moon_adblock.request_from_url(
+    id="trailing-caret-pipe",
+    url="https://cdn.example.net/banner42/x",
+    source_url="https://c.b.a.com/news?view=1",
+    resource=Script,
+    party=ThirdParty,
+  ).unwrap()
+  check_abp("banner42^|", false, req, Block, 1, 0, [0, 0, 0, 0], false, [])
+}
+
+///|
+test "eyeo 0.11.1 host-caret-pipe" {
+  let req = @moon_adblock.request_from_url(
+    id="host-caret-pipe",
+    url="https://cdn.example.net/banner42/x",
+    source_url="https://c.b.a.com/news?view=1",
+    resource=Script,
+    party=ThirdParty,
+  ).unwrap()
+  check_abp(
+    "||example.net/banner42^|",
+    false,
+    req,
+    Block,
+    1,
+    0,
+    [0, 0, 0, 0],
+    false,
+    [],
+  )
+}
+
+///|
+test "eyeo 0.11.1 double-caret-pipe-miss" {
+  let req = @moon_adblock.request_from_url(
+    id="double-caret-pipe-miss",
+    url="https://cdn.example.net/banner42/x",
+    source_url="https://c.b.a.com/news?view=1",
+    resource=Script,
+    party=ThirdParty,
+  ).unwrap()
+  check_abp("banner42^^|", false, req, NoMatch, 0, 0, [0, 0, 0, 0], false, [])
+}
+
+///|
+test "eyeo 0.11.1 double-caret-pipe-end" {
+  let req = @moon_adblock.request_from_url(
+    id="double-caret-pipe-end",
+    url="https://cdn.example.net/banner42/",
+    source_url="https://c.b.a.com/news?view=1",
+    resource=Script,
+    party=ThirdParty,
+  ).unwrap()
+  check_abp("banner42^^|", false, req, Block, 1, 0, [0, 0, 0, 0], false, [])
+}
+
+///|
 test "eyeo 0.11.1 host" {
   let req = @moon_adblock.request_from_url(
     id="host",

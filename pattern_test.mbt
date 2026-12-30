@@ -159,3 +159,73 @@ test "regular expression syntax and complexity are rejected before activation" {
   let d = @moon_adblock.inspect("ok\n  @@/abc(?=def)/")
   assert_true(d is [{ code: UnsupportedRegex, line: 2, column: 9, .. }])
 }
+
+///|
+test "trailing-slash options are never swallowed as bare regexes" {
+  for
+    line in [
+      "@@/ads/$removeparam=/foo/", "@@/ads/$script,removeparam=/a{1,2}/", "@@/ads/$redirect=noop/",
+      "@@/ads/$csp=default-src 'self'; img-src https://a.test/", "/ads/$domain=a.test,csp=https://a.test/",
+    ] {
+    let report = @moon_adblock.compile_list(line)
+    assert_false(report.complete)
+    assert_true(report.diagnostics is [{ code: UnsupportedAction, .. }])
+    assert_eq(
+      report.stats.skipped_exceptions,
+      if line.has_prefix("@@") {
+        1
+      } else {
+        0
+      },
+    )
+    assert_eq(@moon_adblock.rule_count(report.engine), 0)
+  }
+  assert_true(
+    @moon_adblock.inspect("/ads/$script,domain=a.test/")
+    is [{ code: InvalidDomain, .. }],
+  )
+  assert_true(
+    @moon_adblock.inspect("/ads/$unknown=foo/")
+    is [{ code: UnsupportedOption, .. }],
+  )
+  for
+    bare in [
+      "/foo$/", "/ads/$script/", "/ads/$a=b,script/", "/ads/$=b/", "/ads/$bad opt,a=b/",
+    ] {
+    assert_true(@moon_adblock.compile(bare) is Ok(_))
+  }
+}
+
+///|
+test "trailing separator pipe drops redundant end anchor like eyeo" {
+  let req_sub = @moon_adblock.request_from_url(
+    id="sub",
+    url="https://cdn.example.net/foo/bar.js",
+    source_url="https://shop.example.org/",
+    resource=Script,
+    party=ThirdParty,
+  ).unwrap()
+  let req_end = @moon_adblock.request_from_url(
+    id="end",
+    url="https://cdn.example.net/foo/",
+    source_url="https://shop.example.org/",
+    resource=Script,
+    party=ThirdParty,
+  ).unwrap()
+  let req_word = @moon_adblock.request_from_url(
+    id="word",
+    url="https://cdn.example.net/fooa",
+    source_url="https://shop.example.org/",
+    resource=Script,
+    party=ThirdParty,
+  ).unwrap()
+  let single = @moon_adblock.compile("||example.net/foo^|").unwrap()
+  assert_eq(@moon_adblock.decide(single, req_sub), Block)
+  assert_eq(@moon_adblock.decide(single, req_end), Block)
+  assert_eq(@moon_adblock.decide(single, req_word), NoMatch)
+  let restored = @moon_adblock.Engine::from_bytes(single.to_bytes()).unwrap()
+  assert_eq(@moon_adblock.decide(restored, req_sub), Block)
+  let double = @moon_adblock.compile("foo^^|").unwrap()
+  assert_eq(@moon_adblock.decide(double, req_end), Block)
+  assert_eq(@moon_adblock.decide(double, req_sub), NoMatch)
+}

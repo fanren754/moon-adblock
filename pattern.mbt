@@ -12,11 +12,68 @@ priv enum NetworkPattern {
 }
 
 ///|
-/// A dollar inside a regex body can be an end assertion. Only the closing
-/// slash followed by a dollar introduces options on these rules.
+fn is_option_name(name : StringView) -> Bool {
+  !name.is_empty() &&
+  name
+  .iter()
+  .all(c => {
+    c.is_ascii_alphabetic() ||
+    c.is_ascii_digit() ||
+    c == '-' ||
+    c == '_' ||
+    c == '~'
+  })
+}
+
+///|
+fn is_action_option(token : StringView) -> Bool {
+  token.has_prefix("redirect=") ||
+  token.has_prefix("redirect-rule=") ||
+  token.has_prefix("csp=") ||
+  token.has_prefix("rewrite=") ||
+  token.has_prefix("removeparam=")
+}
+
+///|
+/// A rule framed by slashes can still carry trailing `$options` whose value
+/// ends in `/` (such as `$removeparam=/foo/` or `$csp=.../`). Split when all
+/// preceding tokens are option-shaped and the tail is a value or action option.
+fn has_trailing_value_option(options : StringView) -> Bool {
+  let mut last = options
+  let mut has_prev = false
+  for part in options.split(",") {
+    if has_prev {
+      let name = match last.split_once("=") {
+        Some((n, _)) => n
+        None => last
+      }
+      if !is_option_name(name) {
+        return false
+      }
+    }
+    if is_action_option(part) {
+      return true
+    }
+    last = part
+    has_prev = true
+  }
+  match last.split_once("=") {
+    Some((name, _)) => is_option_name(name)
+    None => false
+  }
+}
+
+///|
+/// A dollar inside a regex body can be an end assertion. Only a dollar
+/// introducing real options splits a slash-framed rule.
 fn split_pattern(text : StringView) -> (StringView, StringView?) {
   if text.has_prefix("/") && text.length() > 1 {
     if text.has_suffix("/") {
+      for i = text.length() - 1; i > 0; i = i - 1 {
+        if text[i] == '$' && has_trailing_value_option(text[i + 1:]) {
+          return (text[:i], Some(text[i + 1:]))
+        }
+      }
       return (text, None)
     }
     if text.rev_find("/$") is Some(i) && i > 0 && !text[i + 2:].has_prefix("/") {
@@ -53,9 +110,11 @@ fn compile_pattern(
   } else {
     (Anywhere, 0)
   }
-  let right = raw.length() > offset && raw.has_suffix("|")
-  let end = if right { raw.length() - 1 } else { raw.length() }
+  let has_pipe = raw.length() > offset && raw.has_suffix("|")
+  let end = if has_pipe { raw.length() - 1 } else { raw.length() }
   let body = raw[offset:end]
+  // ABP drops a redundant end anchor immediately following a separator placeholder.
+  let right = has_pipe && !body.has_suffix("^")
   if body.is_empty() {
     return Err(fatal(UnsupportedRule, line, column))
   }
