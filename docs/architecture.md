@@ -1,4 +1,4 @@
-# v0.2 引擎架构
+# v0.2.2 引擎架构
 
 同一份规则可以从订阅文本编译，也可以从 MADB v1 快照恢复。两条路径都把带原始行号的规则交给 `build_engine`。索引只决定检查哪些候选，最终证据由完整匹配和行号归并决定。
 
@@ -59,11 +59,15 @@ flowchart LR
   posting --> test
   fallback --> test
   test --> reduce["各类证据取最早行，例外优先"]
-  page["页面主机"] --> generic["通用 CSS 桶，含纯负范围"]
-  page --> positive["沿主机后缀访问正向域桶"]
-  generic --> active["核对最具体范围和页面策略"]
+  policy["页面策略允许通用隐藏"] --> generic["预先去重的无条件隐藏行"]
+  policy --> negative["仅含排除域的隐藏规则"]
+  page["页面主机"] --> positive["沿主机后缀访问正向域桶"]
+  page --> allow["通用例外"]
+  negative --> active["按最具体域筛选，隐藏行和例外行分别取最早值"]
   positive --> active
-  active --> css["分别保留最早的隐藏行和例外行"]
+  allow --> active
+  active --> css["抵消例外，按隐藏行归并"]
+  generic --> css
 ```
 
 三层网络候选取并集。某一层命中后还要检查其余层，那里可能有更早的证据或允许规则。页面例外索引使用同一算法，只收录带页面位的网络例外。
@@ -71,15 +75,16 @@ flowchart LR
 1. **主机桶和路径组**。只有 `||` 后的字面主机可验证，且紧接 `^`、`/` 或 `:` 时，才能把它用作必需的主机后缀。部分数值后缀、通配主机和没有边界的模式交给后两层。只有从 `/` 开始到首个 `*` 或 `^` 之前的字面路径可用于剪枝，其余情况用空前缀。大桶按前缀字典序分组，相同前缀的规则占一个半开区间。若某个前缀匹配查询路径，则它也覆盖不大于该路径的最大桶内前缀，因为同一前缀覆盖的字符串连续。二分找到该项后沿父链检查所有祖先，排除不匹配的前驱即可。
 2. **最稀有的必现三元组**。从普通模式的小写副本中按 `*`、`^` 切分连续字面段。每个段都必须出现在命中的 URL 中，区分大小写的命中做同样折叠后也成立。用 `(a << 16) | (b << 8) | c` 把三个 ASCII 单元打包为整数。第一遍统计含该键的规则数，第二遍每条规则只选频率最低的键，同频取整数最小者。查找时遍历整个小写 URL，不跨变量边界推断必现内容。
 3. **兜底**。所有正则和缺少三元组的普通模式始终参与。最终谓词检查原始大小写、端口、锚点、分隔符及请求上下文。最坏情况下仍需全扫。
-4. **CSS 域索引**。有正向域的规则至少命中其中一个正向后缀才可能生效。没有正向域的规则进入通用桶。候选仍要按最长匹配域处理排除和重新包含。每个选择器的隐藏行和例外行分别取最小值，结果与访问桶的顺序和次数无关。
+4. **CSS 域索引**。`CosmeticIndex::build` 把带正向域的规则放入 `by_domain` 对应的后缀桶。查询仍按最长匹配域处理排除和重新包含。没有正向域的规则按用途分成无条件隐藏、仅含排除域的隐藏和通用例外三组。
 
 ## CSS 选择器与例外证据
 
 `cosmetics_with_policy` 与 `explain_cosmetics_with_policy` 共用 `query_cosmetics`。`cosmetics` 和 `explain_cosmetics` 先自动计算页面策略。若 `$document` 或 `$elemhide` 命中，查询直接返回空集合和 `suppressed_by_policy: true`，保留策略里的具体行号。否则按以下顺序归并。
 
-1. 按页面主机和最具体域名筛选候选。`$generichide` 只跳过通用 `##`，包括仅含排除域的隐藏规则。所有匹配的 `#@#` 仍参与查询。
-2. 用选择器原文作为键，分别记录最早的 `##` 与 `#@#` 行。遍历例外时从隐藏表取出并移除同名项。解释查询将它记录为 `CosmeticException`，包含 `selector`、可空的 `hide_line` 和必有的 `allow_line`。独立例外也会保留。
-3. 隐藏表的剩余项按行号升序构成 `CosmeticResult.selectors`，也就是 `CosmeticExplanation.active`。只有解释查询才构造 `exempted` 数组，按 `allow_line` 升序排列，同一行按选择器字典序排列。
+1. 编译文本和重载快照时，`unconditional_hide` 按行号保存每个无条件通用选择器的首次出现，`unconditional_hide_lines` 提供选择器到行号的查找。`##.ad` 和 `## .ad` 解析出的选择器相同，查询保留较早一行。
+2. `$generichide` 以 O(1) 跳过 `unconditional_hide` 和 `generic_scoped_hide` 两组隐藏规则。查询仍检查 `generic_allow` 中的 `#@#` 和命中的域桶，按最具体域名筛选候选，分别保留每个选择器最早的隐藏和例外行。
+3. 例外抵消同名隐藏。解释查询取适用的无条件行与范围限定行中较早的一行作为 `hide_line`，独立例外的 `hide_line` 为 `None`。仅解释查询构造 `exempted`，先按 `allow_line` 升序，再按选择器字典序排列。
+4. 范围限定的隐藏行更早时，用哈希集合标记要跳过的同名无条件项。只对剩余的范围限定结果排序，再与无条件数组按行号线性归并，得到 `CosmeticResult.selectors` 和 `CosmeticExplanation.active`。若只需返回无条件数组，直接复制一份，调用方修改结果不会影响引擎。
 
 `format_cosmetic_explanation` 先列页面隐藏策略及对应行，再输出仍生效的选择器和例外。`Exempted .account (hide L4 -> allow L5)` 表示第 5 行抵消第 4 行。省略 `hide` 表示在当前策略下没有匹配的隐藏行。MADB v1 已保存每条 CSS 规则的种类和行号，恢复后使用同一套查询逻辑，线格式不变。
 
@@ -101,6 +106,14 @@ flowchart LR
 | `genericblock` | 无文档例外时，跳过无正向来源域的拦截规则，直接例外仍生效 | 无 |
 
 `Document` 导航只评估自己的目标，不继承来源页的放行。普通请求按 `Allow`、`Block`、`NoMatch` 的优先级归并。`compare` 只报告决策变化，`compare_cosmetics` 只报告选择器集合变化，均保留调用方输入顺序。
+
+## 浏览器交互演练场
+
+`web/` 使用本地 MoonBit ES 模块，提供 5 套预设。`evaluate_playground` 保留原有八字段输入。省略 `iframe_url` 或留空时使用顶层会话。填写后，`iframe_party_mode` 决定子框架相对父页面的关系，`party_mode` 决定目标请求相对子框架的关系。两者都可使用同一份 PSL 自动推导。
+
+“跨框架策略继承”预设分别展示父页、子框架自身和合并后的策略。两版规则的网络与 CSS 差异来自各自的子会话，MADB 重载也重建同一条会话链。点击证据行号可定位到对应编辑器。分享链接把输入和模式以 UTF-8 和 base64url 编码到 `#s=…` 片段，解码失败时加载首个预设。
+
+不超过 65,536 字节的快照附带 `bytes_hex`。下载使用原始字节，篡改测试分别翻转载荷或魔数中的一位，将副本交给 `inspect_snapshot_hex` 和 `Engine::from_bytes`，显示 `ChecksumMismatch` 或 `InvalidMagic`。更大的快照仍执行往返校验。
 
 ## MADB v1 线格式
 
@@ -154,7 +167,7 @@ flowchart LR
 | `page.mbt`、`cosmetic.mbt` | 页面策略、`PageSession`、CSS 解析、域索引、选择器与例外证据、集合比较 |
 | `snapshot.mbt`、`replay.mbt`、`format.mbt` | 快照读写、网络重放、诊断和变化报告 |
 | `cmd/demo/main.mbt`、`cmd/audit/main.mbt` | 四个匹配场景、候选订阅审计 |
-| `cmd/web/main.mbt`、`cmd/web/web_test.mbt`、`web/` | 浏览器 ES 模块桥接（`evaluate_playground` / `version`）与零后端交互演练场（`web/` 经 `.moonignore` 排除于发包之外） |
+| `cmd/web/main.mbt`、`cmd/web/web_test.mbt`、`web/` | 浏览器 ES 模块桥接（`evaluate_playground` / `inspect_snapshot_hex` / `version`）与零后端交互演练场（`web/` 经 `.moonignore` 排除于发包之外） |
 | `readme_test.mbt`、`tools/verify_readme.py` | 在四后端编译执行快速上手测试，并在 CI 中核对 README 代码块与测试源码逐字一致 |
 | `api_test.mbt`、`moon_adblock_test.mbt`、`boundaries_test.mbt` | 公开类型与输出、端到端行为、输入边界 |
 | `list_test.mbt`、`resource_test.mbt`、`pattern_test.mbt` | 导入统计、按序类型运算、模式与正则 |

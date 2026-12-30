@@ -2,6 +2,16 @@
 
 All notable changes to `fanren754/moon_adblock` are documented in this file.
 
+## [0.2.2] - 2026-12-30
+
+### Changed
+- Pre-indexed unconditional generic CSS selectors by earliest hiding line. Queries merge them with scoped matches in line order and return an independent array. `$generichide` skips both generic hide lists in O(1) while preserving matching `#@#` exceptions and domain-specific hides. MADB v1 stays wire-compatible.
+- The Browser Playground now has 5 presets. **Iframe inheritance** traces parent, child and merged policies across both rule revisions and the restored snapshot. Existing eight-field inputs still select the top-level page.
+
+### Added
+- Clickable evidence lines, shareable URL fragments and original `.madb` downloads. For snapshots up to 64 KiB, the playground can flip a payload or header bit and display the result from the new `inspect_snapshot_hex` export.
+- Added a 10,000-rule CSS benchmark with 120 pages, half using `$generichide`. Both paths are checked against the independent linear matcher before timing.
+
 ## [0.2.1] - 2026-12-30
 
 ### Added

@@ -25,9 +25,8 @@ This guide helps AI coding agents and developers integrate or maintain `fanren75
    - Use `compile(text)` for curated/internal rule sets where any unsupported or invalid line must fail closed.
    - Use `compile_list(text)` for external ABP subscriptions (e.g., EasyList). **Always inspect `report.complete` and `report.stats.skipped_exceptions` before activating `report.engine`**—skipped `@@` or `#@#` exceptions can cause overblocking.
 4. **Reuse page policy across subrequests**
-   - In this checkout, `let session = engine.session(req.page())` creates a `PageSession` with public `page` and `policy`. Call `session.decide(req)`, `session.explain(req)`, `session.cosmetics()` or `session.explain_cosmetics()`. Supply requests from the session's page. Start a new session when the page or engine changes.
+   - Use `let session = engine.session(req.page())` to create a `PageSession` with public `page` and `policy`, then call `session.decide(req)`, `session.explain(req)`, `session.cosmetics()` or `session.explain_cosmetics()`. Supply requests from the session's page, and start a new session when the page or engine changes.
    - For iframes, `session.child(child_page, party~)` uses the immediate parent as the source and merges each directive's earliest line. The explicit equivalent is `page_policy_with_context(engine, child_page, source=parent_page, party~)` followed by `parent_policy.merge(child_policy)`.
-   - The published v0.2.0 supports `let policy = page_policy(engine, page)` with `explain_with_policy`, `decide_with_policy` and `cosmetics_with_policy`. The session and cosmetic explanation APIs require the updated source.
    - `ResourceType::Document` navigations always evaluate against their own target URL and ignore inherited page policies.
 5. **First-party vs. third-party (`Party`)**:
    - Pass `party` explicitly to `request` / `request_from_url`, or load caller-provided PSL rules into `SuffixTable::parse(psl_text)` (or implement `pub(open) trait PublicSuffix`) and use `request_from_url_with_psl` / `derive_party`. No PSL data is bundled.

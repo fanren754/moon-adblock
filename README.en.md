@@ -3,21 +3,21 @@
 [简体中文](README.md) | **English**
 
 [![MoonBit CI](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml/badge.svg)](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml)
-[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-0.2.1-blue)](https://mooncakes.io/docs/fanren754/moon_adblock)
+[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-0.2.2-blue)](https://mooncakes.io/docs/fanren754/moon_adblock)
 [![Playground](https://img.shields.io/badge/playground-browser%20studio-orange)](https://fanren754.github.io/moon-adblock/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![Targets](https://img.shields.io/badge/targets-wasm%20%7C%20wasm--gc%20%7C%20js%20%7C%20native-purple)](.github/workflows/ci.yml)
 
 Delete one exception rule and which legitimate scripts break? Add a page-level exemption and which CSS selectors disappear? `moon-adblock` evaluates the same batch of requests and pages against two filter lists, returning every decision or selector change with its original 1-based line numbers.
 
-`fanren754/moon_adblock` v0.2.1 is available via `moon add fanren754/moon_adblock` ([API docs on mooncakes.io](https://mooncakes.io/docs/fanren754/moon_adblock), [Browser Playground](https://fanren754.github.io/moon-adblock/)). It is implemented in pure MoonBit (zero FFI, no network I/O) with only the MoonBit standard library and [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp).
+`fanren754/moon_adblock` v0.2.2 runs entirely in MoonBit with zero FFI and no network I/O. Its only dependencies are the standard library and [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp). Install the published package with `moon add fanren754/moon_adblock` or browse the [API docs on mooncakes.io](https://mooncakes.io/docs/fanren754/moon_adblock).
 
 | Verification Highlight | Measured Result |
 | --- | --- |
-| Tests & coverage | **260/260 passed** per target in both debug and release with zero warnings and **100% root-library line coverage**. CI runs both modes plus browser module smoke tests on Ubuntu, macOS and Windows |
+| Tests & coverage | **270/270 passed** per target in both debug and release with zero warnings and **100% root-library line coverage**. CI runs both modes plus browser module smoke tests on Ubuntu, macOS and Windows |
 | Independent Oracles | **20,800** seeded linear full-scan differential checks + MADB v1 round-trips; eyeo `adblockpluscore` **109/109**; Ghostery `2.20.3` **34 aligned + 4 documented diffs** |
-| Real Subscription Audit | EasyList (`86,492` lines, **0 invalid**) & EasyPrivacy (`58,047` lines) mutually exclusive census + 30 real regexes × 16 inputs = **480/480** across all 4 backends |
-| Native Speedups (5-Round Medians) | Same-host paths **1,325×**, generic wildcard/substring trigram index **411×**, domain-indexed CSS **210×**, MADB v1 snapshot load **1.26×–2.46×** faster than text `compile` |
+| Real Subscription Audit | EasyList (`86,492` lines, **0 invalid**, 120-pair query **18.66 ms**, **25.9×** faster than v0.2.1) & EasyPrivacy (`58,047` lines) + 30 real regexes × 16 inputs = **480/480** across all 4 backends |
+| Native Speedups (5-Round Medians) | Same-host paths **1,325×**, generic wildcard/substring trigram index **405×**, domain-indexed CSS **183×**, generic CSS & `$generichide` **47×**, MADB v1 snapshot load **1.29×–2.34×** faster than text `compile` |
 
 - **Static Network Matching**: substrings, wildcards `*`, arbitrary separators `^`, start/end anchors `|`, domain anchors `||`, bounded regexes `/.../` with static safety budgets, `match-case`, all 15 ABP resource types with left-to-right positive/negated bitmasks, `third-party`/`~third-party`, and most-specific-domain-wins `domain=`.
 - **Page Policies & Basic CSS Hiding**: `$document`, `$elemhide`, `$generichide`, `$genericblock` evaluated against full page URLs with explicit cross-frame `PagePolicy::merge`, plus generic and domain-scoped `##` hiding and `#@#` exceptions.
@@ -28,7 +28,11 @@ Delete one exception rule and which legitimate scripts break? Add a page-level e
 
 ## Interactive Browser Playground
 
-A zero-backend browser studio (`web/`) powered directly by the compiled MoonBit engine ([cmd/web/main.mbt](cmd/web/main.mbt) → `web/engine.js`, zero external CDNs, excluded from published `mooncakes.io` tarballs via [.moonignore](.moonignore)). Includes 4 realistic presets, live Old vs. New rule diffing, 15 ABP resource types, PSL party resolution, CSS `#@#` hiding/exception provenance, UTF-16 `^` diagnostics, and a live MADB v1 binary snapshot round-trip inspector.
+Explore 5 presets and 15 resource types, resolve party with a PSL, and compare network decisions, CSS selectors and source diagnostics across two lists. The playground runs the MoonBit engine compiled from [cmd/web](cmd/web/main.mbt) into `web/engine.js` without a backend or external CDN. [.moonignore](.moonignore) excludes the web assets from the package.
+
+- In **Iframe inheritance**, follow the parent, child and merged policies. The parent's `$genericblock` changes the script from `Block` to `NoMatch`. The child's `$generichide` removes `.ad-slot` and preserves the `#@#` evidence for `.frame-note`. Click a line number to select the original rule in the corresponding editor.
+- The MADB v1 round trip replays the same session chain. For snapshots up to 64 KiB, download the original `.madb` or simulate damage to the payload and magic bytes to see the errors from `Engine::from_bytes`.
+- **Share** encodes all inputs, including the rules, URLs, PSL and compilation mode, in the `#s=…` URL fragment. Anyone with the link can read them.
 
 - Live page (built and deployed by [.github/workflows/pages.yml](.github/workflows/pages.yml)): https://fanren754.github.io/moon-adblock/
 - Local rebuild and preview:
@@ -106,7 +110,7 @@ test "Quick Start" {
 
 ## Trace a hidden element
 
-The session and cosmetic explanation APIs below are available in this checkout. The published v0.2.0 package supports the Quick Start above.
+v0.2.2 includes `PageSession` and the cosmetic explanation APIs. The engine pre-indexes the earliest unconditional generic `##` line for each selector and merges that ordered list with sorted scoped matches in a linear pass. `$generichide` skips the unconditional and exclusion-only hide lists in O(1). The query still checks domain rules and exceptions.
 
 Create `let session = engine.session(req.page())` once per page. Use `session.decide(req)` and `session.explain(req)` for requests from that page. For an iframe, call `session.child(frame, party=ThirdParty)` with the frame's actual party. The child uses the immediate parent as its source and inherits the earliest matching line for each directive. `Document` navigations evaluate their own target URL independently.
 
@@ -139,14 +143,15 @@ Measured on Windows 11 x64 (AMD Ryzen 9 8940HX), MoonBit Native release (`120` p
 
 | Synthetic Ruleset | Linear Scan | Indexed | Speedup |
 | --- | ---: | ---: | ---: |
-| 1,000 dispersed hosts | 586.18 | 64.28 | 9.12× |
-| 10,000 dispersed hosts | 13,300 | 75.69 | 175.72× |
-| 10,000 same-host dispersed paths | 112,570 | 84.93 | 1,325.44× |
-| 1,000 generic wildcards/substrings | 10,080 | 102.08 | 98.75× |
-| 10,000 generic wildcards/substrings | 112,980 | 274.47 | 411.63× |
-| 10,000 domain-scoped CSS rules | 16,850 | 80.08 | 210.41× |
+| 1,000 dispersed hosts | 608.68 | 67.16 | 9.06× |
+| 10,000 dispersed hosts | 13,420 | 78.23 | 171.55× |
+| 10,000 same-host dispersed paths | 122,950 | 92.75 | 1,325.61× |
+| 1,000 generic wildcards/substrings | 10,270 | 103.12 | 99.59× |
+| 10,000 generic wildcards/substrings | 124,330 | 306.45 | 405.71× |
+| 10,000 domain-scoped CSS rules | 20,380 | 111.08 | 183.47× |
+| 10,000 generic CSS & `$generichide` | 46,570 | 985.23 | 47.27× |
 
-In-memory MADB v1 cold starts vs text `compile` (10,000 rules, all 5 rounds faster than `compile`): dispersed hosts `29.26 ms → 11.89 ms` (**2.46×**, `612,362` bytes), CSS `15.60 ms → 8.91 ms` (**1.75×**, `346,390` bytes), generic `11.08 ms → 8.82 ms` (**1.26×**, `197,543` bytes). See [docs/benchmarks.md](docs/benchmarks.md) for raw per-round data and reproduction steps.
+In-memory MADB v1 cold starts vs text `compile` (10,000 rules, 5-round medians): dispersed hosts `31.44 ms → 13.46 ms` (**2.34×**, `612,362` bytes), CSS `17.23 ms → 9.98 ms` (**1.73×**, `346,390` bytes), generic `11.92 ms → 9.27 ms` (**1.29×**, `197,543` bytes). On real 86,492-line EasyList, 120-pair page queries (`1,635,840` selectors) dropped from `483.285 ms` to **`18.656 ms`** (**25.9×** faster). See [docs/benchmarks.md](docs/benchmarks.md) for raw per-round data and reproduction steps.
 
 ## Verification
 
