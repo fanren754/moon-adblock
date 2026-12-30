@@ -5,31 +5,36 @@ from pathlib import Path
 import sys
 
 
-def main() -> int:
-    root = Path(__file__).resolve().parent.parent
-    readme = (root / "README.md").read_text(encoding="utf-8").replace("\r\n", "\n")
-    test = (root / "readme_test.mbt").read_text(encoding="utf-8").replace("\r\n", "\n")
-
-    marker = "## 快速上手\n"
-    if marker not in readme:
-        sys.stderr.write("missing '## 快速上手' section in README.md\n")
-        return 1
-    section = readme.split(marker, 1)[1]
+def check_doc(path: Path, marker: str, expected: str) -> bool:
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    if marker not in text:
+        sys.stderr.write(f"missing {marker.strip()!r} section in {path.name}\n")
+        return False
+    section = text.split(marker, 1)[1]
     fence_start = "```moonbit\n"
     if fence_start not in section:
-        sys.stderr.write("missing ```moonbit code fence in README.md\n")
-        return 1
+        sys.stderr.write(f"missing ```moonbit code fence in {path.name}\n")
+        return False
     block = section.split(fence_start, 1)[1]
     fence_end = "\n```"
     if fence_end not in block:
-        sys.stderr.write("unterminated ```moonbit code fence in README.md\n")
-        return 1
+        sys.stderr.write(f"unterminated ```moonbit code fence in {path.name}\n")
+        return False
     snippet = block.split(fence_end, 1)[0]
+    if snippet != expected:
+        sys.stderr.write(f"{path.name} Quick Start block differs from readme_test.mbt\n")
+        return False
+    return True
 
-    if snippet != test.rstrip():
-        sys.stderr.write("README.md Quick Start block differs from readme_test.mbt\n")
+
+def main() -> int:
+    root = Path(__file__).resolve().parent.parent
+    expected = (root / "readme_test.mbt").read_text(encoding="utf-8").replace("\r\n", "\n").rstrip()
+    ok_zh = check_doc(root / "README.md", "## 快速上手\n", expected)
+    ok_en = check_doc(root / "README.en.md", "## Quick Start\n", expected)
+    if not (ok_zh and ok_en):
         return 1
-    print("README.md Quick Start matches readme_test.mbt.")
+    print("README.md and README.en.md Quick Start blocks match readme_test.mbt.")
     return 0
 
 

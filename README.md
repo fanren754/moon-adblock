@@ -1,8 +1,22 @@
 # moon-adblock
 
+**简体中文** | [English](README.en.md)
+
+[![MoonBit CI](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml/badge.svg)](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml)
+[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-0.2.0-blue)](https://mooncakes.io/docs/fanren754/moon_adblock)
+[![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
+[![Targets](https://img.shields.io/badge/targets-wasm%20%7C%20wasm--gc%20%7C%20js%20%7C%20native-purple)](.github/workflows/ci.yml)
+
 删掉一条例外，哪些脚本会被误拦？给页面增加豁免，哪些选择器会消失？`moon-adblock` 把同一批请求和页面交给两份规则表，返回发生变化的决策、选择器和对应行号。
 
-`fanren754/moon_adblock` v0.2.0，可通过 `moon add fanren754/moon_adblock` 安装（文档页见 [mooncakes.io](https://mooncakes.io/docs/fanren754/moon_adblock)）。运行依赖为 MoonBit 标准库和 [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp)。规则和请求由调用方提供，库本身不联网。
+`fanren754/moon_adblock` v0.2.0，可通过 `moon add fanren754/moon_adblock` 安装（文档页见 [mooncakes.io](https://mooncakes.io/docs/fanren754/moon_adblock)）。运行依赖仅含 MoonBit 标准库和 [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp)，纯 MoonBit 零 FFI，规则与请求均由调用方提供，库本身不联网。
+
+| 核心实测指标 | 结果 |
+| --- | --- |
+| 跨平台测试与覆盖率 | Ubuntu / macOS / Windows × 四后端 **242/242 通过（0 警告）**，核心库 **100% 行覆盖** |
+| 独立一致性核对 | **20,800 次**固定种子全扫差分 + MADB v1 往返；eyeo core **109/109**；Ghostery 2.20.3 **34 一致 + 4 记录差异** |
+| 真实订阅内存审计 | EasyList（86,492 行，**0 非法行**）& EasyPrivacy（58,047 行）互斥分类 + 30 条真实正则 × 16 样本四后端 480/480 |
+| Native 索引与冷启动 | 同域分散路径 **1,325×**、通用通配规则 **411×**、分域 CSS **210×**；MADB v1 快照加载提速 **1.26×–2.46×** |
 
 - **网络匹配**覆盖子串、星号、分隔符、URL 和主机锚、受限正则、大小写、15 种资源、按序计算的正负类型、第一方与第三方、最具体来源域。
 - **页面与 CSS** 支持 `$document`、`$elemhide`、`$generichide`、`$genericblock`，以及通用和按域限定的 `##` 隐藏与 `#@#` 例外。可向子框架传递页面策略。
@@ -10,7 +24,7 @@
 - **索引**按主机和路径前缀缩小候选集。通用普通模式选择最稀有的必现 ASCII 三元组，正则和短模式保留全扫。CSS 按正向来源域建表。
 - **二进制快照**保存已接受的规则和行号。加载时验证 MADB v1 头、校验和与字段，重建索引并重新检查正则。订阅的完整性和诊断需另行保存。
 
-[架构与快照格式](docs/architecture.md) · [兼容性与整表审计](docs/compatibility.md) · [Native 五轮基准](docs/benchmarks.md) · [公开接口](pkg.generated.mbti) · [演示源码](cmd/demo/main.mbt)
+[架构与快照格式](docs/architecture.md) · [兼容性与整表审计](docs/compatibility.md) · [Native 五轮基准](docs/benchmarks.md) · [公开接口](pkg.generated.mbti) · [变更日志](CHANGELOG.md) · [Agent 接入指南](AGENTS.md) · [演示源码](cmd/demo/main.mbt)
 
 ## 先跑一次
 

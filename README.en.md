@@ -1,0 +1,144 @@
+# moon-adblock
+
+[简体中文](README.md) | **English**
+
+[![MoonBit CI](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml/badge.svg)](https://github.com/fanren754/moon-adblock/actions/workflows/ci.yml)
+[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-0.2.0-blue)](https://mooncakes.io/docs/fanren754/moon_adblock)
+[![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
+[![Targets](https://img.shields.io/badge/targets-wasm%20%7C%20wasm--gc%20%7C%20js%20%7C%20native-purple)](.github/workflows/ci.yml)
+
+Delete one exception rule and which legitimate scripts break? Add a page-level exemption and which CSS selectors disappear? `moon-adblock` evaluates the same batch of requests and pages against two filter lists, returning every decision or selector change with its original 1-based line numbers.
+
+`fanren754/moon_adblock` v0.2.0 is available via `moon add fanren754/moon_adblock` ([API docs on mooncakes.io](https://mooncakes.io/docs/fanren754/moon_adblock)). It is implemented in pure MoonBit (zero FFI, no network I/O) with only the MoonBit standard library and [moonbitlang/regexp 0.3.7](https://mooncakes.io/docs/moonbitlang/regexp).
+
+| Verification Highlight | Measured Result |
+| --- | --- |
+| Cross-Platform CI & Coverage | Linux / macOS / Windows × 4 targets (`wasm`, `wasm-gc`, `js`, `native`): **242/242 passing (0 warnings)**, **100% root-library line coverage** |
+| Independent Oracles | **20,800** seeded linear full-scan differential checks + MADB v1 round-trips; eyeo `adblockpluscore` **109/109**; Ghostery `2.20.3` **34 aligned + 4 documented diffs** |
+| Real Subscription Audit | EasyList (`86,492` lines, **0 invalid**) & EasyPrivacy (`58,047` lines) mutually exclusive census + 30 real regexes × 16 inputs = **480/480** across all 4 backends |
+| Native Speedups (5-Round Medians) | Same-host paths **1,325×**, generic wildcard/substring trigram index **411×**, domain-indexed CSS **210×**, MADB v1 snapshot load **1.26×–2.46×** faster than text `compile` |
+
+- **Static Network Matching**: substrings, wildcards `*`, arbitrary separators `^`, start/end anchors `|`, domain anchors `||`, bounded regexes `/.../` with static safety budgets, `match-case`, all 15 ABP resource types with left-to-right positive/negated bitmasks, `third-party`/`~third-party`, and most-specific-domain-wins `domain=`.
+- **Page Policies & Basic CSS Hiding**: `$document`, `$elemhide`, `$generichide`, `$genericblock` evaluated against full page URLs with explicit cross-frame `PagePolicy::merge`, plus generic and domain-scoped `##` hiding and `#@#` exceptions.
+- **Explicit Diagnostics & Replay**: strict all-or-nothing `compile`, explicit partial `compile_list` with mutually exclusive `ListStats` and `skipped_exceptions`, UTF-16 caret source formatters (`format_diagnostic`, `format_report`, `format_changes`, `format_cosmetic_changes`), and injectable `PublicSuffix` / caller-loaded `SuffixTable`.
+- **Sound 3-Tier Index & MADB v1 Snapshots**: host suffix buckets + 32-rule path-prefix binary search + zero-allocation packed-int rarest mandatory trigram inverted index + fallback bucket, plus deterministic checksummed binary snapshots (`Engine::to_bytes` / `Engine::from_bytes`) with zero-allocation validation on load.
+
+[Architecture & Wire Format (ZH)](docs/architecture.md) · [Compatibility & Census (ZH)](docs/compatibility.md) · [Native 5-Round Benchmarks (ZH)](docs/benchmarks.md) · [Public Interface](pkg.generated.mbti) · [Changelog](CHANGELOG.md) · [Agent Guide](AGENTS.md)
+
+## Try the Offline Showcases
+
+Run from the repository root:
+
+```sh
+moon run cmd/demo
+moon run cmd/audit
+```
+
+- [cmd/demo/main.mbt](cmd/demo/main.mbt) verifies four end-to-end scenarios: PSL party derivation & ordered masks (`$~image,script` vs `$script,~image`), case-sensitive regex exception evidence, page-level `$generichide`/`$genericblock`/`$document` controls with CSS diffs, and rule-change replay + `compile_list` accounting.
+- [cmd/audit/main.mbt](cmd/audit/main.mbt) demonstrates a subscription review workflow: formatted source-line `^` diagnostics, `skipped_exceptions` alert, MADB v1 binary round-trip verification, and network/CSS regression reports.
+
+## Quick Start
+
+Install the package with `moon add fanren754/moon_adblock` and import `"fanren754/moon_adblock"` in your `moon.pkg` (use `import { "fanren754/moon_adblock", } for "test"` when calling it only from `*_test.mbt` files):
+
+```moonbit
+///|
+test "Quick Start" {
+  let psl = @moon_adblock.SuffixTable::parse("uk\nco.uk")
+  let req = @moon_adblock.request_from_url_with_psl(
+    id="login",
+    url="https://cdn.other.co.uk/login.js",
+    source_url="https://shop.co.uk/news?view=1",
+    resource=Script,
+    psl,
+  ).unwrap()
+  assert_true(req.party is ThirdParty)
+  let block = "||cdn.other.co.uk^$script,third-party"
+  let exception = "@@||cdn.other.co.uk/login.js$script,domain=shop.co.uk"
+  let css = "##.promo\nshop.co.uk##.card"
+  let flag = "@@||shop.co.uk/news?view=1|$generichide"
+  let old = @moon_adblock.compile(
+    [block, exception, css, flag].iter().join("\n"),
+  ).unwrap()
+  let page = req.page()
+  let policy = @moon_adblock.page_policy(old, page)
+  assert_eq(policy.generichide_allow_line, Some(5))
+  let ev = @moon_adblock.explain_with_policy(old, req, policy)
+  assert_true(
+    ev is { decision: Allow, block_line: Some(1), allow_line: Some(2), },
+  )
+  let visible = @moon_adblock.cosmetics_with_policy(old, page, policy)
+  assert_true(visible.selectors is [{ selector: ".card", line: 4, }])
+
+  let cached = @moon_adblock.Engine::from_bytes(old.to_bytes()).unwrap()
+  assert_eq(@moon_adblock.explain(cached, req), ev)
+  assert_eq(@moon_adblock.cosmetics(cached, page), visible)
+  let updated = @moon_adblock.compile(block + "\n" + css).unwrap()
+  let network = @moon_adblock.compare(cached, updated, [req])
+  let hiding = @moon_adblock.compare_cosmetics(cached, updated, [page])
+  assert_true(network is [{ id: "login", after: { decision: Block, .. }, .. }])
+  assert_true(
+    hiding is [{ added: [{ selector: ".promo", line: 2, }], removed: [], .. }],
+  )
+
+  let report = @moon_adblock.compile_list(block + "\n@@login$unknown")
+  assert_false(report.complete)
+  assert_eq(report.stats.skipped_exceptions, 1)
+  assert_true(
+    report.diagnostics is [{ code: UnsupportedOption, line: 2, column: 9, .. }],
+  )
+}
+```
+
+## Public API Overview
+
+| Entry Point | Purpose |
+| --- | --- |
+| `inspect` / `compile` / `compile_list` | Validate strictly, build all-or-nothing, or import partially with `ListReport` (`engine`, `stats`, `diagnostics`, `complete`) |
+| `Engine::to_bytes` / `Engine::from_bytes` | Deterministic MADB v1 binary serialization and validated reload (`Result[Engine, SnapshotError]`) |
+| `format_diagnostic` / `format_report` / `format_changes` / `format_cosmetic_changes` | Render UTF-16 caret source excerpts, import audit reports, and network/CSS regression diffs |
+| `request` / `request_from_url` / `request_from_url_with_psl` / `derive_party` | Construct validated requests with explicit `Party` or caller-supplied `PublicSuffix` (`SuffixTable`) |
+| `page` / `Request::page` / `page_policy` / `page_policy_with_context` / `PagePolicy::merge` | Evaluate page-level exceptions on full URLs and compose frame policies explicitly |
+| `decide` / `explain` / `decide_with_policy` / `explain_with_policy` | Evaluate network requests with three-state `Decision` (`Allow` / `Block` / `NoMatch`) and earliest line provenance |
+| `cosmetics` / `cosmetics_with_policy` | Query deduplicated active CSS selectors sorted by earliest hiding line |
+| `compare` / `compare_cosmetics` | Replay request or page batches across two engines and emit only real decision or selector changes |
+| `rule_count` / `network_rule_count` / `cosmetic_rule_count` | Constant-time active rule counts after exact deduplication |
+
+Full signatures and struct fields are locked in [pkg.generated.mbti](pkg.generated.mbti).
+
+## Native Benchmark Summary (5-Round Medians)
+
+Measured on Windows 11 x64 (AMD Ryzen 9 8940HX), MoonBit Native release (`120` prebuilt requests or pages per batch, `µs`):
+
+| Synthetic Ruleset | Linear Scan | Indexed | Speedup |
+| --- | ---: | ---: | ---: |
+| 1,000 dispersed hosts | 586.18 | 64.28 | 9.12× |
+| 10,000 dispersed hosts | 13,300 | 75.69 | 175.72× |
+| 10,000 same-host dispersed paths | 112,570 | 84.93 | 1,325.44× |
+| 1,000 generic wildcards/substrings | 10,080 | 102.08 | 98.75× |
+| 10,000 generic wildcards/substrings | 112,980 | 274.47 | 411.63× |
+| 10,000 domain-scoped CSS rules | 16,850 | 80.08 | 210.41× |
+
+In-memory MADB v1 cold starts vs text `compile` (10,000 rules, all 5 rounds faster than `compile`): dispersed hosts `29.26 ms → 11.89 ms` (**2.46×**, `612,362` bytes), CSS `15.60 ms → 8.91 ms` (**1.75×**, `346,390` bytes), generic `11.08 ms → 8.82 ms` (**1.26×**, `197,543` bytes). See [docs/benchmarks.md](docs/benchmarks.md) for raw per-round data and reproduction steps.
+
+## Verification
+
+```sh
+moon fmt --check
+moon check --deny-warn --target all
+moon build
+moon test --deny-warn --target all
+moon test -p fanren754/moon_adblock --target wasm --enable-coverage
+moon coverage analyze -p fanren754/moon_adblock
+moon run cmd/demo
+moon run cmd/audit
+python3 tools/verify_readme.py
+moon info
+moon package --list
+```
+
+Manual `workflow_dispatch` runs on GitHub Actions additionally re-verify both locked reference oracles (`tools/ghostery/verify.mjs` and `tools/abp/verify.mjs`). Local EasyList/EasyPrivacy snapshot auditing is reproducible via `python3 tools/verify_lists.py <snapshot_dir>`.
+
+## License
+
+[Apache-2.0](LICENSE). Independent implementation; no third-party filter subscriptions or reference engine code are bundled in this package.
