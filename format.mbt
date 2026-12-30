@@ -40,12 +40,12 @@ fn diagnostic_lines(
   diagnostics : Array[Diagnostic],
   count : Int32,
 ) -> Map[Int32, StringView] {
-  let wanted : Map[Int32, Bool] = Map([])
+  let wanted : @hashset.HashSet[Int32] = @hashset.HashSet([])
   let mut last = 0
   for i in 0..<count {
     let number = diagnostics[i].line
     last = last.max(number)
-    wanted[number] = true
+    wanted.insert(number)
   }
   let lines = Map([])
   let mut number = 0

@@ -44,18 +44,21 @@ fn pack_trigram(a : Int32, b : Int32, c : Int32) -> Int32 {
 /// A plain match must contain every literal run, even after case folding.
 /// Star and separator can consume variable text, so restart at either one.
 fn mandatory_trigrams(pattern : NetworkPattern, emit : (Int32) -> Unit) -> Unit {
-  guard pattern is Plain(_, body, _, sensitive) else { return }
-  let folded = if sensitive { body.to_lower() } else { body }
+  guard pattern is Plain(_, body, _, _) else { return }
   let mut run = 0
-  for i in 0..<folded.length() {
-    let c = folded[i].to_int()
+  let mut prev2 = 0
+  let mut prev1 = 0
+  for i in 0..<body.length() {
+    let c = ascii_lower(body[i]).to_int()
     if c == 42 || c == 94 || c >= 128 {
       run = 0
     } else {
       run += 1
       if run >= 3 {
-        emit(pack_trigram(folded[i - 2].to_int(), folded[i - 1].to_int(), c))
+        emit(pack_trigram(prev2, prev1, c))
       }
+      prev2 = prev1
+      prev1 = c
     }
   }
 }
@@ -64,16 +67,21 @@ fn mandatory_trigrams(pattern : NetworkPattern, emit : (Int32) -> Unit) -> Unit 
 fn RuleIndex::build(rules : Array[Rule]) -> RuleIndex {
   let buckets : Map[String, Bucket] = Map([])
   let trigrams : Map[Int32, Array[Rule]] = Map([])
-  let frequency : Map[Int32, Int32] = Map([])
-  let last_line : Map[Int32, Int32] = Map([])
+  let generic : Array[Rule] = []
+  // High 32 bits: last source line. Low 32 bits: distinct rule count.
+  let stats : Map[Int32, Int64] = Map([])
   let fallback = []
   for rule in rules {
     if rule.host.is_empty() {
-      // Count each key once per rule without a fresh set for every line.
+      generic.push(rule)
+      let line_bits = rule.line.to_int64() << 32
       mandatory_trigrams(rule.pattern, key => {
-        if last_line.get(key) != Some(rule.line) {
-          last_line[key] = rule.line
-          frequency[key] = frequency.get(key).unwrap_or(0) + 1
+        match stats.get(key) {
+          None => stats[key] = line_bits | 1L
+          Some(entry) =>
+            if (entry >> 32).to_int() != rule.line {
+              stats[key] = line_bits | ((entry & 0xffffffffL) + 1L)
+            }
         }
       })
       continue
@@ -89,14 +97,11 @@ fn RuleIndex::build(rules : Array[Rule]) -> RuleIndex {
       bucket.paths = Some(group_paths(bucket.rules))
     }
   }
-  for rule in rules {
-    if !rule.host.is_empty() {
-      continue
-    }
+  for rule in generic {
     let mut best = -1
-    let mut count = rules.length() + 1
+    let mut count = generic.length() + 1
     mandatory_trigrams(rule.pattern, key => {
-      let hits = frequency[key]
+      let hits = (stats[key] & 0xffffffffL).to_int()
       if hits < count || (hits == count && key < best) {
         best = key
         count = hits
@@ -225,28 +230,30 @@ fn RuleIndex::visit(
     return
   }
   // Validated URLs are ASCII. Read code units directly, with no substring
-  // creation. Allocate the set only after two distinct postings hit.
+  // creation. Only the third and later distinct hits need a set.
   let mut first = -1
-  let mut seen : Map[Int32, Bool]? = None
+  let mut second = -1
+  let mut seen : @hashset.HashSet[Int32]? = None
   for i in 2..<folded_url.length() {
     let key = pack_trigram(
       folded_url[i - 2].to_int(),
       folded_url[i - 1].to_int(),
       folded_url[i].to_int(),
     )
-    if key == first {
+    if key == first || key == second {
       continue
     }
     guard self.trigrams.get(key) is Some(rules) else { continue }
     if first < 0 {
       first = key
+    } else if second < 0 {
+      second = key
     } else if seen is Some(keys) {
-      if keys.contains(key) {
+      if !keys.insert_and_check(key) {
         continue
       }
-      keys[key] = true
     } else {
-      seen = Some(Map([(key, true)]))
+      seen = Some(@hashset.HashSet([key]))
     }
     for rule in rules {
       visit(rule)

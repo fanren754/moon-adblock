@@ -40,7 +40,11 @@ fn parse_domains(
     if !valid_host(domain, allow_single=true) {
       return Err(fatal(InvalidDomain, line, pos))
     }
-    let name = domain.to_lower().to_owned()
+    let name = if is_ascii_lowercase(domain) {
+      domain.to_owned()
+    } else {
+      domain.to_lower().to_owned()
+    }
     if seen.get(name) is Some(i) {
       if !importing {
         return Err(fatal(ConflictingOption, line, pos))
@@ -92,16 +96,15 @@ fn parse_rule(
   if options is Some(tokens) {
     let mut pos = col + target.length() + 1
     for token in tokens.split(",") {
-      let option = token.to_owned()
       if token.has_prefix("redirect=") ||
         token.has_prefix("redirect-rule=") ||
         token.has_prefix("csp=") ||
         token.has_prefix("rewrite=") ||
         token.has_prefix("removeparam=") ||
-        option == "removeparam" {
+        token == "removeparam" {
         return Err(fatal(UnsupportedAction, line, pos))
       }
-      match option {
+      match token {
         "match-case" => {
           if sensitive {
             return Err(fatal(ConflictingOption, line, pos))
@@ -112,7 +115,7 @@ fn parse_rule(
           if party is Some(_) {
             return Err(fatal(ConflictingOption, line, pos))
           }
-          party = if option == "third-party" {
+          party = if token == "third-party" {
             Some(ThirdParty)
           } else {
             Some(FirstParty)

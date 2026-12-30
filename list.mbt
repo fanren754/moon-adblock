@@ -90,7 +90,7 @@ fn read_list(text : String, importing : Bool) -> ParsedList {
   let network = []
   let cosmetic = []
   let diagnostics : Array[Diagnostic] = []
-  let seen : Map[String, Bool] = Map([])
+  let seen : @hashset.HashSet[String] = @hashset.HashSet([])
   let mut offset = 0
   let mut line = 0
   let mut blank = 0
@@ -167,7 +167,7 @@ fn read_list(text : String, importing : Bool) -> ParsedList {
           if warning is Some(w) {
             diagnostics.push(w)
           }
-          seen[key] = true
+          seen.insert(key)
           Ok(rule)
         }
         Err(d) => Err(d)

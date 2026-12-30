@@ -257,7 +257,7 @@ test "one rarest folded mandatory key per plain rule, no crossing * or ^" {
 test "repeated URL triples never revisit postings or hide earlier evidence" {
   let lines = [
     "BBB$match-case", "@@aaa*ccc", "aaa", "ccc", "@@bbb", "aaa^bbb", "a*b", "/bbb/",
-    "||cdn.test^", "@@aaa*ccc$generichide", "absent",
+    "||cdn.test^", "@@aaa*ccc$generichide", "absent", "ddd",
   ]
   for i in 0..<200 {
     lines.push("missing-\{i}*item")
@@ -265,7 +265,12 @@ test "repeated URL triples never revisit postings or hide earlier evidence" {
   let text = lines.iter().join("\n")
   let engine = compile(text).unwrap()
   let (rules, _) = parse_list(text)
-  for path in ["/aaa/BBB/ccc/aaa/bbb/ccc/ccc", "/aaaaaa/bbb/cccccc", "/other"] {
+  // Repeat both inline keys and the keys stored in the set.
+  for
+    path in [
+      "/other", "/aaaaaa", "/aaa/BBB/aaa/bbb", "/aaa/BBB/ccc/aaa/bbb/ccc/ccc", "/aaaaaa/bbb/cccccc",
+      "/aaa/BBB/ccc/ddd/aaa/bbb/ccc/ddd",
+    ] {
     let req = request_from_url(
       id=path,
       url="https://cdn.test" + path,
@@ -286,10 +291,10 @@ test "repeated URL triples never revisit postings or hide earlier evidence" {
     assert_eq(explain(engine, req), explain_linear(rules, req))
     assert_eq(
       page_policy(engine, req.page()).generichide_allow_line,
-      if path == "/other" {
-        None
-      } else {
+      if path.contains("ccc") {
         Some(10)
+      } else {
+        None
       },
     )
   }

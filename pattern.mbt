@@ -97,7 +97,7 @@ fn ascii_lower(u : UInt16) -> UInt16 {
 }
 
 ///|
-fn is_ascii_lowercase(s : String) -> Bool {
+fn is_ascii_lowercase(s : StringView) -> Bool {
   for i in 0..<s.length() {
     if s[i] >= 'A' && s[i] <= 'Z' {
       return false
