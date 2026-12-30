@@ -30,6 +30,14 @@ pub fn explain(Engine, Request) -> Evidence
 
 pub fn explain_with_policy(Engine, Request, PagePolicy) -> Evidence
 
+pub fn format_changes(Array[Change]) -> String
+
+pub fn format_cosmetic_changes(Array[CosmeticChange]) -> String
+
+pub fn format_diagnostic(String, Diagnostic) -> String
+
+pub fn format_report(String, ListReport, max_diagnostics? : Int32) -> String
+
 pub fn inspect(String) -> Array[Diagnostic]
 
 pub fn network_rule_count(Engine) -> Int32
